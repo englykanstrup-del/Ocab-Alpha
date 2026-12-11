@@ -10,11 +10,14 @@ Sagsstyring for Ocab i to dele, der deler samme data:
 Én Node.js-server ejer PostgreSQL-databasen og alle regler. De to apps taler kun med serveren.
 
 ```
-server/          Node.js-server (TypeScript)
+server/          Node.js-server (TypeScript): login, sikkerhed og API
+  auth/          Adgangskoder, engangskoder (tofaktor) og sessioner
   db/migrations  Databasens tabeller, én fil pr. ændring
-apps/            Ocab Alpha og Ocab Arbejdsordre (kommer)
-docs/            Beslutninger og datamodel
+apps/alpha/      Ocab Alpha (vises kun efter login)
+docs/            Beslutninger, datamodel og sikkerhed
 ```
+
+Arbejdsordre er på standby i den personlige prøve (se `AO_AKTIV` i `apps/alpha/index.html`).
 
 ## Kom i gang
 
@@ -26,3 +29,17 @@ cp .env.example .env            # ret forbindelsen til databasen
 npm run db:migrate --workspace server
 npm test --workspace server     # kræver TEST_DATABASE_URL til en tom testdatabase
 ```
+
+Start serveren på egen PC:
+
+```bash
+NODE_ENV=development DATABASE_URL=postgres://... OPSAETNING_KODE=<mindst 20 tegn> npm run dev --workspace server
+```
+
+Åbn http://localhost:3000/opsaetning og opret din bruger. Derefter http://localhost:3000.
+
+## Railway
+
+`railway.json` fortæller Railway, hvordan serveren startes. Databasen opdateres automatisk ved hver start.
+Variabler i Railway: `DATABASE_URL` (fra PostgreSQL-tjenesten), `TRUST_PROXY=1` og kun under opsætning `OPSAETNING_KODE`.
+Læs [docs/sikkerhed.md](docs/sikkerhed.md), før systemet sættes online.
