@@ -9,6 +9,9 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(/assets/fonts/barlow-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500 600;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+ul.todo:not(:has(li))::after{content:"Intet venter på dig lige nu.";display:block;padding:14px 18px;color:#6b7a86;font-size:14px}
+.tw.nye:has(tbody:not(:has(tr)))::after{content:"Ingen nye sager.";display:block;padding:12px 16px;color:#6b7a86;font-size:14px}
+.gemstatus{padding:0 22px 10px;font-size:12.5px;color:#9fb3c2;min-height:18px}.gemstatus.fejl{color:#f0c27a}
 .logud{margin-left:auto}.logud button{background:none;border:0;color:#c9d6df;font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
 .proeve{margin:0 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:13.5px;color:var(--muted)}
 
@@ -473,6 +476,7 @@ tr.mret td{color:var(--muted)}
     <button data-route="materiel">Materiel</button>
     <button data-later>Kort</button>
   </nav>
+  <div class="gemstatus" id="gemstatus" aria-live="polite"></div>
   <div class="me"><span class="av" id="av">MK</span><span class="name" id="mignavn">Mr. Kanstrup</span><form id="logud" class="logud" method="post" action="/logout"><button type="submit">Log ud</button></form></div>
 </aside>
 <main id="main"><!-- indhold --></main>
@@ -481,6 +485,11 @@ tr.mret td{color:var(--muted)}
 
 <script>
 const ME="Mr. Kanstrup";
+/* SERVER sættes til true af serveren: så hentes og gemmes data i databasen i stedet for eksempeldata. */
+const SERVER=false;
+const _nu=new Date(),_p2=n=>String(n).padStart(2,"0");
+const DAG_ISO=SERVER?`${_nu.getFullYear()}-${_p2(_nu.getMonth()+1)}-${_p2(_nu.getDate())}`:"2026-11-14";
+const AAR=DAG_ISO.slice(0,4);
 /* Arbejdsordre er på standby (2026-12-11). Koden og data er bevaret. Sæt til true for at slå det til igen. */
 const AO_AKTIV=false;
 const KUNDER=["Tryg","TopDanmark","Alm. Brand","Codan","Frederiksberg Kommune","Boligselskabet AKB","Privat"];
@@ -497,7 +506,7 @@ const FRI="Fri screening (egne beløb)";
 const MODELLER=["Ocab standard (MASTER 2026)","Ocab standard −10 %",FRI];
 const friSum=k=>k.linjer.reduce((a,l)=>a+(+l.belob||0),0);
 const ST={ny:"Ny",aktiv:"Igangværende",faktura:"Klar til faktura",afventer:"Afventer lukning",afsluttet:"Afsluttet"};
-const NOW="14-11-2026 "+new Date().toTimeString().slice(0,5);
+const NOW=DAG_ISO.split("-").reverse().join("-")+" "+new Date().toTimeString().slice(0,5);
 
 const sager=[
  {nr:"2026-0143",kunde:"Tryg",skadesnr:"TR-2026-884120",navn:"Birthe Holm",adr:"Istedgade 48, 2. th.",by:"1650 København V",skade:"Vandskade",aarsag:"Sprunget rør i loft",status:"ny",akut:"Ja",ejer:ME,oprettet:"14. nov.",ind:"I dag 08.12",indMin:688,af:0,salg:0,udg:0,opd:"I dag"},
@@ -553,7 +562,8 @@ const AOREG={
  "AO-2026-0228":{timer:3,mat:[["Dørkarm, fyr",1],["Skruer 5x70, pk.",1],["Akrylfuge, patron",1]]},
  "AO-2026-0241":{timer:2.5,mat:[["Grunder, l",2],["Maling glans 25, l",3],["Afdækningstape, rl.",2]]}};
 const STOFFER=["Asbest","PCB","Bly","Klorparaffiner","Tjærestoffer (PAH)","Andet"];
-const TODAY="2026-11-14";
+const TODAY=DAG_ISO;
+const IDAG=()=>kort(TODAY);
 const dk=iso=>iso?iso.split("-").reverse().join("-"):"–";
 const dage=iso=>Math.round((new Date(iso)-new Date(TODAY))/864e5);
 function nyBs(){return {fag:Object.fromEntries(FAGL.map(f=>[f,{st:"Ikke sat",frist:"",plan:"",udf:"",aff:"",bem:""}])),vvs:"Ikke sat",el:"Ikke sat",adgang:"Nej",varslet:"Nej",afl:"",ekstra:[],miljo:{svar:"Ikke undersøgt",fund:[]}}}
@@ -707,7 +717,7 @@ function vOversigt(){
   const lav=m.filter(s=>s.salg&&pct(s.salg-s.udg,s.salg)<25).length;
   const list=opd.filter(o=>ui.feed==="alle"||o.ny);
   return `
-  <div class="head"><h1>Sagsoversigt</h1><p>Lørdag 14. november · dine egne sager</p></div>
+  <div class="head"><h1>Sagsoversigt</h1><p>${SERVER?(d=>d.charAt(0).toUpperCase()+d.slice(1))(new Date().toLocaleDateString("da-DK",{weekday:"long",day:"numeric",month:"long"})):"Lørdag 14. november"} · dine egne sager</p></div>
   <section class="strip" aria-label="Nøgletal">
     <div><b>${m.length}</b><small>mine sager i alt</small></div>
     <div><b>${m.filter(s=>s.status==="ny").length}</b><small>nye sager</small></div>
@@ -722,7 +732,7 @@ function vOversigt(){
         ${ul?`<button class="more" data-act="laesalle">Markér alle som læst</button>`:""}
       </section>
       <section class="box"><div class="box-h"><h2>Nye sager</h2><span class="sub">Kommet ind de sidste 2 døgn</span></div>
-        <div class="tw"><table><thead><tr><th>Sag</th><th>Debitor</th><th>Adresse</th><th>Skade</th><th>Kom ind</th><th>Status</th></tr></thead><tbody>
+        <div class="tw nye"><table><thead><tr><th>Sag</th><th>Debitor</th><th>Adresse</th><th>Skade</th><th>Kom ind</th><th>Status</th></tr></thead><tbody>
         ${m.filter(s=>s.status==="ny").map(s=>`<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}</td><td>${esc(s.kunde)}</td><td>${esc(s.adr)}</td><td>${esc(s.skade)}</td><td>${s.ind||s.oprettet}</td><td>${st("ny","Ikke fordelt")}</td></tr>`).join("")}
         </tbody></table></div></section>
     </div>
@@ -737,21 +747,23 @@ function vOversigt(){
         ${m.filter(s=>s.parent).flatMap(s=>frister(BS(s)).over.map(([f,p])=>`<li><span class="low">Frist overskredet: ${esc(f)}<small>${s.nr} · ${esc(s.adr)} · frist ${dk(p.frist)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`)).join("")}
         ${m.flatMap(s=>BS(s).ekstra.filter(e=>e.st==="Afventer godkendelse").map(e=>`<li><span>Ekstraarbejde afventer godkendelse<small>${s.nr} · ${esc(s.adr)} · ${esc(e.besk)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`)).join("")}
         ${sager.filter(s=>detaljer[s.nr]&&detaljer[s.nr].godk==="afventer").map(s=>`<li><span>Afslutning venter på godkendelse<small>${s.nr} · ${esc(s.adr)} · hos ${esc(DRIFTLEDER[get(s,"afdeling")])}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join("")}
-        <li><span>Fugtrapport til godkendelse<small>2026-0131 · Toftegårds Allé 4</small></span><button class="link" data-sag="2026-0131">Gennemse</button></li>
+        ${SERVER?"":`<li><span>Fugtrapport til godkendelse<small>2026-0131 · Toftegårds Allé 4</small></span><button class="link" data-sag="2026-0131">Gennemse</button></li>`}
         ${AO_AKTIV?`<li><span>Timer mangler på arbejdsordre<small>2026-0127 · Roskildevej 210</small></span><button class="link" data-sag="2026-0127">Åbn</button></li>`:""}
         ${MAT.filter(x=>x.ud&&x.ud.sag&&["faktura","afventer","afsluttet"].includes((find(x.ud.sag)||{}).status)).map(x=>`<li><span>Materiel ikke leveret tilbage<small>${x.nr} · ${esc(x.model)} · sag ${x.ud.sag} er ved at blive lukket · ${esc(x.ud.af)}</small></span><button class="link" data-route="materiel">Se</button></li>`).join("")}
-        <li><span>Klar til fakturering<small>2026-0118 · Gl. Køge Landevej 3</small></span><button class="link" data-sag="2026-0118">Åbn</button></li>
+        ${SERVER?m.filter(s=>s.status==="faktura").map(s=>`<li><span>Klar til fakturering<small>${s.nr} · ${esc(s.adr)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join(""):`<li><span>Klar til fakturering<small>2026-0118 · Gl. Køge Landevej 3</small></span><button class="link" data-sag="2026-0118">Åbn</button></li>`}
       </ul></section>
     </div>
   </div>
   <section class="box"><div class="box-h"><h2>Mine sager</h2><span class="sub">${MAT.filter(x=>x.ud&&m.some(s=>s.nr===x.ud.sag)).length} stk. materiel udlånt · ${m.filter(s=>s.stale).length} sager uden nyt i over en uge</span></div>
     ${tabel(m,true)}</section>
-  <p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige.</p>`;
+  ${SERVER?"":`<p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige.</p>`}`;
 }
 
 /* ---------- Materiel (udlån og retur fra lageret) ---------- */
 const SANITORER=["Mads H.","Sara K.","Ali R.","Jonas P.","Emil T."];
+const laanere=()=>[...new Set([...(SERVER?[]:SANITORER),...MAT.filter(x=>x.ud).map(x=>x.ud.af),...MRETUR.map(r=>r.af)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,"da"));
 const MTYPER=["Rullestillads","Turboværn","Stige","Byggelampe","Støvvæg","Industristøvsuger","Slibemaskine","Generator"];
+const mtyper=()=>[...new Set([...MTYPER,...MAT.map(x=>x.type)])];
 const MDRN=["","jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
 const kort=iso=>{if(!iso)return "–";const [,m,d]=iso.split("-");return (+d)+". "+MDRN[+m]};
 const dageUde=iso=>Math.max(0,-dage(iso));
@@ -791,9 +803,10 @@ function matSagHTML(s){
 }
 function udlForm(fastSag){
   const ledig=MAT.filter(x=>!x.ud), aab=sager.filter(s=>s.status!=="afsluttet");
+  if(!ledig.length)return `<p class="empty">Der er intet materiel på lager. Tilføj det under "Nyt materiel" på siden Materiel.</p>`;
   return `<form class="kform udl" id="udlform">
-    <label>Materiel<select id="u-mat">${MTYPER.map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${x.nr}" ${x.nr===ui.udlNr?"selected":""}>${x.nr} · ${esc(x.model)}</option>`).join("")}</optgroup>`:""}).join("")}</select></label>
-    <label>Lånt af<select id="u-af">${SANITORER.map(n=>`<option>${n}</option>`).join("")}</select></label>
+    <label>Materiel<select id="u-mat">${mtyper().map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${x.nr}" ${x.nr===ui.udlNr?"selected":""}>${x.nr} · ${esc(x.model)}</option>`).join("")}</optgroup>`:""}).join("")}</select></label>
+    <label>Lånt af<input id="u-af" list="u-af-l" placeholder="Sanitørens navn" required autocomplete="off"><datalist id="u-af-l">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
     ${fastSag?`<input type="hidden" id="u-sag" value="${fastSag}">`:`<label>Sag<select id="u-sag">${aab.map(s=>`<option value="${s.nr}">${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label>`}
     <label>Placering<input id="u-plac" placeholder="Fx køkken"></label>
     <label>Udlånt<input id="u-dato" type="date" value="${TODAY}"></label>
@@ -802,7 +815,8 @@ function udlForm(fastSag){
 function matUdlaan(){
   const x=MAT.find(m=>m.nr===$("u-mat").value); if(!x){toast("Vælg materiel.");return}
   const sag=$("u-sag").value; if(!sag){toast("Vælg en sag.");return}
-  x.ud={af:$("u-af").value,sag,plac:$("u-plac").value.trim(),dato:$("u-dato").value||TODAY,aflaest:""};
+  const af=$("u-af").value.trim(); if(!af){toast("Skriv hvem der låner.");return}
+  x.ud={af,sag,plac:$("u-plac").value.trim(),dato:$("u-dato").value||TODAY,aflaest:""};
   if(sag&&find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel udlånt: "+x.nr+" ("+x.model+") til "+x.ud.af});
   ui.nyUdl=false;ui.udlNr="";rerender();toast(x.nr+" er udlånt til "+x.ud.af+".");
 }
@@ -833,20 +847,25 @@ function vMateriel(){
   const sel=(id,label,val,opts,first)=>`<label>${label}<select id="${id}" class="${val?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
   return `
   <div class="head"><div><h1>Materiel</h1><p class="lead">Arbejdsmateriel som sanitørerne låner fra lageret, fx rullestillads og turboværn. Alt skal leveres tilbage.</p></div>
-    <div class="actions"><button class="btn pri" data-act="nyudl">${ui.nyUdl?"Luk":"Registrér udlån"}</button></div></div>
+    <div class="actions"><button class="btn" data-act="nymat">${ui.nyMat?"Luk":"Nyt materiel"}</button><button class="btn pri" data-act="nyudl">${ui.nyUdl?"Luk":"Registrér udlån"}</button></div></div>
   <section class="strip" aria-label="Nøgletal">
     <div><b>${ude.length}</b><small>udlånt nu</small></div>
     <div><b>${MAT.length-ude.length}</b><small>på lager</small></div>
     <div><b>${ude.filter(x=>mineNr.has(x.ud.sag)).length}</b><small>på mine sager</small></div>
     <div><b>${new Set(ude.map(x=>x.ud.af)).size}</b><small>sanitører har lånt noget</small></div>
   </section>
+  ${ui.nyMat?`<section class="box"><div class="box-h"><h2>Nyt materiel</h2><span class="sub">Fx rullestillads eller turboværn fra lageret</span></div><form class="kform udl" id="matform" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr) auto">
+    <label>Nr.<input id="m-nr" placeholder="Fx RS-05" required maxlength="20" autocomplete="off"></label>
+    <label>Type<input id="m-type" list="m-type-l" placeholder="Fx Rullestillads" required maxlength="60" autocomplete="off"><datalist id="m-type-l">${MTYPER.map(t=>`<option value="${t}">`).join("")}</datalist></label>
+    <label>Model / beskrivelse<input id="m-model" placeholder="Fx Rullestillads 6 m" maxlength="100" autocomplete="off"></label>
+    <button class="btn pri sm" type="submit">Tilføj</button></form></section>`:""}
   ${ui.nyUdl?`<section class="box"><div class="box-h"><h2>Registrér udlån</h2><span class="sub">Kun materiel på lager kan vælges</span></div>${udlForm()}</section>`:""}
   <section class="box">
     <div class="filters">
       <label>Søg<input id="mq" value="${esc(ui.mq||"")}" placeholder="Nr., model, sanitør eller sag" autocomplete="off"></label>
       ${sel("m-st","Status",ui.mst||"",[["ude","Udlånt"],["lager","På lager"]],'<option value="">Alle</option>')}
-      ${sel("m-ty","Type",ui.mty||"",MTYPER.map(t=>[t,t]),'<option value="">Alle typer</option>')}
-      ${sel("m-af","Lånt af",ui.maf||"",SANITORER.map(n=>[n,n]),'<option value="">Alle</option>')}
+      ${sel("m-ty","Type",ui.mty||"",mtyper().map(t=>[t,t]),'<option value="">Alle typer</option>')}
+      ${sel("m-af","Lånt af",ui.maf||"",laanere().map(n=>[n,n]),'<option value="">Alle</option>')}
       <label>Viser<span id="mcount" class="mcount"></span></label>
     </div>
     <div id="mliste"></div>
@@ -903,7 +922,7 @@ function vSager(){
     <div class="fline" id="fline"></div>
     <div id="sagliste"></div>
   </section>
-  <p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige.</p>`;
+  ${SERVER?"":`<p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige.</p>`}`;
 }
 function opdaterListe(){
   const l=filtrer();
@@ -998,7 +1017,7 @@ function vSag(nr){
   ${diverseBox(s)}
   ${posterBox(s)}
   ${risikoBox(s)}
-  <p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige. Priserne er fra prislisten MASTER OCAB 2026.</p>`;
+  <p class="foot">${SERVER?"":"Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige. "}Priserne er fra prislisten MASTER OCAB 2026.</p>`;
 }
 function rumTools(r){return ui.rumEdit===r?`<form class="rumform" data-rumform="${esc(r)}"><input value="${esc(r)}" aria-label="Nyt navn til ${esc(r)}"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-rumcancel>Annullér</button></form>`:`<span class="rumact"><button class="link" data-rumret="${esc(r)}">Ret</button><button class="link" data-rumslet="${esc(r)}">${ui.rumDel===r?"Bekræft sletning":"Slet"}</button></span>`}
 function billedBox(s){
@@ -1216,7 +1235,7 @@ function vBilleder(nr){
 }
 
 /* ---------- Opret sag ---------- */
-function naesteNr(){const n=Math.max(...sager.map(s=>+s.nr.split("-")[1]));return "2026-"+String(n+1).padStart(4,"0")}
+function naesteNr(){const n=Math.max(0,...sager.filter(s=>s.nr.startsWith(AAR+"-")).map(s=>+s.nr.split("-")[1]));return AAR+"-"+String(n+1).padStart(4,"0")}
 function vNy(){
   const f=(id,l,extra="")=>`<div class="f ${extra}"><label for="${id}">${l}</label><input id="${id}" autocomplete="off"></div>`;
   return `
@@ -1233,7 +1252,7 @@ function vNy(){
     </div></section>
     <section class="box"><div class="box-h"><h2>Skaden</h2></div><div class="form">
       <div class="f"><label for="n-skade">Skadetype *</label><select id="n-skade"><option value="">Vælg skadetype</option>${SKADER.map(k=>`<option>${k}</option>`).join("")}</select></div>
-      <div class="f"><label for="n-dato">Skadesdato</label><input id="n-dato" type="date" value="2026-11-14"></div>
+      <div class="f"><label for="n-dato">Skadesdato</label><input id="n-dato" type="date" value="${DAG_ISO}"></div>
       ${f("n-aarsag","Skadeårsag","full")}
       <div class="f full"><label for="n-besk">Skadebeskrivelse</label><textarea id="n-besk"></textarea></div>
       <div class="f full"><label for="n-vigtig">Vigtig information${AO_AKTIV?" (vises på alle arbejdsordrer)":""}</label><textarea id="n-vigtig" placeholder="Fx hund i huset, nøgle hos naboen …"></textarea></div>
@@ -1249,8 +1268,8 @@ function opret(e){
   const v=id=>$(id).value.trim();
   const mangler=[["n-kunde","debitor"],["n-navn","navn"],["n-adr","adresse"],["n-skade","skadetype"]].filter(([id])=>!v(id)).map(x=>x[1]);
   if(mangler.length){$("n-err").textContent="Udfyld "+mangler.join(", ")+", før sagen kan oprettes.";$("n-err").hidden=false;return}
-  const nr=naesteNr(), dato=$("n-dato").value?$("n-dato").value.split("-").reverse().join("-"):"14-11-2026";
-  const s={nr,kunde:v("n-kunde"),skadesnr:v("n-skadesnr")||"–",navn:v("n-navn"),adr:v("n-adr"),by:v("n-by"),skade:v("n-skade"),aarsag:v("n-aarsag")||"–",status:"ny",akut:$("n-akut").checked?"Ja":"Nej",ejer:ME,oprettet:"14. nov.",ind:"Lige nu",af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
+  const nr=naesteNr(), dato=$("n-dato").value?$("n-dato").value.split("-").reverse().join("-"):NOW.slice(0,10);
+  const s={nr,kunde:v("n-kunde"),skadesnr:v("n-skadesnr")||"–",navn:v("n-navn"),adr:v("n-adr"),by:v("n-by"),skade:v("n-skade"),aarsag:v("n-aarsag")||"–",status:"ny",akut:$("n-akut").checked?"Ja":"Nej",ejer:ME,oprettet:IDAG(),ind:"Lige nu",af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
   sager.unshift(s);
   const d=std(s); Object.assign(d.f,{tlf:v("n-tlf"),mail:v("n-mail"),policenr:v("n-police"),kategori:$("n-kat").value,skadesdato:dato,beskrivelse:v("n-besk")||v("n-aarsag"),vigtig:v("n-vigtig"),ftnavn:v("n-navn"),ftadr:v("n-adr"),ftby:v("n-by")});
   d.rum=v("n-rum").split(",").map(x=>x.trim()).filter(Boolean); if(!d.rum.length)d.rum=["Facade"];
@@ -1272,7 +1291,7 @@ function render(keepScroll){
   else if(r.startsWith("billeder-")&&find(r.slice(9))){html=vBilleder(r.slice(9));nav="sager"}
   else if(r.startsWith("kort-")&&find(r.slice(5))){html=vKort(r.slice(5));nav="sager"}
   else {html=vOversigt();nav="oversigt"}
-  $("main").innerHTML='<p class="proeve">Prøveversion med eksempeldata. Det du ændrer, bliver ikke gemt endnu.</p>'+html;
+  $("main").innerHTML=(SERVER?"":'<p class="proeve">Prøveversion med eksempeldata. Det du ændrer, bliver ikke gemt.</p>')+html;
   document.querySelectorAll(".nav button").forEach(b=>{const on=b.dataset.route===nav;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   if(r==="sager"){opdaterListe();
     $("q").oninput=e=>{ui.q=e.target.value;opdaterListe()};
@@ -1356,7 +1375,8 @@ document.addEventListener("click",e=>{
   const fdl=t.closest("[data-fridel]"); if(fdl){const [k,l]=fdl.dataset.fridel.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+k].linjer.splice(+l,1);const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const fkd=t.closest("[data-frikdel]"); if(fkd){const k=+fkd.dataset.frikdel;if(ui.frikDel!==k){ui.frikDel=k;fkd.textContent="Bekræft sletning";return}const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri.splice(k,1);ui.frikDel=null;const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const ac=t.closest("[data-act]"); if(ac){const a=ac.dataset.act;
-    if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";rerender();return}
+    if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
+    if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
     if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne"});render()}
     if(a==="nyaft"){ui.nyAft=!ui.nyAft;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
@@ -1410,19 +1430,22 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.hasAttribute("data-ekmat")){const e=BS(curSag()).ekstra[+f.dataset.ekmat],[a,c]=f.querySelectorAll("input"),n=a.value.trim(),q=parseFloat((c.value||"1").replace(",","."))||1;if(!n){toast("Skriv et materiale.");return}
     e.mat=e.mat||[];e.mat.push([n,q,"selv"]);const y=scrollY;rerender();scrollTo(0,y);return}
   if(f.id==="ekform"){const b=BS(curSag()),num=id=>parseFloat(($(id).value||"0").replace(",","."))||0,besk=$("ek-b").value.trim();if(!besk){toast("Skriv en beskrivelse.");return}
-    const e={besk,dato:"15. nov.",ao:$("ek-ao")?$("ek-ao").value:"",timer:"",mat:[],iht:"Ikke vurderet",godk:"",st:"Afventer godkendelse"};if(e.ao)hentAO(e);b.ekstra.push(e);D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde tilføjet: "+besk});ui.nyEk=false;rerender();toast("Ekstraarbejde er tilføjet.");return}
+    const e={besk,dato:IDAG(),ao:$("ek-ao")?$("ek-ao").value:"",timer:"",mat:[],iht:"Ikke vurderet",godk:"",st:"Afventer godkendelse"};if(e.ao)hentAO(e);b.ekstra.push(e);D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde tilføjet: "+besk});ui.nyEk=false;rerender();toast("Ekstraarbejde er tilføjet.");return}
   if(f.id==="uform"){const p=curSag(),adr=$("u-adr").value.trim(),navn=$("u-navn").value.trim();if(!adr||!navn){toast("Skriv lejlighed og skadelidte.");return}
     const n=under(p).length+1,nr=p.nr+"-"+String(n).padStart(2,"0");
-    const s={nr,parent:p.nr,kunde:p.kunde,skadesnr:p.skadesnr,navn,adr:p.adr.split(",")[0]+", "+adr,by:p.by,skade:p.skade,aarsag:p.aarsag,status:"ny",ejer:p.ejer,oprettet:"15. nov.",af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
+    const s={nr,parent:p.nr,kunde:p.kunde,skadesnr:p.skadesnr,navn,adr:p.adr.split(",")[0]+", "+adr,by:p.by,skade:p.skade,aarsag:p.aarsag,status:"ny",ejer:p.ejer,oprettet:IDAG(),af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
     const i=sager.findIndex(x=>x.nr===p.nr);sager.splice(i+1+under(p).length,0,s);const d=D(s);d.f.tlf=$("u-tlf").value.trim();d.f.afdeling=get(p,"afdeling");d.bs=nyBs();d.ny=false;
     D(p).log.unshift({tid:NOW,af:ME,txt:"Undersag oprettet: "+nr+" ("+adr+")"});ui.nyU=false;rerender();toast("Undersag "+nr+" er oprettet.");return}
   if(f.id==="nyform"){opret(e);return}
   if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
   if(f.id==="udlform"){matUdlaan();return}
+  if(f.id==="matform"){const nr=$("m-nr").value.trim().toUpperCase(),type=$("m-type").value.trim(),model=$("m-model").value.trim()||type;
+    if(!nr||!type){toast("Skriv nr. og type.");return}if(MAT.some(x=>x.nr===nr)){toast(nr+" findes allerede.");return}
+    MAT.push({nr,type,model,ud:null});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
   if(f.dataset.box){gemBoks(f);return}
   if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag());d.aftaler.push({kat:$("aft-kat").value,af:ME,tid:NOW,txt:tx});d.log.unshift({tid:NOW,af:ME,txt:"Ny sagsaftale ("+$("aft-kat").value+")"});ui.nyAft=false;rerender();toast("Aftalen er gemt.");return}
   if(f.id==="scrform"){const d=D(curSag());const sc={navn:$("scr-navn").value.trim()||"Screening "+(d.screeninger.length+1),model:$("scr-model").value,scr:{},mange:false};if(sc.model===FRI)sc.fri=[];d.screeninger.push(sc);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Screening oprettet: "+sc.navn+" ("+sc.model+")"});ui.nyScr=false;ui.scrOpen=d.screeninger.length-1;ui.blk={};rerender();return}
-  if(f.id==="nform"){const n=$("n-n").value.trim();if(!n){$("n-n").focus();return}const d=D(curSag());d.noegler.push([n,$("n-h").value.trim()||"–",$("n-w").value.trim(),"14. nov.","Ude"]);d.log.unshift({tid:NOW,af:ME,txt:"Nøgle tilføjet: "+n});ui.nyN=false;rerender();return}
+  if(f.id==="nform"){const n=$("n-n").value.trim();if(!n){$("n-n").focus();return}const d=D(curSag());d.noegler.push([n,$("n-h").value.trim()||"–",$("n-w").value.trim(),IDAG(),"Ude"]);d.log.unshift({tid:NOW,af:ME,txt:"Nøgle tilføjet: "+n});ui.nyN=false;rerender();return}
   if(f.id==="kform"){const n=$("k-navn").value.trim();if(!n){$("k-navn").focus();return}const d=D(curSag());d.kontakter.push([n,$("k-rolle").value.trim(),$("k-tlf").value.trim(),$("k-mail").value.trim()]);d.log.unshift({tid:NOW,af:ME,txt:"Skadeskontakt tilføjet: "+n});ui.nyK=false;rerender();return}
   if(f.hasAttribute("data-rumform")){const gl=f.dataset.rumform,ny=f.querySelector("input").value.trim(),d=D(curSag());if(!ny){toast("Skriv et navn.");return}
     if(ny!==gl&&d.rum.includes(ny)){toast(ny+" findes allerede.");return}
@@ -1430,7 +1453,60 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     if(ny!==gl)d.log.unshift({tid:NOW,af:ME,txt:"Rum omdøbt: "+gl+" til "+ny});rerender();toast("Gemt.");return}
   if(f.hasAttribute("data-addrum")){const i=f.querySelector("input");const n=i.value.trim();const d=D(curSag());if(!n)return;if(d.rum.includes(n)){toast(n+" findes allerede.");return}d.rum.push(n);d.log.unshift({tid:NOW,af:ME,txt:"Rum tilføjet: "+n});rerender();toast(n+" er tilføjet.");return}
 });
-lastRoute=route();render();
+/* ---------- Gem i databasen (kun når siden kommer fra serveren) ---------- */
+const gemt={};let gemtMat={v:0,j:""},klar=false,gemmer=false;
+function gemStatus(t,fejl){const e=$("gemstatus");if(e){e.textContent=t;e.classList.toggle("fejl",!!fejl)}}
+const sagJson=s=>JSON.stringify([s,detaljer[s.nr]||null]);
+const harUgemt=()=>klar&&(sager.some(s=>!gemt[s.nr]||gemt[s.nr].j!==sagJson(s))||JSON.stringify([MAT,MRETUR])!==gemtMat.j);
+async function api(metode,url,data){
+  const r=await fetch(url,{method:metode,credentials:"same-origin",headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined});
+  if(r.status===401){location.href="/login";throw new Error("logget ud")}
+  return r;
+}
+async function gem(){
+  if(!klar||gemmer)return; gemmer=true;
+  try{
+    let noget=false;
+    for(const s of sager.slice().sort((a,b)=>(a.parent?1:0)-(b.parent?1:0))){
+      const j=sagJson(s),g=gemt[s.nr]; if(g&&g.j===j)continue; noget=true;
+      gemStatus("Gemmer …");
+      const r=await api(g?"PUT":"POST",g?"/api/sager/"+encodeURIComponent(s.nr):"/api/sager",{version:g?g.v:0,s,d:detaljer[s.nr]||null});
+      if(r.status===409){gemStatus("Sag "+s.nr+" er ændret et andet sted. Genindlæs siden.",true);gemt[s.nr]={v:-1,j};continue}
+      if(!r.ok){gemStatus("Kunne ikke gemme. Prøver igen om lidt.",true);return}
+      gemt[s.nr]={v:(await r.json()).version,j};
+    }
+    const mj=JSON.stringify([MAT,MRETUR]);
+    if(mj!==gemtMat.j){noget=true;
+      const r=await api("PUT","/api/materiel",{version:gemtMat.v,mat:MAT,retur:MRETUR});
+      if(r.status===409){gemStatus("Materiel er ændret et andet sted. Genindlæs siden.",true);gemtMat={v:-1,j:mj}}
+      else if(!r.ok){gemStatus("Kunne ikke gemme. Prøver igen om lidt.",true);return}
+      else gemtMat={v:(await r.json()).version,j:mj};
+    }
+    if(noget)gemStatus("Gemt kl. "+new Date().toTimeString().slice(0,5));
+  }catch(e){gemStatus("Ingen forbindelse. Prøver igen om lidt.",true)}
+  finally{gemmer=false}
+}
+async function indlaes(){
+  $("main").innerHTML='<p class="empty">Henter dine sager …</p>';
+  try{
+    const r=await api("GET","/api/data");
+    if(!r.ok)throw new Error(String(r.status));
+    const j=await r.json();
+    j.sager.forEach(x=>{sager.push(x.s);if(x.d)detaljer[x.s.nr]=x.d;gemt[x.s.nr]={v:x.version,j:sagJson(x.s)}});
+    if(j.materiel){MAT.push(...j.materiel.mat);MRETUR.push(...j.materiel.retur)}
+    gemtMat={v:j.materielVersion,j:JSON.stringify([MAT,MRETUR])};
+  }catch(e){$("main").innerHTML='<p class="empty">Kunne ikke hente dine data. Prøv at genindlæse siden.</p>';return}
+  klar=true; lastRoute=route(); render();
+  // Gem automatisk: kort efter hver ændring og hvert 3. sekund
+  setInterval(gem,3000);
+  ["change","click","submit"].forEach(t=>document.addEventListener(t,()=>setTimeout(gem,400)));
+  addEventListener("beforeunload",e=>{if(harUgemt()){e.preventDefault();e.returnValue=""}});
+}
+if(SERVER){
+  sager.length=0; Object.keys(detaljer).forEach(k=>delete detaljer[k]);
+  MAT.length=0; MRETUR.length=0; opd.length=0;
+  indlaes();
+}else{lastRoute=route();render();}
 
 </script>
 

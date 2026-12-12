@@ -14,6 +14,7 @@ import type pg from "pg";
 import { hashKode, tjekKode, kodeKrav } from "./auth/kode.ts";
 import { nyKode, tjekKodeFraMail, sendtFornylig, skjulMail, KODE_MIN, MAKS_MAILS } from "./auth/engangskode.ts";
 import { lavMailSender, type SendMail } from "./auth/mail.ts";
+import { alphaApi } from "./api.ts";
 import { nySession, hentSession, sletSession, type Bruger, MAKS_DAGE } from "./auth/session.ts";
 
 const rod = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -342,9 +343,12 @@ export async function byggApp(ind: Indstillinger) {
   app.get("/", { preHandler: kraevLogin }, async (req, rep) => {
     const html = ALPHA_HTML
       .replaceAll("<script>", `<script nonce="${req.nonce}">`)
-      .replace('const ME="Mr. Kanstrup";', `const ME=${JSON.stringify(req.bruger!.navn).replace(/</g, "\\u003c")};`);
+      .replace('const ME="Mr. Kanstrup";', `const ME=${JSON.stringify(req.bruger!.navn).replace(/</g, "\\u003c")};`)
+      .replace("const SERVER=false;", "const SERVER=true;");
     return rep.type("text/html; charset=utf-8").header("Cache-Control", "no-store").send(html);
   });
+
+  alphaApi(app, db, kraevLogin);
 
   app.get("/api/mig", { preHandler: kraevLogin }, async (req) => {
     const { id, navn, rolle, email } = req.bruger!;

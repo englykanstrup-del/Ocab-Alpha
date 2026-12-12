@@ -233,3 +233,49 @@ test("bag Railways proxy bruges kun den adresse, proxyen selv har sat", async ()
   assert.equal(r.body, "203.0.113.7", "en forfalsket adresse forrest i listen må ikke bruges");
   await a2.close();
 });
+
+test("sager og materiel gemmes i databasen, kun efter login", async () => {
+  const c = cookie(await logInd(), "__Host-ocab_session");
+  const J = { cookie: c, "content-type": "application/json", "sec-fetch-site": "same-origin" };
+  const api = (method: "GET" | "POST" | "PUT", u: string, body?: unknown, headers: Record<string, string> = J) =>
+    app.inject({ method, url: u, headers, payload: body === undefined ? undefined : JSON.stringify(body) });
+
+  assert.equal((await api("GET", "/api/data", undefined, {})).statusCode, 401);
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "2026-0001" } }, { "content-type": "application/json", "sec-fetch-site": "same-origin" })).statusCode, 401);
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "2026-0001" } }, { ...J, "sec-fetch-site": "cross-site" })).statusCode, 403);
+
+  const tom = await api("GET", "/api/data");
+  assert.equal(tom.statusCode, 200);
+  assert.deepEqual(tom.json(), { sager: [], materiel: null, materielVersion: 0 });
+
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "26-1" }, d: null })).statusCode, 400, "ugyldigt sagsnummer");
+  const ny = await api("POST", "/api/sager", { s: { nr: "2026-0001", adr: "Vej 1", status: "ny" }, d: { noter: ["a"] } });
+  assert.equal(ny.statusCode, 201);
+  assert.equal(ny.json().version, 1);
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "2026-0001" }, d: null })).statusCode, 409, "dobbelt sagsnummer");
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "2026-0002-01", parent: "2026-9999" }, d: null })).statusCode, 400, "ukendt hovedsag");
+  assert.equal((await api("POST", "/api/sager", { s: { nr: "2026-0001-01", parent: "2026-0001" }, d: null })).statusCode, 201);
+
+  const ret = await api("PUT", "/api/sager/2026-0001", { version: 1, s: { nr: "2026-0001", adr: "Vej 2", status: "aktiv" }, d: { noter: ["a", "b"] } });
+  assert.equal(ret.statusCode, 200);
+  assert.equal(ret.json().version, 2);
+  assert.equal((await api("PUT", "/api/sager/2026-0001", { version: 1, s: { nr: "2026-0001" }, d: null })).statusCode, 409, "gammel version");
+  assert.equal((await api("PUT", "/api/sager/2026-0777", { version: 1, s: { nr: "2026-0777" }, d: null })).statusCode, 404);
+  assert.equal((await api("PUT", "/api/sager/2026-0001", { version: 2, s: { nr: "2026-0002" }, d: null })).statusCode, 400);
+
+  assert.equal((await api("PUT", "/api/materiel", { version: 0, mat: [{ nr: "R1" }], retur: [] })).json().version, 1);
+  assert.equal((await api("PUT", "/api/materiel", { version: 0, mat: [], retur: [] })).statusCode, 409);
+  assert.equal((await api("PUT", "/api/materiel", { version: 1, mat: [{ nr: "R1" }, { nr: "T2" }], retur: [] })).json().version, 2);
+
+  const data = (await api("GET", "/api/data")).json();
+  assert.equal(data.sager.length, 2);
+  const s1 = data.sager.find((x: { s: { nr: string } }) => x.s.nr === "2026-0001");
+  assert.equal(s1.version, 2);
+  assert.equal(s1.s.adr, "Vej 2");
+  assert.deepEqual(s1.d, { noter: ["a", "b"] });
+  assert.equal(data.materiel.mat.length, 2);
+  assert.equal(data.materielVersion, 2);
+  const { rows } = await db.query("SELECT p.sagsnummer FROM sag s JOIN sag p ON p.id = s.parent_id WHERE s.sagsnummer = '2026-0001-01'");
+  assert.equal(rows[0].sagsnummer, "2026-0001");
+  await nulstil();
+});
