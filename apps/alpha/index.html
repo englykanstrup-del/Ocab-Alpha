@@ -11,6 +11,20 @@
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500 600;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
 ul.todo:not(:has(li))::after{content:"Intet venter på dig lige nu.";display:block;padding:14px 18px;color:#6b7a86;font-size:14px}
 .tw.nye:has(tbody:not(:has(tr)))::after{content:"Ingen nye sager.";display:block;padding:12px 16px;color:#6b7a86;font-size:14px}
+.mig{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
+.mig:hover .name{text-decoration:underline}
+.lst{list-style:none;margin:0;padding:6px 0}
+.lst li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 16px;font-size:14.5px}
+.lst li+li{border-top:1px solid var(--line2)}
+.lst small{color:var(--muted);font-size:12.5px;margin-left:6px}
+.addl{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line2);background:var(--hover)}
+.addl input{flex:1;min-width:0;border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.kform.kunde{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.3fr) auto;align-items:end}
+.kform.kunde label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.dl-form{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 14px;align-items:center;padding:14px 16px}
+.dl-form input{border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0}
+.dl-form .btns{grid-column:1/-1;display:flex;justify-content:flex-end}
+@media (max-width:900px){.kform.kunde{grid-template-columns:1fr 1fr}}
 .gemstatus{padding:0 22px 10px;font-size:12.5px;color:#9fb3c2;min-height:18px}.gemstatus.fejl{color:#f0c27a}
 .logud{margin-left:auto}.logud button{background:none;border:0;color:#c9d6df;font:inherit;font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
 .proeve{margin:0 0 14px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:13.5px;color:var(--muted)}
@@ -477,7 +491,7 @@ tr.mret td{color:var(--muted)}
     <button data-later>Kort</button>
   </nav>
   <div class="gemstatus" id="gemstatus" aria-live="polite"></div>
-  <div class="me"><span class="av" id="av">MK</span><span class="name" id="mignavn">Mr. Kanstrup</span><form id="logud" class="logud" method="post" action="/logout"><button type="submit">Log ud</button></form></div>
+  <div class="me"><button class="mig" data-route="profil" title="Min profil"><span class="av" id="av">MK</span><span class="name" id="mignavn">Mr. Kanstrup</span></button><form id="logud" class="logud" method="post" action="/logout"><button type="submit">Log ud</button></form></div>
 </aside>
 <main id="main"><!-- indhold --></main>
 </div>
@@ -494,14 +508,15 @@ const AAR=DAG_ISO.slice(0,4);
 const AO_AKTIV=false;
 const KUNDER=["Tryg","TopDanmark","Alm. Brand","Codan","Frederiksberg Kommune","Boligselskabet AKB","Privat"];
 const SKADER=["Vandskade","Brandskade","Stormskade","Kloakskade","Skimmel","Oversvømmelse","Andet"];
-const EJERE=[ME,"Mette Bach","Lars Krog"];
+const EJERE=SERVER?[ME]:[ME,"Mette Bach","Lars Krog"];
 const KATS=["Årsag","Omfang","Udført arbejde","Tiltag","Andet","Privat"];
 const BKATS=["Oversigt","Skade","Årsag","Udført arbejde"];
 const PTABS=["Materiale","Personale","Vikar","Underleverandører","Maskiner","Køretøjsomkostninger","Lageromkostninger","Affald","Kørsel"];
 const STD_RUM=["Facade","Entré","Køkken","Stue","Badeværelse","Soveværelse","Bryggers","Kælder","Loft"];
 const AFD=["Storskade","Løsøre","Fugt og skimmel","Multiservice"];
-const DRIFT=["Ikke valgt","Line Berg","Camilla Storm","Henrik Due"];
-const DRIFTLEDER={"Storskade":"Jesper Holm","Løsøre":"Mette Krogh","Fugt og skimmel":"Anders Vinther","Multiservice":"Rikke Dahl"};
+const DRIFT=SERVER?["Ikke valgt"]:["Ikke valgt","Line Berg","Camilla Storm","Henrik Due"];
+const DRIFTLEDER=SERVER?{"Storskade":"","Løsøre":"","Fugt og skimmel":"","Multiservice":""}:{"Storskade":"Jesper Holm","Løsøre":"Mette Krogh","Fugt og skimmel":"Anders Vinther","Multiservice":"Rikke Dahl"};
+const KINFO={}; /* debitoroplysninger pr. kunde: debnr, dadr, dby, dtlf, dmail */
 const FRI="Fri screening (egne beløb)";
 const MODELLER=["Ocab standard (MASTER 2026)","Ocab standard −10 %",FRI];
 const friSum=k=>k.linjer.reduce((a,l)=>a+(+l.belob||0),0);
@@ -746,7 +761,7 @@ function vOversigt(){
         ${m.filter(s=>get(s,"tilbage")==="Nej"&&(s.indMin||0)>=120).map(s=>`<li><span class="low">Skadelidte ikke ringet tilbage<small>${s.nr} · ${esc(s.adr)} · kom ind for ${Math.floor(s.indMin/60)} timer siden</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join("")}
         ${m.filter(s=>s.parent).flatMap(s=>frister(BS(s)).over.map(([f,p])=>`<li><span class="low">Frist overskredet: ${esc(f)}<small>${s.nr} · ${esc(s.adr)} · frist ${dk(p.frist)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`)).join("")}
         ${m.flatMap(s=>BS(s).ekstra.filter(e=>e.st==="Afventer godkendelse").map(e=>`<li><span>Ekstraarbejde afventer godkendelse<small>${s.nr} · ${esc(s.adr)} · ${esc(e.besk)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`)).join("")}
-        ${sager.filter(s=>detaljer[s.nr]&&detaljer[s.nr].godk==="afventer").map(s=>`<li><span>Afslutning venter på godkendelse<small>${s.nr} · ${esc(s.adr)} · hos ${esc(DRIFTLEDER[get(s,"afdeling")])}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join("")}
+        ${sager.filter(s=>detaljer[s.nr]&&detaljer[s.nr].godk==="afventer").map(s=>`<li><span>Afslutning venter på godkendelse<small>${s.nr} · ${esc(s.adr)} · hos ${esc(DRIFTLEDER[get(s,"afdeling")]||"driftlederen")}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join("")}
         ${SERVER?"":`<li><span>Fugtrapport til godkendelse<small>2026-0131 · Toftegårds Allé 4</small></span><button class="link" data-sag="2026-0131">Gennemse</button></li>`}
         ${AO_AKTIV?`<li><span>Timer mangler på arbejdsordre<small>2026-0127 · Roskildevej 210</small></span><button class="link" data-sag="2026-0127">Åbn</button></li>`:""}
         ${MAT.filter(x=>x.ud&&x.ud.sag&&["faktura","afventer","afsluttet"].includes((find(x.ud.sag)||{}).status)).map(x=>`<li><span>Materiel ikke leveret tilbage<small>${x.nr} · ${esc(x.model)} · sag ${x.ud.sag} er ved at blive lukket · ${esc(x.ud.af)}</small></span><button class="link" data-route="materiel">Se</button></li>`).join("")}
@@ -967,7 +982,7 @@ function kvBox(s,key,extraCls="",extra=""){
   if(editing){
     return `<section class="box ${extraCls}" id="b-${key}">${head}<form class="edit" data-box="${key}">
       ${b.f.map(([k,l,t,o])=>{const v=get(s,k);const id="e-"+k;
-        if(t==="sel")return `<label for="${id}">${l}</label><select id="${id}">${o.map(x=>`<option value="${esc(x)}" ${v===x?"selected":""}>${esc(key==="ocab"&&k==="status"?ST[x]:x)}</option>`).join("")}</select>`;
+        if(t==="sel")return `<label for="${id}">${l}</label><select id="${id}">${(v&&!o.includes(v)?[v,...o]:o).map(x=>`<option value="${esc(x)}" ${v===x?"selected":""}>${esc(key==="ocab"&&k==="status"?ST[x]:x)}</option>`).join("")}</select>`;
         if(t==="jn")return `<label for="${id}">${l}</label><select id="${id}">${["Nej","Ja"].map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select>`;
         if(t==="area")return `<label for="${id}" class="${b.f.length===1?"full":""}" ${b.f.length===1?"hidden":""}>${l}</label><textarea id="${id}" class="${b.f.length===1?"full":""}">${esc(v)}</textarea>`;
         return `<label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" autocomplete="off">`;}).join("")}
@@ -1272,6 +1287,7 @@ function opret(e){
   const s={nr,kunde:v("n-kunde"),skadesnr:v("n-skadesnr")||"–",navn:v("n-navn"),adr:v("n-adr"),by:v("n-by"),skade:v("n-skade"),aarsag:v("n-aarsag")||"–",status:"ny",akut:$("n-akut").checked?"Ja":"Nej",ejer:ME,oprettet:IDAG(),ind:"Lige nu",af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
   sager.unshift(s);
   const d=std(s); Object.assign(d.f,{tlf:v("n-tlf"),mail:v("n-mail"),policenr:v("n-police"),kategori:$("n-kat").value,skadesdato:dato,beskrivelse:v("n-besk")||v("n-aarsag"),vigtig:v("n-vigtig"),ftnavn:v("n-navn"),ftadr:v("n-adr"),ftby:v("n-by")});
+  fyldDebitor(s,d.f,true);
   d.rum=v("n-rum").split(",").map(x=>x.trim()).filter(Boolean); if(!d.rum.length)d.rum=["Facade"];
   d.log.push({tid:NOW,af:ME,txt:"Sag oprettet"});
   detaljer[nr]=d; go("sag-"+nr); toast("Sag "+nr+" er oprettet.");
@@ -1287,6 +1303,7 @@ function render(keepScroll){
   if(r==="sager"){html=vSager();nav="sager"}
   else if(r==="materiel"){html=vMateriel();nav="materiel"}
   else if(r==="ny-sag"){html=vNy();nav="sager"}
+  else if(r==="profil"){html=vProfil();nav="profil"}
   else if(r.startsWith("sag-")&&find(r.slice(4))){html=vSag(r.slice(4));nav="sager"}
   else if(r.startsWith("billeder-")&&find(r.slice(9))){html=vBilleder(r.slice(9));nav="sager"}
   else if(r.startsWith("kort-")&&find(r.slice(5))){html=vKort(r.slice(5));nav="sager"}
@@ -1322,6 +1339,7 @@ function gemBoks(form){
   } else {
     const b=BOXES[key]; const ændr=[];
     b.f.forEach(([k,l])=>{const el=$("e-"+k);if(!el)return;const nyV=el.value.trim(),gl=get(s,k);if(nyV!==String(gl)){put(s,k,nyV);ændr.push(l)}});
+    if(key==="debitor"&&ændr.includes("Debitor"))fyldDebitor(s,d.f,false);
     if(ændr.length)d.log.unshift({tid:NOW,af:ME,txt:b.t+": "+ændr.join(", ")+" ændret"});
   }
   ui.edit=null; rerender(); toast("Gemt.");
@@ -1390,7 +1408,7 @@ document.addEventListener("click",e=>{
     if(a==="nyEk"){ui.nyEk=!ui.nyEk;rerender();return}
     if(a==="nyU"){ui.nyU=!ui.nyU;rerender();if(ui.nyU)setTimeout(()=>{const b=$("b-under");if(b)b.scrollIntoView({block:"start"});const i=$("u-adr");if(i)i.focus()},0);return}
     if(a==="traek"){const s=curSag(),d=D(s);d.godk=null;if(d.prevSt)s.status=d.prevSt;d.log.unshift({tid:NOW,af:ME,txt:"Godkendelse trukket tilbage"});rerender()}
-    if(a==="godkend"){const s=curSag(),d=D(s),dl=DRIFTLEDER[get(s,"afdeling")];d.godk="godkendt";s.status="afsluttet";d.log.unshift({tid:NOW,af:dl,txt:"Afslutning godkendt. Sagen er lukket."});rerender();toast("Sagen er afsluttet.")}
+    if(a==="godkend"){const s=curSag(),d=D(s),dl=DRIFTLEDER[get(s,"afdeling")]||"Driftleder";d.godk="godkendt";s.status="afsluttet";d.log.unshift({tid:NOW,af:dl,txt:"Afslutning godkendt. Sagen er lukket."});rerender();toast("Sagen er afsluttet.")}
     if(a==="nyscr"){ui.nyScr=!ui.nyScr;rerender()}
     return}
 });
@@ -1453,11 +1471,77 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     if(ny!==gl)d.log.unshift({tid:NOW,af:ME,txt:"Rum omdøbt: "+gl+" til "+ny});rerender();toast("Gemt.");return}
   if(f.hasAttribute("data-addrum")){const i=f.querySelector("input");const n=i.value.trim();const d=D(curSag());if(!n)return;if(d.rum.includes(n)){toast(n+" findes allerede.");return}d.rum.push(n);d.log.unshift({tid:NOW,af:ME,txt:"Rum tilføjet: "+n});rerender();toast(n+" er tilføjet.");return}
 });
+/* ---------- Min profil: kunder og lister ---------- */
+const DFELT=[["debnr","Debitornr."],["dadr","Adresse"],["dby","Postnr. og by"],["dtlf","Tlf."],["dmail","Mail"]];
+function fyldDebitor(s,f,alle){const k=KINFO[s.kunde];if(!k)return;DFELT.forEach(([x])=>{if(k[x]&&(alle||!f[x]))f[x]=k[x]})}
+const LISTER=[
+  ["skader","Skadetyper","Vælges på sagen under Skaden",SKADER,"Fx Rottesag"],
+  ["ejere","Sagsejere","Dig og dine kolleger",EJERE,"Navn"],
+  ["drift","Driftsupportere","Vælges under Ocab information",DRIFT,"Navn"],
+  ["mtyper","Materieltyper","Forslag når du opretter materiel",MTYPER,"Fx Rullestillads"],
+  ["rum","Standardrum","Forslag når du opretter rum til billeder",STD_RUM,"Fx Carport"]];
+const listeAf=n=>LISTER.find(x=>x[0]===n);
+const fast=(n,v)=>(n==="ejere"&&v===ME)||(n==="drift"&&v==="Ikke valgt");
+const brugt=(n,v)=>sager.filter(s=>n==="skader"?s.skade===v:n==="ejere"?s.ejer===v:n==="drift"?get(s,"drift")===v:false).length;
+function vProfil(){
+  if(SERVER&&ui.mail===undefined){ui.mail="";api("GET","/api/mig").then(r=>r.json()).then(j=>{ui.mail=j.email||"";if(route()==="profil")rerender()}).catch(()=>{})}
+  const ke=ui.kEdit, ki=ke?KINFO[ke]||{}:{};
+  const kform=ke!==undefined?`<form class="kform kunde" id="kundeform">
+    <label>Navn *<input id="ku-navn" value="${esc(ke||"")}" required maxlength="80" autocomplete="off"></label>
+    ${DFELT.map(([x,l])=>`<label>${l}<input id="ku-${x}" value="${esc(ki[x]||"")}" maxlength="120" autocomplete="off"></label>`).join("")}
+    <span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="kundeluk">Annullér</button><button class="btn pri sm">Gem</button></span></form>`:"";
+  return `<div class="head"><div><h1>Min profil</h1><p class="lead">Her opretter du kunder og retter de lister, du vælger fra på sagerne.</p></div></div>
+  <section class="box"><div class="box-h"><h2>Mine oplysninger</h2></div><dl class="kv" style="padding:12px 16px;margin:0"><dt>Navn</dt><dd>${esc(ME)}</dd>${SERVER?`<dt>Mail</dt><dd>${esc(ui.mail||"…")}</dd>`:""}<dt>Login</dt><dd>Adgangskode og kode på mail</dd></dl></section>
+  <section class="box"><div class="box-h"><h2>Kunder</h2><span class="sub" style="margin-right:auto">Debitorer du kan vælge, når du opretter en sag. Oplysningerne udfyldes selv på sagen.</span><button class="link" data-act="kundeny">Ny kunde</button></div>
+    ${ke===""?kform:""}
+    <div class="tw"><table><thead><tr><th>Navn</th><th>Debitornr.</th><th>Adresse</th><th>Postnr. og by</th><th>Tlf.</th><th>Mail</th><th class="r">Sager</th><th></th></tr></thead><tbody>
+    ${KUNDER.map(k=>{const i=KINFO[k]||{},n=sager.filter(s=>s.kunde===k).length;
+      return ke===k?`<tr><td colspan="8" style="padding:0">${kform}</td></tr>`:`<tr><td>${esc(k)}</td><td>${esc(i.debnr||"–")}</td><td>${esc(i.dadr||"–")}</td><td>${esc(i.dby||"–")}</td><td>${esc(i.dtlf||"–")}</td><td>${esc(i.dmail||"–")}</td><td class="r num">${n}</td>
+      <td class="r"><button class="link" data-kunderet="${esc(k)}">Ret</button> &nbsp; <button class="link" data-kundeslet="${esc(k)}">${ui.kDel===k?(n?"Bekræft (sagerne beholder navnet)":"Bekræft sletning"):"Slet"}</button></td></tr>`}).join("")}
+    </tbody></table></div></section>
+  <div class="cols3">${LISTER.map(([n,t,sub,l,ph])=>`<section class="box"><div class="box-h"><h2>${t}</h2><span class="sub">${sub}</span></div>
+    <ul class="lst">${l.map(v=>{const b=n==="drift"&&v==="Ikke valgt"?0:brugt(n,v);return `<li><span>${esc(v)}${v===ME&&n==="ejere"?"<small>dig</small>":""}${b?`<small>${b} sag${b>1?"er":""}</small>`:""}</span>${fast(n,v)?"":`<button class="link" data-listeslet="${n}" data-v="${esc(v)}">${ui.lDel===n+"|"+v?"Bekræft":"Fjern"}</button>`}</li>`}).join("")||'<li class="empty">Ingen endnu.</li>'}</ul>
+    <form class="addl" data-listeny="${n}"><input placeholder="${ph}" aria-label="Ny i ${t}" maxlength="80" autocomplete="off"><button class="btn sm">Tilføj</button></form></section>`).join("")}
+  <section class="box"><div class="box-h"><h2>Driftledere</h2><span class="sub">Godkender afslutning af sager i afdelingen</span></div>
+    <form class="dl-form" id="dlform">${AFD.map((a,i)=>`<label for="dl-${i}">${esc(a)}</label><input id="dl-${i}" value="${esc(DRIFTLEDER[a]||"")}" placeholder="Navn" maxlength="80" autocomplete="off">`).join("")}<div class="btns"><button class="btn pri sm">Gem</button></div></form></section></div>
+  <p class="foot">Fjerner du noget fra en liste, beholder de sager, der allerede bruger det, deres værdi.</p>`;
+}
+function gemKunde(){
+  const navn=$("ku-navn").value.trim(), gl=ui.kEdit; if(!navn){toast("Skriv kundens navn.");return}
+  if(navn!==gl&&KUNDER.includes(navn)){toast(navn+" findes allerede.");return}
+  const info={};DFELT.forEach(([x])=>{const v=$("ku-"+x).value.trim();if(v)info[x]=v});
+  if(gl){const i=KUNDER.indexOf(gl);KUNDER[i]=navn;delete KINFO[gl];
+    if(navn!==gl)sager.forEach(s=>{if(s.kunde===gl){s.kunde=navn;D(s).log.unshift({tid:NOW,af:ME,txt:"Debitor omdøbt: "+gl+" til "+navn})}});}
+  else KUNDER.push(navn);
+  KINFO[navn]=info; KUNDER.sort((a,b)=>a.localeCompare(b,"da"));
+  ui.kEdit=undefined; rerender(); toast(gl?"Kunden er gemt.":navn+" er oprettet.");
+}
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.closest("[data-act=kundeny]")){ui.kEdit=ui.kEdit===""?undefined:"";ui.kDel=null;rerender();const i=$("ku-navn");i&&i.focus();return}
+  if(t.closest("[data-act=kundeluk]")){ui.kEdit=undefined;rerender();return}
+  const kr=t.closest("[data-kunderet]");if(kr){ui.kEdit=kr.dataset.kunderet;ui.kDel=null;rerender();const i=$("ku-navn");i&&i.focus();return}
+  const ks=t.closest("[data-kundeslet]");if(ks){const k=ks.dataset.kundeslet;if(ui.kDel!==k){ui.kDel=k;rerender();return}
+    KUNDER.splice(KUNDER.indexOf(k),1);delete KINFO[k];ui.kDel=null;rerender();toast(k+" er fjernet.");return}
+  const ls=t.closest("[data-listeslet]");if(ls){const n=ls.dataset.listeslet,v=ls.dataset.v,key=n+"|"+v;if(ui.lDel!==key){ui.lDel=key;rerender();return}
+    const l=listeAf(n)[3];l.splice(l.indexOf(v),1);ui.lDel=null;rerender();toast(v+" er fjernet.");return}
+});
+document.addEventListener("submit",e=>{const f=e.target;
+  if(f.id==="kundeform"){e.preventDefault();gemKunde();return}
+  if(f.dataset.listeny){e.preventDefault();const n=f.dataset.listeny,i=f.querySelector("input"),v=i.value.trim(),[,t,,l]=listeAf(n);if(!v)return;
+    if(l.some(x=>x.toLowerCase()===v.toLowerCase())){toast(v+" findes allerede.");return}
+    l.push(v);rerender();toast(v+" er tilføjet til "+t.toLowerCase()+".");const ni=document.querySelector(`[data-listeny="${n}"] input`);ni&&ni.focus();return}
+  if(f.id==="dlform"){e.preventDefault();AFD.forEach((a,i)=>DRIFTLEDER[a]=$("dl-"+i).value.trim());rerender();toast("Driftledere er gemt.");return}
+},true);
+const listerData=()=>({kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
+function brugLister(d){const sæt=(a,b)=>{if(Array.isArray(b)){a.length=0;a.push(...b)}};
+  sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(STD_RUM,d.rum);
+  if(!EJERE.includes(ME))EJERE.unshift(ME);if(!DRIFT.includes("Ikke valgt"))DRIFT.unshift("Ikke valgt");
+  Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});}
 /* ---------- Gem i databasen (kun når siden kommer fra serveren) ---------- */
-const gemt={};let gemtMat={v:0,j:""},klar=false,gemmer=false;
+const gemt={};let gemtMat={v:0,j:""},gemtLst={v:0,j:""},klar=false,gemmer=false;
 function gemStatus(t,fejl){const e=$("gemstatus");if(e){e.textContent=t;e.classList.toggle("fejl",!!fejl)}}
 const sagJson=s=>JSON.stringify([s,detaljer[s.nr]||null]);
-const harUgemt=()=>klar&&(sager.some(s=>!gemt[s.nr]||gemt[s.nr].j!==sagJson(s))||JSON.stringify([MAT,MRETUR])!==gemtMat.j);
+const harUgemt=()=>klar&&(sager.some(s=>!gemt[s.nr]||gemt[s.nr].j!==sagJson(s))||JSON.stringify([MAT,MRETUR])!==gemtMat.j||JSON.stringify(listerData())!==gemtLst.j);
 async function api(metode,url,data){
   const r=await fetch(url,{method:metode,credentials:"same-origin",headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined});
   if(r.status===401){location.href="/login";throw new Error("logget ud")}
@@ -1482,6 +1566,13 @@ async function gem(){
       else if(!r.ok){gemStatus("Kunne ikke gemme. Prøver igen om lidt.",true);return}
       else gemtMat={v:(await r.json()).version,j:mj};
     }
+    const lj=JSON.stringify(listerData());
+    if(lj!==gemtLst.j){noget=true;
+      const r=await api("PUT","/api/lister",{version:gemtLst.v,data:listerData()});
+      if(r.status===409){gemStatus("Listerne er ændret et andet sted. Genindlæs siden.",true);gemtLst={v:-1,j:lj}}
+      else if(!r.ok){gemStatus("Kunne ikke gemme. Prøver igen om lidt.",true);return}
+      else gemtLst={v:(await r.json()).version,j:lj};
+    }
     if(noget)gemStatus("Gemt kl. "+new Date().toTimeString().slice(0,5));
   }catch(e){gemStatus("Ingen forbindelse. Prøver igen om lidt.",true)}
   finally{gemmer=false}
@@ -1495,6 +1586,8 @@ async function indlaes(){
     j.sager.forEach(x=>{sager.push(x.s);if(x.d)detaljer[x.s.nr]=x.d;gemt[x.s.nr]={v:x.version,j:sagJson(x.s)}});
     if(j.materiel){MAT.push(...j.materiel.mat);MRETUR.push(...j.materiel.retur)}
     gemtMat={v:j.materielVersion,j:JSON.stringify([MAT,MRETUR])};
+    if(j.lister)brugLister(j.lister);
+    gemtLst={v:j.listerVersion||0,j:j.lister?JSON.stringify(listerData()):""};
   }catch(e){$("main").innerHTML='<p class="empty">Kunne ikke hente dine data. Prøv at genindlæse siden.</p>';return}
   klar=true; lastRoute=route(); render();
   // Gem automatisk: kort efter hver ændring og hvert 3. sekund

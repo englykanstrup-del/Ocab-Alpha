@@ -33,12 +33,16 @@ export function alphaApi(app: FastifyInstance, db: pg.Pool, kraevLogin: (req: Fa
   app.get("/api/data", opt, async (_req, rep) => {
     const sager = await db.query(
       "SELECT version, alpha FROM sag WHERE alpha IS NOT NULL AND arkiveret_tid IS NULL ORDER BY sagsnummer DESC");
-    const mat = await db.query("SELECT data, version FROM alpha_dokument WHERE noegle = 'materiel'");
+    const dok = await db.query("SELECT noegle, data, version FROM alpha_dokument WHERE noegle IN ('materiel', 'lister')");
+    const mat = dok.rows.find((r) => r.noegle === "materiel");
+    const lst = dok.rows.find((r) => r.noegle === "lister");
     rep.header("Cache-Control", "no-store");
     return {
       sager: sager.rows.map((r) => ({ version: r.version, s: r.alpha.s, d: r.alpha.d ?? null })),
-      materiel: mat.rows[0]?.data ?? null,
-      materielVersion: mat.rows[0]?.version ?? 0,
+      materiel: mat?.data ?? null,
+      materielVersion: mat?.version ?? 0,
+      lister: lst?.data ?? null,
+      listerVersion: lst?.version ?? 0,
     };
   });
 
@@ -82,21 +86,41 @@ export function alphaApi(app: FastifyInstance, db: pg.Pool, kraevLogin: (req: Fa
       : rep.code(404).send({ fejl: "Sagen findes ikke" });
   });
 
+  // Gemmer et samlet dokument (materiel eller lister) med versionstjek.
+  async function gemDok(noegle: string, data: unknown, version: number, af: string) {
+    const r = version === 0
+      ? await db.query(
+          `INSERT INTO alpha_dokument (noegle, data, aendret_af) VALUES ($1, $2, $3)
+           ON CONFLICT (noegle) DO NOTHING RETURNING version`, [noegle, data, af])
+      : await db.query(
+          `UPDATE alpha_dokument SET data = $2, version = version + 1, aendret = now(), aendret_af = $3
+            WHERE noegle = $1 AND version = $4 RETURNING version`, [noegle, data, af, version]);
+    return r.rows[0]?.version as number | undefined;
+  }
+
+  const liste = { type: "array", maxItems: 2000, items: { type: "string", maxLength: 120 } };
+  app.put("/api/lister", {
+    ...opt,
+    schema: { body: { type: "object", required: ["version", "data"], properties: {
+      version: { type: "integer", minimum: 0 },
+      data: { type: "object", additionalProperties: false, properties: {
+        kunder: liste, skader: liste, ejere: liste, drift: liste, mtyper: liste, rum: liste,
+        kinfo: { type: "object", maxProperties: 2000, additionalProperties: { type: "object", additionalProperties: { type: "string", maxLength: 200 } } },
+        driftleder: { type: "object", maxProperties: 50, additionalProperties: { type: "string", maxLength: 120 } },
+      } } } } },
+  }, async (req, rep) => {
+    const { version, data } = req.body as { version: number; data: unknown };
+    const v = await gemDok("lister", data, version, req.bruger!.id);
+    return v ? { version: v } : rep.code(409).send({ fejl: "Listerne er ændret et andet sted" });
+  });
+
   app.put("/api/materiel", {
     ...opt,
     schema: { body: { type: "object", required: ["version", "mat", "retur"], properties: {
       version: { type: "integer", minimum: 0 }, mat: { type: "array", maxItems: 5000 }, retur: { type: "array", maxItems: 20000 } } } },
   }, async (req, rep) => {
     const { version, mat, retur } = req.body as { version: number; mat: unknown[]; retur: unknown[] };
-    const data = { mat, retur };
-    const r = version === 0
-      ? await db.query(
-          `INSERT INTO alpha_dokument (noegle, data, aendret_af) VALUES ('materiel', $1, $2)
-           ON CONFLICT (noegle) DO NOTHING RETURNING version`, [data, req.bruger!.id])
-      : await db.query(
-          `UPDATE alpha_dokument SET data = $1, version = version + 1, aendret = now(), aendret_af = $2
-            WHERE noegle = 'materiel' AND version = $3 RETURNING version`, [data, req.bruger!.id, version]);
-    if (!r.rows[0]) return rep.code(409).send({ fejl: "Materiel er ændret et andet sted" });
-    return { version: r.rows[0].version };
+    const v = await gemDok("materiel", { mat, retur }, version, req.bruger!.id);
+    return v ? { version: v } : rep.code(409).send({ fejl: "Materiel er ændret et andet sted" });
   });
 }

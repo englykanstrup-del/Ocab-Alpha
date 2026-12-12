@@ -246,7 +246,7 @@ test("sager og materiel gemmes i databasen, kun efter login", async () => {
 
   const tom = await api("GET", "/api/data");
   assert.equal(tom.statusCode, 200);
-  assert.deepEqual(tom.json(), { sager: [], materiel: null, materielVersion: 0 });
+  assert.deepEqual(tom.json(), { sager: [], materiel: null, materielVersion: 0, lister: null, listerVersion: 0 });
 
   assert.equal((await api("POST", "/api/sager", { s: { nr: "26-1" }, d: null })).statusCode, 400, "ugyldigt sagsnummer");
   const ny = await api("POST", "/api/sager", { s: { nr: "2026-0001", adr: "Vej 1", status: "ny" }, d: { noter: ["a"] } });
@@ -267,7 +267,14 @@ test("sager og materiel gemmes i databasen, kun efter login", async () => {
   assert.equal((await api("PUT", "/api/materiel", { version: 0, mat: [], retur: [] })).statusCode, 409);
   assert.equal((await api("PUT", "/api/materiel", { version: 1, mat: [{ nr: "R1" }, { nr: "T2" }], retur: [] })).json().version, 2);
 
+  const lister = { kunder: ["Tryg", "Ny Kunde"], kinfo: { "Ny Kunde": { debnr: "123" } }, skader: ["Vandskade", "Rottesag"], driftleder: { Storskade: "A. B." } };
+  assert.equal((await api("PUT", "/api/lister", { version: 0, data: lister })).json().version, 1);
+  assert.equal((await api("PUT", "/api/lister", { version: 0, data: lister })).statusCode, 409);
+  assert.equal((await api("PUT", "/api/lister", { version: 1, data: { kunder: ["x".repeat(500)] } })).statusCode, 400, "for lange navne afvises");
+
   const data = (await api("GET", "/api/data")).json();
+  assert.deepEqual(data.lister, lister);
+  assert.equal(data.listerVersion, 1);
   assert.equal(data.sager.length, 2);
   const s1 = data.sager.find((x: { s: { nr: string } }) => x.s.nr === "2026-0001");
   assert.equal(s1.version, 2);
