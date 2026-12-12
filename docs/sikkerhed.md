@@ -36,6 +36,7 @@ Testene i `server/app.test.ts` tjekker punkterne ovenfor, hver gang koden ændre
 1. Vælg region **EU West (Amsterdam)** for både server og database i Railway.
 2. Underskriv Railways databehandleraftale (gjort af brugeren 11-12-2026).
 3. Opret en konto hos Resend med region EU (Irland), bekræft et afsenderdomæne, og sæt `RESEND_API_KEY` og `MAIL_FRA` (fx `Ocab Alpha <login@ditdomæne.dk>`). Railway blokerer almindelig SMTP, derfor bruges Resend.
+   *I første omgang uden domæne:* `MAIL_FRA=Ocab Alpha <onboarding@resend.dev>`. Den kan kun sende til den mailadresse, Resend-kontoen er oprettet med, så brugeren i systemet skal have samme adresse. Testafsenderen sender ikke fra EU (kun mailadresse og kode, ingen sagsdata), og mailen kan havne i spam. Skift til eget domæne, før andre skal bruge systemet.
 4. Sæt `OPSAETNING_KODE` (mindst 20 tilfældige tegn), opret din bruger på `/opsaetning`, bekræft koden fra mailen, og **fjern variablen igen**.
 5. Sæt `TRUST_PROXY=1`, så låsning og begrænsning bruger den rigtige IP-adresse.
 6. Brug kun Railways egen https-adresse eller et domæne med https.
