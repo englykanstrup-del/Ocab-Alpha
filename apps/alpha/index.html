@@ -169,6 +169,17 @@ td small{color:var(--muted);font-size:13px}
 .pics:hover .box-h h2{text-decoration:underline}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:14px 16px}
 .thumb{aspect-ratio:4/3;border-radius:3px;max-width:100%;position:relative;overflow:hidden;background:#cfd7dd}
+.thumb img~span{background:rgba(16,32,46,.6);padding:1px 5px;border-radius:2px;text-shadow:none}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.upbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:12px 16px;border-bottom:1px solid var(--line2);background:var(--hover)}
+.upbar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.upbar select{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);min-width:150px}
+.upbar .btn{padding:9px 18px}
+.upbar .st{font-size:13.5px;color:var(--muted);align-self:center}
+.gal figure{min-width:0}
+.gal figure .cap{box-sizing:border-box;border:1px solid var(--line);border-radius:4px;padding:5px 7px;font:inherit;font-size:13.5px;min-width:0;width:100%}
+.gal .brow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.gal a.thumb{display:block}
 .thumb span{position:absolute;left:6px;bottom:5px;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .pics .go{padding:0 16px 14px;color:var(--blue);font-size:14px}
 
@@ -947,6 +958,41 @@ function opdaterListe(){
 }
 
 /* ---------- Én sag ---------- */
+const bUrl=(b,lille)=>b[4]?(String(b[4]).startsWith("blob:")?b[4]:"/api/billeder/"+encodeURIComponent(b[4])+(lille?"?lille=1":"")):"";
+function thumb(b,i,attrs,label){return b[4]?`<div class="thumb" ${attrs}><img src="${bUrl(b,1)}" alt="${esc(b[2]||b[1])}" loading="lazy">${label?`<span>${esc(label)}</span>`:""}</div>`:`<div class="thumb" style="background:${thumbColor(i)}" ${attrs}>${label?`<span>${esc(label)}</span>`:""}</div>`}
+function skaler(fil,maks,q){return new Promise((ok,fejl)=>{const u=URL.createObjectURL(fil),im=new Image();
+  im.onload=()=>{const k=Math.min(1,maks/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):fejl(new Error("jpeg")),"image/jpeg",q)};
+  im.onerror=()=>{URL.revokeObjectURL(u);fejl(new Error("læs"))};im.src=u})}
+async function uploadBilleder(filer){
+  const s=curSag(),d=D(s),rum=$("up-rum").value,kat=$("up-kat").value,st=$("upst");let ok=0,fejl=0;
+  const vis=t=>{if(st)st.textContent=t};
+  if(SERVER){await gem();if(!gemt[s.nr]||gemt[s.nr].v<1){vis("Sagen er ikke gemt endnu. Prøv igen om lidt.");return}}
+  ui.uploader=true;
+  for(let i=0;i<filer.length;i++){vis(`Gemmer billede ${i+1} af ${filer.length} …`);
+    try{const stor=await skaler(filer[i],2000,.82);let id;
+      if(SERVER){const lille=await skaler(filer[i],480,.75);
+        const r=await api("POST","/api/sager/"+encodeURIComponent(s.nr)+"/billeder",stor);if(!r.ok)throw new Error(String(r.status));
+        id=(await r.json()).id;await api("PUT","/api/billeder/"+id+"/lille",lille);}
+      else id=URL.createObjectURL(stor);
+      d.billeder.push([rum,kat,"",0,id]);ok++;
+    }catch(e){fejl++}}
+  ui.uploader=false;
+  if(ok)d.log.unshift({tid:NOW,af:ME,txt:ok+" billede"+(ok>1?"r":"")+" tilføjet i "+rum});
+  rerender();
+  const st2=$("upst");if(st2)st2.textContent=(ok?ok+" billede"+(ok>1?"r er":" er")+" gemt i "+rum+". ":"")+(fejl?fejl+" kunne ikke læses eller gemmes.":"");
+}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="bfil"){const f=[...t.files];t.value="";if(f.length)uploadBilleder(f);return}
+  if(t.id==="up-rum"){ui.upRum=t.value;return} if(t.id==="up-kat"){ui.upKat=t.value;return}
+  if(t.dataset&&t.dataset.btxt!==undefined){D(curSag()).billeder[+t.dataset.btxt][2]=t.value.trim();return}
+  if(t.dataset&&t.dataset.bkatny!==undefined){D(curSag()).billeder[+t.dataset.bkatny][1]=t.value;rerender();return}
+},true);
+document.addEventListener("click",async e=>{const bs=e.target.closest("[data-bslet]");if(!bs)return;const i=+bs.dataset.bslet;
+  if(ui.bDel!==i){ui.bDel=i;bs.textContent="Bekræft sletning";return}
+  const d=D(curSag()),b=d.billeder[i];ui.bDel=null;
+  if(SERVER&&b[4]&&!String(b[4]).startsWith("blob:")){const r=await api("DELETE","/api/billeder/"+encodeURIComponent(b[4]));if(!r.ok&&r.status!==404){toast("Billedet kunne ikke slettes.");return}}
+  d.billeder.splice(i,1);d.log.unshift({tid:NOW,af:ME,txt:"Billede slettet i "+b[0]});rerender();toast("Billedet er slettet.")});
 function thumbColor(i){const c=["#b7c3cb","#c9c2b4","#a9b8b1","#c4c9cf","#bdb3a8","#aebccb"];return c[i%c.length]}
 function afslutTjek(d,s){const u=under(s),egne=[s,...u],afv=egne.reduce((a,x)=>a+BS(x).ekstra.filter(e=>e.st==="Afventer godkendelse").length,0),ikkeAfl=u.filter(x=>!BS(x).afl),ikkeU=egne.filter(x=>BS(x).miljo.svar==="Ikke undersøgt"),paa=matPaa(s.nr);return [
   ["Materiel leveret tilbage",paa.length===0,paa.length+" stk. materiel er ikke leveret tilbage: "+paa.map(x=>x.nr).join(", ")],
@@ -1037,8 +1083,8 @@ function vSag(nr){
 function rumTools(r){return ui.rumEdit===r?`<form class="rumform" data-rumform="${esc(r)}"><input value="${esc(r)}" aria-label="Nyt navn til ${esc(r)}"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-rumcancel>Annullér</button></form>`:`<span class="rumact"><button class="link" data-rumret="${esc(r)}">Ret</button><button class="link" data-rumslet="${esc(r)}">${ui.rumDel===r?"Bekræft sletning":"Slet"}</button></span>`}
 function billedBox(s){
   const d=D(s);
-  return `<section class="box" id="b-billeder"><div class="box-h"><h2>Billeder</h2><span class="sub">${d.billeder.length} billeder · ${d.billeder.filter(b=>b[3]).length} med i rapport · <button class="link" data-route="billeder-${s.nr}">Se alle billeder ›</button></span></div>
-    <div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn">${ui.rumEdit===r?"":`<b>${esc(r)}</b>`}<small>${l.length} billede${l.length===1?"":"r"}</small>${rumTools(r)}</div><div class="tt">${l.length?l.slice(0,6).map(([b,i])=>`<div class="thumb" style="background:${thumbColor(i)}" data-rumgo="${esc(r)}" title="${esc(b[2])}"><span>${esc(b[1])}</span></div>`).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>
+  return `<section class="box" id="b-billeder"><div class="box-h"><h2>Billeder</h2><span class="sub">${d.billeder.length} billeder · ${d.billeder.filter(b=>b[3]).length} med i rapport · <button class="link" data-route="billeder-${s.nr}">Tilføj og se billeder ›</button></span></div>
+    <div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn">${ui.rumEdit===r?"":`<b>${esc(r)}</b>`}<small>${l.length} billede${l.length===1?"":"r"}</small>${rumTools(r)}</div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>
     <form class="addrum" data-addrum><input list="stdrum" placeholder="Nyt rum, fx Badeværelse" aria-label="Nyt rum"><datalist id="stdrum">${STD_RUM.filter(r=>!d.rum.includes(r)).map(r=>`<option value="${r}">`).join("")}</datalist><button class="btn sm" type="submit">Tilføj rum</button></form>
   </section>`;
 }
@@ -1238,15 +1284,24 @@ function vBilleder(nr){
   return `
   <button class="back" data-route="sag-${s.nr}">‹ Sag ${s.nr}, ${esc(s.adr)}</button>
   <div class="head"><div><h1>Billeder</h1><p class="lead" id="blead">${d.billeder.length} billeder · ${d.billeder.filter(b=>b[3]).length} med i rapport</p></div>
-    <div class="actions"><button class="btn pri" data-later>Upload billeder</button></div></div>
+    </div></div>
   <section class="box">
+    <div class="upbar">
+      <label>Rum<select id="up-rum">${d.rum.map(r=>`<option ${r===(ui.upRum&&d.rum.includes(ui.upRum)?ui.upRum:(ui.rum!=="Alle"?ui.rum:d.rum[0]))?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      <label>Kategori<select id="up-kat">${BKATS.map(k=>`<option ${k===(ui.upKat||BKATS[0])?"selected":""}>${k}</option>`).join("")}</select></label>
+      <label class="btn pri" style="flex-direction:row;color:#fff;font-size:14.5px">Tag eller vælg billeder<input type="file" id="bfil" accept="image/*" multiple hidden></label>
+      <span class="st" id="upst" aria-live="polite"></span>
+    </div>
     <div class="tools"><span class="sub" style="font-size:13px;color:var(--muted);width:56px">Rum</span><div class="seg" role="group" aria-label="Rum">${rumF.map(r=>`<button data-rum="${esc(r)}" class="${ui.rum===r?"on":""}">${esc(r)}</button>`).join("")}</div></div>
     <div class="tools"><span class="sub" style="font-size:13px;color:var(--muted);width:56px">Kategori</span><div class="seg" role="group" aria-label="Kategori">${katF.map(k=>`<button data-bkat="${k}" class="${ui.bkat===k?"on":""}">${k}</button>`).join("")}</div></div>
     ${rumVis.map(r=>{const ir=vis.filter(([b])=>b[0]===r);if(!ir.length&&(ui.bkat!=="Alle"))return "";
-      return `<div class="galgrp"><div class="galh">${ui.rumEdit===r?"":`<h3>${esc(r)}</h3>`}${rumTools(r)}</div>${ir.length?BKATS.map(k=>{const ik=ir.filter(([b])=>b[1]===k);return ik.length?`<h4>${k}</h4><div class="gal">${ik.map(([b,i])=>`<figure><div class="thumb" style="background:${thumbColor(i)}"></div><figcaption><span>${esc(b[2])}</span></figcaption><label><input type="checkbox" id="rap-${nr}-${i}" data-rap="${i}" ${b[3]?"checked":""}> Med i rapport</label></figure>`).join("")}</div>`:""}).join(""):`<p class="empty">Ingen billeder i ${esc(r)} endnu.</p>`}</div>`}).join("")||`<p class="empty">Ingen billeder passer på filtret.</p>`}
+      return `<div class="galgrp"><div class="galh">${ui.rumEdit===r?"":`<h3>${esc(r)}</h3>`}${rumTools(r)}</div>${ir.length?BKATS.map(k=>{const ik=ir.filter(([b])=>b[1]===k);return ik.length?`<h4>${k}</h4><div class="gal">${ik.map(([b,i])=>`<figure>${b[4]?`<a class="thumb" href="${bUrl(b)}" target="_blank" rel="noopener"><img src="${bUrl(b,1)}" alt="${esc(b[2]||b[1])}" loading="lazy"></a>`:thumb(b,i,"")}
+        <input class="cap" data-btxt="${i}" value="${esc(b[2])}" placeholder="Skriv en tekst" aria-label="Billedtekst" maxlength="200">
+        <label><input type="checkbox" id="rap-${nr}-${i}" data-rap="${i}" ${b[3]?"checked":""}> Med i rapport</label>
+        <div class="brow"><select data-bkatny="${i}" aria-label="Kategori" style="border:0;background:none;color:var(--muted);font-size:13px;padding:0">${BKATS.map(k=>`<option ${k===b[1]?"selected":""}>${k}</option>`).join("")}</select><button class="link" data-bslet="${i}">Slet</button></div></figure>`).join("")}</div>`:""}).join(""):`<p class="empty">Ingen billeder i ${esc(r)} endnu.</p>`}</div>`}).join("")||`<p class="empty">Ingen billeder passer på filtret.</p>`}
     <form class="addrum" data-addrum><input list="stdrum2" placeholder="Nyt rum, fx Badeværelse" aria-label="Nyt rum"><datalist id="stdrum2">${STD_RUM.filter(r=>!d.rum.includes(r)).map(r=>`<option value="${r}">`).join("")}</datalist><button class="btn sm" type="submit">Tilføj rum</button></form>
   </section>
-  <p class="foot">Grå felter står i stedet for rigtige billeder. Kategorierne er faste: ${BKATS.join(", ")}.</p>`;
+  <p class="foot">${SERVER?"":"Grå felter står i stedet for rigtige billeder. "}Billederne gøres mindre før de gemmes (højst 2000 punkter på den lange led). Kategorierne er faste: ${BKATS.join(", ")}.</p>`;
 }
 
 /* ---------- Opret sag ---------- */
@@ -1543,7 +1598,8 @@ function gemStatus(t,fejl){const e=$("gemstatus");if(e){e.textContent=t;e.classL
 const sagJson=s=>JSON.stringify([s,detaljer[s.nr]||null]);
 const harUgemt=()=>klar&&(sager.some(s=>!gemt[s.nr]||gemt[s.nr].j!==sagJson(s))||JSON.stringify([MAT,MRETUR])!==gemtMat.j||JSON.stringify(listerData())!==gemtLst.j);
 async function api(metode,url,data){
-  const r=await fetch(url,{method:metode,credentials:"same-origin",headers:data?{"Content-Type":"application/json"}:{},body:data?JSON.stringify(data):undefined});
+  const blob=data instanceof Blob;
+  const r=await fetch(url,{method:metode,credentials:"same-origin",headers:data?{"Content-Type":blob?"image/jpeg":"application/json"}:{},body:data?(blob?data:JSON.stringify(data)):undefined});
   if(r.status===401){location.href="/login";throw new Error("logget ud")}
   return r;
 }

@@ -286,3 +286,35 @@ test("sager og materiel gemmes i databasen, kun efter login", async () => {
   assert.equal(rows[0].sagsnummer, "2026-0001");
   await nulstil();
 });
+
+test("billeder kan kun uploades som JPEG og hentes efter login", async () => {
+  const c = cookie(await logInd(), "__Host-ocab_session");
+  const H2 = { cookie: c, "sec-fetch-site": "same-origin" };
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(2000, 7)]);
+  const op = (url: string, method: "POST" | "PUT", payload: Buffer, type = "image/jpeg", h: Record<string, string> = H2) =>
+    app.inject({ method, url, headers: { ...h, "content-type": type }, payload });
+
+  assert.equal((await op("/api/sager/2026-0001/billeder", "POST", jpeg, "image/jpeg", { "sec-fetch-site": "same-origin" })).statusCode, 401);
+  assert.equal((await op("/api/sager/2026-0001/billeder", "POST", Buffer.from("<svg onload=x>"), "image/jpeg")).statusCode, 415, "ikke et JPEG");
+  assert.equal((await op("/api/sager/2026-0001/billeder", "POST", Buffer.from("<svg/>"), "image/svg+xml")).statusCode, 415, "svg afvises");
+  assert.equal((await op("/api/sager/2026-0999/billeder", "POST", jpeg)).statusCode, 404);
+  const ny = await op("/api/sager/2026-0001/billeder", "POST", jpeg);
+  assert.equal(ny.statusCode, 201);
+  const { id } = ny.json();
+  assert.equal((await op(`/api/billeder/${id}/lille`, "PUT", jpeg.subarray(0, 500))).statusCode, 200);
+
+  assert.equal((await app.inject({ url: `/api/billeder/${id}` })).statusCode, 401, "kræver login");
+  const hent = await app.inject({ url: `/api/billeder/${id}`, headers: { cookie: c } });
+  assert.equal(hent.statusCode, 200);
+  assert.equal(hent.headers["content-type"], "image/jpeg");
+  assert.equal(hent.rawPayload.length, jpeg.length);
+  assert.equal((await app.inject({ url: `/api/billeder/${id}?lille=1`, headers: { cookie: c } })).rawPayload.length, 500);
+  assert.equal((await app.inject({ url: "/api/billeder/../../etc", headers: { cookie: c } })).statusCode, 404);
+
+  const del = await app.inject({ method: "DELETE", url: `/api/billeder/${id}`, headers: H2 });
+  assert.equal(del.statusCode, 200);
+  assert.equal((await app.inject({ url: `/api/billeder/${id}`, headers: { cookie: c } })).statusCode, 404);
+  const { rows } = await db.query("SELECT count(*)::int AS n FROM billede_fil");
+  assert.equal(rows[0].n, 0, "filerne er slettet");
+  await nulstil();
+});

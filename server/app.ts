@@ -15,6 +15,8 @@ import { hashKode, tjekKode, kodeKrav } from "./auth/kode.ts";
 import { nyKode, tjekKodeFraMail, sendtFornylig, skjulMail, KODE_MIN, MAKS_MAILS } from "./auth/engangskode.ts";
 import { lavMailSender, type SendMail } from "./auth/mail.ts";
 import { alphaApi } from "./api.ts";
+import { billedApi } from "./billeder.ts";
+import { lavLager, type Lager } from "./lager.ts";
 import { nySession, hentSession, sletSession, type Bruger, MAKS_DAGE } from "./auth/session.ts";
 
 const rod = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,6 +32,7 @@ export type Indstillinger = {
   opsaetningKode?: string;   // engangskode til at oprette første bruger
   sendMail?: SendMail;       // sender koder på mail (Resend). Kan udskiftes i tests
   logger?: boolean;
+  lager?: Lager;             // hvor billedfiler gemmes (bucket eller database)
 };
 
 declare module "fastify" {
@@ -349,6 +352,7 @@ export async function byggApp(ind: Indstillinger) {
   });
 
   alphaApi(app, db, kraevLogin);
+  billedApi(app, db, ind.lager ?? lavLager(process.env, db), kraevLogin);
 
   app.get("/api/mig", { preHandler: kraevLogin }, async (req) => {
     const { id, navn, rolle, email } = req.bruger!;
