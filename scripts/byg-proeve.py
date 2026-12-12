@@ -24,7 +24,7 @@ logo = base64.b64encode((rod / "apps/alpha/public/logo-rapport.png").read_bytes(
 b = 'const RAP_LOGO="/assets/logo-rapport.png"'
 assert s.count(b) == 1
 s = s.replace(b, 'const RAP_LOGO="data:image/png;base64,' + logo + '"')
-lib = (rod / "apps/alpha/public/pdf-lib.min.js").read_text(encoding="utf8")
+lib = (rod / "apps/alpha/public/pdf-lib.min.js").read_text(encoding="utf8").replace("\ufffd", "\\ufffd")  # artifacts tillader ikke U+FFFD; i JS-strenge er escape det samme
 assert "</script" not in lib
 i = s.index("<script>")
 s = s[:i] + "<script>" + lib + "</script>\n" + s[i:]
