@@ -2271,7 +2271,15 @@ async function lavPdf(){
       deltagere:R.deltagere,udfoertAf:R.udf.navn,titel:R.udf.titel,mail:R.udf.mail,tlf:R.udf.tlf,
       fotos,facade:fac?await billedTilJpeg(bUrl(fac),1400,fac[4]?"":"Eksempelbillede"):null,skitse};
     const bytes=await buildPdfBytes(PDFLib,V,logo);
-    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),navn="Besigtigelsesrapport "+h.nr+(s.parent?"-"+s.nr.slice(-2):"")+".pdf";
+    const navn="Besigtigelsesrapport "+h.nr+(s.parent?"-"+s.nr.slice(-2):"")+".pdf";
+    /* I prøveversionen (Claude-artifact) må siden ikke hente filer direkte; der bruges platformens "gem fil" */
+    const dl=window.claude&&typeof window.claude.use==="function"?await window.claude.use("downloads").catch(()=>null):null;
+    if(dl){
+      try{await dl.save({filename:navn,data:new Blob([bytes],{type:"application/pdf"})});vis("PDF'en er gemt.")}
+      catch(e){vis(e&&e.code==="declined"?"PDF'en blev ikke gemt.":"PDF'en kan ikke gemmes her.")}
+      return;
+    }
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
     if(ui.pdfUrl)URL.revokeObjectURL(ui.pdfUrl);ui.pdfUrl=url;ui.pdfNavn=navn;ui.pdfFor=R.id;
     const a=document.createElement("a");a.href=url;a.download=navn;document.body.appendChild(a);a.click();a.remove();
     const y=scrollY;rerender();scrollTo(0,y);
