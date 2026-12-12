@@ -484,6 +484,43 @@ td small{color:var(--muted);font-size:13px}
 .a4-f{margin-top:26px;border-top:1px solid #dfe5ea;padding-top:8px;font-size:11px;color:#5b6b76}
 @media (max-width:760px){.a4{padding:20px 16px}.a4-kv{grid-template-columns:repeat(2,minmax(0,1fr))}.a4-tal{grid-template-columns:repeat(2,minmax(0,1fr))}.a4 table{display:block;overflow-x:auto}}
 @media print{.side,.noprint,#toast{display:none !important}.app{display:block}main{padding:0 !important;max-width:none !important}.a4{border:0;box-shadow:none;margin:0;padding:0;max-width:none}body{background:#fff}}
+/* Besigtigelsesrapport */
+.rsek{scroll-margin-top:16px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--fg);background:var(--surface);cursor:pointer}
+.rchips input{margin:0}
+.rhint{grid-column:1/-1;font-size:13.5px;color:#8a5a12;background:#fbf3e4;border:1px solid #efd9b0;border-radius:4px;padding:8px 10px}
+.rrum{margin:0 16px 14px;border:1px solid var(--line2);border-radius:4px;background:var(--hover)}
+.rrum .form{padding:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rrum .rrum-h{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line2);font-weight:600;font-size:14px}
+.rsum{display:flex;flex-wrap:wrap;gap:6px 22px;padding:4px 16px 14px;font-size:14px;color:var(--muted)}
+.rsum b{color:var(--fg);font-weight:600}
+.rdel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;padding:8px 16px;align-items:center}
+.rdel input{border:1px solid var(--line);border-radius:4px;padding:7px 8px;min-width:0}
+.rfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;padding:12px 16px}
+.rfoto label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.rfoto .thumb{outline:3px solid transparent;outline-offset:-3px}
+.rfoto input:checked+.thumb{outline-color:var(--navy)}
+.rfoto input{position:absolute;opacity:0;pointer-events:none}
+.sk-tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line2);align-items:center}
+.sk-tools .on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sk-tools input{border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0;flex:1 1 140px}
+svg.skitse{display:block;width:100%;height:auto;background:#fff;touch-action:none;user-select:none}
+.skwrap{padding:12px 16px}
+.skwrap svg{border:1px solid var(--line)}
+.rbar{display:flex;flex-wrap:wrap;gap:8px}
+.a4 .a4-sub{font-size:11.5px;letter-spacing:.08em;color:#5b6b76;text-transform:uppercase}
+.a4 .a4-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;margin:6px 0 4px}
+.a4 .a4-grid dt{font-size:11px;color:#5b6b76;text-transform:uppercase;letter-spacing:.05em}
+.a4 .a4-grid dd{margin:2px 0 0;white-space:pre-line}
+.a4 .a4-grid .w2{grid-column:span 2}.a4 .a4-grid .w3{grid-column:1/-1}
+.a4 .facade{width:100%;max-height:330px;object-fit:cover;display:block;margin-top:6px}
+.a4 .foto{width:100%;max-height:250px;object-fit:contain;display:block;background:#f4f6f7}
+.a4 .fotorow td{padding:8px 6px}
+.a4 .pb{break-before:page}
+.a4 .sum td{font-weight:600;border-top:1px solid #cfd8de}
+.a4 .note{font-size:11.5px;color:#5b6b76;margin-top:14px}
+@media (max-width:760px){.rrum .form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rdel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.a4 .a4-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* Runde 14 */
 .stofadv{display:inline-block;margin-top:6px;padding:4px 10px;border:1px solid #dc9a91;background:#f8dfdb;color:#962c22;border-radius:4px;font-size:13.5px;text-align:left;cursor:pointer;font-family:inherit}
 .stofadv b{font-weight:600}
@@ -545,6 +582,8 @@ const STD_RUM=["Facade","Entré","Køkken","Stue","Badeværelse","Soveværelse",
 const AFD=["Storskade","Løsøre","Fugt og skimmel","Multiservice"];
 const DRIFT=SERVER?["Ikke valgt"]:["Ikke valgt","Line Berg","Camilla Storm","Henrik Due"];
 const DRIFTLEDER=SERVER?{"Storskade":"","Løsøre":"","Fugt og skimmel":"","Multiservice":""}:{"Storskade":"Jesper Holm","Løsøre":"Mette Krogh","Fugt og skimmel":"Anders Vinther","Multiservice":"Rikke Dahl"};
+const LOGO_A4="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTg0IDE3MjgiIHdpZHRoPSI0OTg0IiBoZWlnaHQ9IjE3MjgiPgogIDxwYXRoIGZpbGw9IiMwMDZDQjciIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTc2MS4wMCAxNjc4LjM0QzcxOS4xNiAxNjc2LjU0IDY4OC42MiAxNjc0LjA0IDY1OC41MCAxNjY5LjkzQzUyMi4yMyAxNjUxLjMzIDQwNy4wOCAxNjA0LjY2IDMxMy41MCAxNTMwLjEwQzI4Ny41NyAxNTA5LjQ0IDI0OS44MCAxNDcyLjU4IDIyOS4zOCAxNDQ4LjAwQzE4My43MyAxMzkzLjA1IDE0OS4wMyAxMzM0LjYxIDEyMC43MiAxMjY1LjAwQzg1LjUzIDExNzguNDcgNjIuODUgMTA3NS40MyA1NS4wMSA5NjYuNTBDNTQuNDEgOTU4LjI1IDUyLjk1IDk0Mi41MCA1MS43NiA5MzEuNTBDNDkuODQgOTEzLjgxIDQ5LjU5IDkwNS45NSA0OS41OSA4NjMuNTBDNDkuNTkgODIxLjA1IDQ5Ljg0IDgxMy4xOSA1MS43NiA3OTUuNTBDNTIuOTUgNzg0LjUwIDU0LjQxIDc2OC43NSA1NS4wMCA3NjAuNTBDNjAuNDEgNjg0Ljk2IDc0LjU4IDYwNC4wNiA5My42NCA1NDAuMDBDMTI1LjQxIDQzMy4xNyAxNzEuMTIgMzQ2LjkyIDIzNS45MSAyNzEuNTBDMjQ2Ljc1IDI1OC44OCAyNzguMzcgMjI3LjAzIDI5MS40NiAyMTUuNTRDMzkyLjczIDEyNi42MyA1MjEuODggNzIuODMgNjc3LjAwIDU0Ljk0QzcyNC44NiA0OS40MSA3ODAuODUgNDcuMTYgODI3LjI0IDQ4Ljg3QzkwMi4yOCA1MS42NSA5NTcuNjMgNTguNjcgMTAxNy41OSA3My4wMkMxMTIyLjU2IDk4LjEzIDEyMTQuODEgMTQzLjI2IDEyOTAuMDAgMjA2LjI4QzE0NDIuNTIgMzM0LjEzIDE1MjcuNTcgNTM1LjQxIDE1NDAuMDQgNzk4LjAwQzE1NDEuNDEgODI2Ljg2IDE1NDEuNDEgODk5LjkwIDE1NDAuMDQgOTI5LjE0QzE1MzEuMzQgMTExNC44MyAxNDg2LjI0IDEyNjkuOTIgMTQwNS42OCAxMzkxLjI2QzEyOTguODkgMTU1Mi4xMiAxMTI5LjkzIDE2NDguMTggOTExLjAwIDE2NzIuNTNDODY0LjAwIDE2NzcuNzYgODAyLjc1IDE2ODAuMTMgNzYxLjAwIDE2NzguMzRaTTMwNDAuMDAgMTY3NS45NUMyOTY3LjcwIDE2NzMuNDAgMjkwMi43OSAxNjU4Ljc5IDI4NDkuNTAgMTYzMy4wOEMyODE0LjY0IDE2MTYuMjcgMjc4OC4yNiAxNTk3LjUwIDI3NjMuNDkgMTU3MS44OEMyNzIwLjI4IDE1MjcuMjAgMjY5NC45OCAxNDcxLjE4IDI2ODYuMzIgMTQwMS4wMEMyNjgzLjc3IDEzODAuNDIgMjY4My43OSAxMzMwLjkzIDI2ODYuMzUgMTMwOC41MEMyNjk1Ljg2IDEyMjUuMTEgMjcyNi4zNiAxMTYzLjY0IDI3ODEuMDAgMTExNy43NkMyODMxLjE5IDEwNzUuNjEgMjkwNS42MSAxMDQ4LjI5IDI5OTguMDAgMTAzOC4wOEMzMDM3LjAzIDEwMzMuNzcgMzA0MC41MCAxMDMzLjY5IDMyMDAuNTAgMTAzMy4yOUMzMzM2LjUxIDEwMzIuOTQgMzM1NS43OCAxMDMyLjcxIDMzNTcuODEgMTAzMS4zOUwzMzYwLjExIDEwMjkuODhMMzM1OS43NCA5NTQuMTlDMzM1OS4zOSA4ODEuNTQgMzM1OS4yOCA4NzcuOTQgMzM1Ny4xMyA4NjQuNTBDMzM1NC4yMyA4NDYuNDMgMzM1MS4wMyA4MzMuMDYgMzM0Ni41MCA4MjAuMDlDMzMyNy42OCA3NjYuMjQgMzI4OC4yOCA3MzQuNTcgMzIyMi4wMCA3MjAuMDJDMzIwNi42MSA3MTYuNjUgMzE4MC44MiA3MTMuMTkgMzE1Ny4zOCA3MTEuMzZDMzEyNy4yOSA3MDkuMDAgMzA0NS4zNCA3MDkuMDAgMzAwMC4wMCA3MTEuMzZDMjkzNy45NiA3MTQuNTcgMjg3MC43MiA3MjAuNzAgMjgyMS44NyA3MjcuNTlDMjgxNy45NiA3MjguMTQgMjgxNi45MSA3MjcuOTEgMjgxNS4xMiA3MjYuMTJDMjgxMy4wMyA3MjQuMDMgMjgxMy4wMCA3MjMuNDYgMjgxMy4wMCA2ODEuNTZMMjgxMy4wMCA2MzkuMTFMMjgxNS4yNSA2MzYuNTFDMjgxNy43OCA2MzMuNTkgMjgxOC4xMCA2MzMuNTIgMjg1Ni41MCA2MjcuNjJDMjk4Ny43NyA2MDcuNDcgMzEwMi4wNSA1OTkuNDMgMzIwOC4wMCA2MDIuOTBDMzM3NS44NiA2MDguMzkgMzQ4My4zNyA2MzYuNzcgMzU1NS42NCA2OTQuNjdDMzYwNS45OSA3MzUuMDEgMzYzNi44NCA3OTEuMDcgMzY0OS4xMCA4NjQuNTBDMzY1NC43MSA4OTguMTAgMzY1NC4zNCA4NzEuMDEgMzY1NC43MCAxMjc5LjEyQzM2NTUuMDIgMTYzNy4xMCAzNjU0Ljk1IDE2NTQuODQgMzY1My4yNyAxNjU2LjkwTDM2NTEuNTAgMTY1OS4wN0wzNTA5LjEwIDE2NTkuMDZDMzM3Ny4yOSAxNjU5LjA0IDMzNjYuNTcgMTY1OC45MiAzMzY0Ljg1IDE2NTcuMzdDMzM2My4xNSAxNjU1LjgyIDMzNjMuMDAgMTY1My43NyAzMzYzLjAwIDE2MzEuMjhDMzM2My4wMCAxNjA2LjgyIDMzNjIuNTIgMTYwMy4wMCAzMzU5LjQzIDE2MDMuMDBDMzM1OC42MSAxNjAzLjAwIDMzNTMuMzQgMTYwNS43OCAzMzQ3LjcyIDE2MDkuMThDMzMzMy45NSAxNjE3LjUwIDMzMDkuNDcgMTYyOS42NiAzMjkzLjAwIDE2MzYuMzVDMzIzNC4wNSAxNjYwLjI5IDMxNzAuMDIgMTY3My4yNSAzMDk3LjAwIDE2NzYuMDBDMzA3MC4zNyAxNjc3LjAxIDMwNzAuMDggMTY3Ny4wMSAzMDQwLjAwIDE2NzUuOTVaTTQ0MzAuNTAgMTY3NS45NEM0MzM1LjQ5IDE2NzIuNjUgNDI1MS44NiAxNjQ5Ljk4IDQxODMuNzIgMTYwOS4wNkM0MTc2LjIwIDE2MDQuNTQgNDE2OS4yNSAxNjAxLjAwIDQxNjguMjcgMTYwMS4xOEM0MTY2LjY1IDE2MDEuNTAgNDE2Ni40NiAxNjAzLjcwIDQxNjUuOTcgMTYyOC4wMUM0MTY1LjY4IDE2NDIuNTggNDE2NS4wOCAxNjU1LjI1IDQxNjQuNjQgMTY1Ni4xN0M0MTY0LjIwIDE2NTcuMDkgNDE2My4xNCAxNjU4LjEyIDQxNjIuMjggMTY1OC40NUM0MTYxLjQyIDE2NTguNzggNDA5NS40MSAxNjU5LjA1IDQwMTUuNjEgMTY1OS4wNkwzODcwLjUwIDE2NTkuMDZMMzg2OC43NSAxNjU2LjkyQzM4NjcuMDkgMTY1NC44OCAzODY3LjAwIDE2MTUuNjEgMzg2Ny4wMCA4NjMuMzlDMzg2Ny4wMCA3My4zMyAzODY3LjAwIDcyLjAwIDM4NjkuMDAgNzAuMDBDMzg3MC45OCA2OC4wMiAzODcyLjMzIDY4LjAwIDQwMjEuODUgNjguMDBDNDE2Ni43MSA2OC4wMCA0MTcyLjc2IDY4LjA3IDQxNzQuMzUgNjkuODNDNDE3NS44OCA3MS41MiA0MTc2LjAwIDkzLjU3IDQxNzYuMDAgMzY2Ljc2QzQxNzYuMDAgNTU2LjA5IDQxNzYuMzUgNjYyLjc5IDQxNzYuOTggNjY0LjQzQzQxNzcuNTYgNjY1Ljk3IDQxNzguNzMgNjY3LjAwIDQxNzkuODggNjY3LjAwQzQxODAuOTQgNjY3LjAwIDQxODYuNDcgNjY0LjIzIDQxOTIuMTYgNjYwLjg1QzQyMDUuNTEgNjUyLjkwIDQyMzIuODcgNjM5LjQ0IDQyNDYuNjggNjM0LjAyQzQyOTYuNDAgNjE0LjQ5IDQzNDAuNDEgNjA0LjE3IDQzOTkuMDAgNTk4LjI5QzQ0MjQuNDQgNTk1LjczIDQ0OTYuNTUgNTk1Ljc0IDQ1MjAuMDAgNTk4LjMwQzQ1ODUuMjMgNjA1LjQzIDQ2MzguMTAgNjIwLjUxIDQ2ODguNTIgNjQ2LjM4QzQ3MjkuMDAgNjY3LjE1IDQ3NjAuNjggNjkwLjU3IDQ3OTMuMDMgNzIzLjY0QzQ4MjIuNjAgNzUzLjg4IDQ4NDUuNjEgNzg1Ljk1IDQ4NjYuMTEgODI1LjUwQzQ5MDAuODIgODkyLjQ0IDQ5MjEuMDkgOTY3LjAxIDQ5MjkuNTIgMTA1OC43N0M0OTMwLjQwIDEwNjguMjYgNDkzMS41MyAxMDc4LjYxIDQ5MzIuMDUgMTA4MS43N0M0OTM1LjYxIDExMDMuNjAgNDkzNS42NCAxMTU4LjM2IDQ5MzIuMDkgMTE4Ny41MEM0OTMxLjAyIDExOTYuMzAgNDkyOS42NSAxMjA5LjEyIDQ5MjkuMDMgMTIxNi4wMEM0OTE2LjgyIDEzNTIuNjMgNDg3MC44MiAxNDY2LjE3IDQ3OTUuNDEgMTU0NS43NEM0NzE4Ljg0IDE2MjYuNTUgNDYxMy41NCAxNjcwLjk2IDQ0ODYuNTAgMTY3Ni4wM0M0NDYxLjYwIDE2NzcuMDIgNDQ2MS41MyAxNjc3LjAyIDQ0MzAuNTAgMTY3NS45NFpNMjI0My4wMCAxNjY4Ljg4QzIwOTAuMjIgMTY2MS43NSAxOTY2LjI2IDE2MjEuODggMTg3OC41MCAxNTUxLjY1QzE3ODMuMzYgMTQ3NS41MCAxNzI4Ljg4IDEzNjQuOTYgMTcxNC4wNiAxMjE4LjAwQzE3MDguNzQgMTE2NS4yNSAxNzA5LjA5IDExMDEuMzIgMTcxNS4wMSAxMDQ2Ljk4QzE3MjQuNzEgOTU4LjAwIDE3NTAuMzUgODgwLjUxIDE3OTAuNzkgODE4LjAwQzE4MDcuNDYgNzkyLjI0IDE4MjMuNDIgNzcyLjQ4IDE4NDQuOTUgNzUwLjkzQzE5MjEuMTggNjc0LjY0IDIwMjcuODcgNjI3Ljk2IDIxNjcuMDAgNjEwLjA0QzIyNzUuNTIgNTk2LjA3IDI0MjEuMzggNjAxLjAwIDI1NDcuNTAgNjIyLjkxQzI1NzcuOTkgNjI4LjIxIDI1ODEuNzYgNjI5LjExIDI1ODQuMTcgNjMxLjY4TDI1ODYuNTAgNjM0LjE2TDI1ODYuNTAgNjc0LjMzQzI1ODYuNTAgNjk2LjQyIDI1ODYuMTYgNzE1LjczIDI1ODUuNzMgNzE3LjIzQzI1ODUuMjMgNzE5LjAzIDI1ODQuMDcgNzIwLjIwIDI1ODIuMzQgNzIwLjYzQzI1ODAuODkgNzIwLjk5IDI1NjkuMzEgNzIwLjEwIDI1NTYuNjAgNzE4LjY0QzI1MTguMzkgNzE0LjI1IDI1MDYuNjUgNzEzLjA3IDI0ODAuNTAgNzExLjAzQzI0MDEuMDkgNzA0LjgwIDIzMjcuODEgNzA2LjI0IDIyNzQuNTAgNzE1LjA2QzIyMzAuODYgNzIyLjI4IDIxOTEuNjAgNzM1LjgyIDIxNjEuNDAgNzU0LjA2QzIxMDMuNTAgNzg5LjAzIDIwNjUuMjEgODQ3LjQwIDIwNDQuMDIgOTMzLjAwQzIwMjkuODUgOTkwLjIxIDIwMjIuOTQgMTA2Ny45OSAyMDI0LjM0IDExNTQuNTBDMjAyNi4zMCAxMjc1Ljc2IDIwNDIuNzIgMTM2MC42OCAyMDc2LjY1IDE0MjUuMDBDMjExNC43MyAxNDk3LjIxIDIxNzcuNjcgMTUzOS42NSAyMjcxLjUwIDE1NTYuNDBDMjM0NC41MCAxNTY5LjQzIDI0NTAuNDEgMTU2Ny43OSAyNTY1Ljg4IDE1NTEuODNMMjU4OS4yNiAxNTQ4LjYwTDI1OTEuMTMgMTU1MC45MUMyNTkyLjg5IDE1NTMuMDggMjU5My4wMCAxNTU1LjY3IDI1OTMuMDAgMTU5NC41NUMyNTkzLjAwIDE2MTguMjkgMjU5Mi41OSAxNjM2Ljk0IDI1OTIuMDUgMTYzOC4zN0MyNTkxLjUyIDE2MzkuNzUgMjU5MC4xMyAxNjQxLjQwIDI1ODguOTUgMTY0Mi4wM0MyNTg1LjUyIDE2NDMuODYgMjUzMi4wMyAxNjUyLjMyIDI0OTEuNTAgMTY1Ny40NEMyNDQ5LjQzIDE2NjIuNzUgMjM5Ni42NiAxNjY3LjIzIDIzNTUuNTAgMTY2OC45OEMyMzI4LjA5IDE2NzAuMTQgMjI2OC44OSAxNjcwLjA5IDIyNDMuMDAgMTY2OC44OFpNODU2LjUwIDE1NjQuNThDODk5LjIxIDE1NTkuOTQgOTMwLjQ5IDE1NTIuNjUgOTY2LjM3IDE1MzkuMDBDOTc3LjgwIDE1MzQuNjUgMTAwNS43NyAxNTE5Ljk3IDEwMTcuNTUgMTUxMi4xNEMxMTMyLjc3IDE0MzUuNTMgMTE4OC44NiAxMjgwLjczIDEyMDIuOTUgMTAwMC41MEMxMjA2LjIzIDkzNS4xMiAxMjA2LjczIDgxNy42OSAxMjA0LjAxIDc0Ni41MEMxMTk1LjAzIDUxMC41MiAxMTU1Ljk2IDM1OC41MyAxMDgxLjIxIDI2OC43MkMxMDQ2Ljc5IDIyNy4zNyAxMDAzLjM4IDE5Ny43NCA5NTEuNDYgMTgwLjE2QzkwNy41MSAxNjUuMjkgODY2LjU1IDE1OS4xOCA4MDUuMDAgMTU4LjMyQzczNy4zOSAxNTcuMzggNjkyLjExIDE2My4zMSA2NDMuNTAgMTc5LjQ4QzQ5OC4wOSAyMjcuODcgNDIxLjA0IDM2NS41OSAzOTUuMDYgNjIzLjUwQzM5MS41MiA2NTguNzMgMzg5LjQ2IDY4Ny41NCAzODcuNDkgNzI5LjUwQzM4My43NSA4MDkuMDEgMzgzLjc1IDkxMy44NSAzODcuNDkgOTk0LjAwQzM5Ny45MiAxMjE3LjkyIDQzNi4wMSAxMzYyLjUwIDUwOC4yNSAxNDUyLjM5QzUxNy44MyAxNDY0LjMxIDUzOS40MiAxNDg2LjE2IDU0OS45MSAxNDk0LjU2QzU4Mi44OCAxNTIwLjk2IDYxNi41NCAxNTM4LjE1IDY1OS4wOSAxNTUwLjMyQzY4OS4wNSAxNTU4Ljg5IDcxMC4zMyAxNTYyLjQyIDc1Ni4wMCAxNTY2LjM3Qzc1OC40OCAxNTY2LjU4IDc3OC43MyAxNTY2LjYzIDgwMS4wMCAxNTY2LjQ5QzgzMC4wMSAxNTY2LjI5IDg0NS43NiAxNTY1Ljc1IDg1Ni41MCAxNTY0LjU4Wk0zMjM5LjAwIDE1NjQuNTlDMzI4MC4wNiAxNTYwLjE1IDMzMTYuNTkgMTU1Mi41NyAzMzQ3LjQ0IDE1NDIuMDhDMzM1Mi4yOSAxNTQwLjQzIDMzNTcuMTAgMTUzOC4zMiAzMzU4LjEzIDE1MzcuMzhDMzM1OS45NSAxNTM1Ljc0IDMzNjAuMDAgMTUyOS43MCAzMzYwLjAwIDEzMjkuNDdDMzM2MC4wMCAxMTUyLjkyIDMzNTkuODAgMTEyMy4wOCAzMzU4LjU5IDExMjIuMDdDMzM1Ny41MiAxMTIxLjE4IDMzMzEuODMgMTEyMC45OSAzMjUzLjM0IDExMjEuMjhDMzE1NC4wNyAxMTIxLjY1IDMxNDguODYgMTEyMS43NiAzMTM1LjAwIDExMjMuNzhDMzA4OS4xOSAxMTMwLjQ1IDMwNTkuODUgMTE0Mi45OCAzMDM3LjQ4IDExNjUuNDRDMzAxMC44OSAxMTkyLjE0IDI5OTcuMTIgMTIyOS4xOCAyOTkxLjM2IDEyODkuNTBDMjk4OC45OSAxMzE0LjM1IDI5ODguOTggMTM3MC4yNCAyOTkxLjM0IDEzOTYuMDBDMjk5OS42NSAxNDg2LjQzIDMwMjcuNzcgMTUzMi45NyAzMDg2Ljc4IDE1NTMuOTVDMzEwMy41MCAxNTU5LjkwIDMxMTcuODYgMTU2Mi43NyAzMTQ5LjAwIDE1NjYuMzhDMzE1OC40OSAxNTY3LjQ4IDMyMjQuMzggMTU2Ni4xNyAzMjM5LjAwIDE1NjQuNTlaTTQzNjEuMjggMTU1Ni4wMEM0NDU2LjYwIDE1NTEuNzQgNDUxOC45OSAxNTE4LjYzIDQ1NTkuNTQgMTQ1MC43OUM0NTg3LjM4IDE0MDQuMjAgNDYwNC4zMiAxMzQ0LjMzIDQ2MTIuOTQgMTI2Mi4wMEM0NjIwLjM3IDExOTEuMTYgNDYyMC4zNSAxMDg2LjgxIDQ2MTIuOTEgMTAxNi41MEM0NjAxLjA0IDkwNC4zNyA0NTcyLjc3IDgzMC4wNyA0NTIzLjg0IDc4Mi40M0M0NDg5LjQzIDc0OC45NCA0NDQ4LjU3IDczMC44MyA0Mzg5LjQzIDcyMi44N0M0Mzc0LjY2IDcyMC44OCA0MzY4LjI4IDcyMC41OSA0MzM5LjUwIDcyMC42MEM0MzExLjY2IDcyMC42MSA0MzAzLjYxIDcyMC45NiA0Mjg4LjAwIDcyMi44NEM0MjU0LjIyIDcyNi45MCA0MjI1LjEwIDczMi44NCA0MTk1LjUwIDc0MS42OUM0MTc5Ljc2IDc0Ni40MCA0MTc4LjMyIDc0Ny4xOSA0MTc3LjAwIDc1MS43NkM0MTc2LjIzIDc1NC40MiA0MTc2LjAwIDg2Ni45OCA0MTc2LjIxIDExNDAuNzJMNDE3Ni41MCAxNTI1Ljk0TDQxNzguNjIgMTUyOC4wNkM0MTgxLjMwIDE1MzAuNzQgNDE5My41NCAxNTM0Ljc4IDQyMTYuMzggMTU0MC41M0M0MjQ5LjEyIDE1NDguNzcgNDI4Ny40MCAxNTU0LjU0IDQzMTguNTAgMTU1NS45M0M0MzI3Ljg1IDE1NTYuMzUgNDMzNi40MCAxNTU2Ljc1IDQzMzcuNTAgMTU1Ni44M0M0MzM4LjYwIDE1NTYuOTEgNDM0OS4zMCAxNTU2LjU0IDQzNjEuMjggMTU1Ni4wMFoiLz4KPC9zdmc+Cg==";
+const MIG={titel:"",tlf:"",mail:""}; /* dine egne oplysninger til rapporter */
 const KINFO={}; /* debitoroplysninger pr. kunde: debnr, dadr, dby, dtlf, dmail */
 const FRI="Fri screening (egne beløb)";
 const MODELLER=["Ocab standard (MASTER 2026)","Ocab standard −10 %",FRI];
@@ -1015,7 +1054,7 @@ document.addEventListener("click",async e=>{const bs=e.target.closest("[data-bsl
 function thumbColor(i){const c=["#b7c3cb","#c9c2b4","#a9b8b1","#c4c9cf","#bdb3a8","#aebccb"];return c[i%c.length]}
 function afslutTjek(d,s){const u=under(s),egne=[s,...u],afv=egne.reduce((a,x)=>a+BS(x).ekstra.filter(e=>e.st==="Afventer godkendelse").length,0),ikkeAfl=u.filter(x=>!BS(x).afl),ikkeU=egne.filter(x=>BS(x).miljo.svar==="Ikke undersøgt"),paa=matPaa(s.nr);return [
   ["Materiel leveret tilbage",paa.length===0,paa.length+" stk. materiel er ikke leveret tilbage: "+paa.map(x=>x.nr).join(", ")],
-  ["Rapporter sendt",d.diverse.rapporter.every(r=>r[4]==="Sendt"),d.diverse.rapporter.filter(r=>r[4]!=="Sendt").map(r=>r[0]).join(", ")+" er ikke sendt"],
+  ["Rapporter sendt",d.diverse.rapporter.every(r=>r[4]==="Sendt")&&(d.besig||[]).every(r=>r.status==="Sendt"),[...d.diverse.rapporter.filter(r=>r[4]!=="Sendt").map(r=>r[0]),...(d.besig||[]).filter(r=>r.status!=="Sendt").map(()=>"Besigtigelsesrapport")].join(", ")+" er ikke sendt"],
   ["Screening lavet",d.screeninger.length>0,"Der er ingen screening på sagen"],
   ...(AO_AKTIV?[["Arbejdsordrer afsluttet",d.ao.every(a=>a[4]==="Afsluttet"),d.ao.filter(a=>a[4]!=="Afsluttet").length+" arbejdsordre(r) er ikke afsluttet"]]:[]),
   ["Miljøfarlige stoffer afklaret",ikkeU.length===0,u.length?ikkeU.length+" sted(er) står som \"Ikke undersøgt\": "+ikkeU.map(x=>x.nr).join(", "):"Står som \"Ikke undersøgt\". Vælg Ja eller Nej"],
@@ -1067,7 +1106,7 @@ function vSag(nr){
   <div class="sag-top">
     <div class="t"><h1>${esc(s.adr)}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</h1>${stofAdv(s)}
       <div class="sag-meta"><span class="num">Sag ${s.nr}</span>${s.parent?`<span>Undersag til <button class="link" data-sag="${s.parent}">${s.parent}</button></span>`:""}<span>${esc(s.kunde)}</span><span>${esc(s.skade)}</span>${st(s.status,ST[s.status])}<span>Sagsejer: ${esc(s.ejer)}</span></div></div>
-    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn" data-route="billeder-${s.nr}">Billeder</button><button class="btn" data-later>Sagsmail</button><button class="btn" data-later>Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
+    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn" data-route="billeder-${s.nr}">Billeder</button><button class="btn" data-later>Sagsmail</button><button class="btn" data-act="nyrap">Besigtigelsesrapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
   </div>
   ${(ui.afslut||d.godk==="afventer")&&s.status!=="afsluttet"?afslutBox(s,d):""}
   ${ui.log?`<section class="box"><div class="box-h"><h2>Ændringer på sagen</h2><span class="sub">Nyeste først</span></div>${d.log.length?`<ul class="log">${d.log.map(l=>`<li><span>${l.tid}</span><span>${esc(l.af)}: ${esc(l.txt)}</span></li>`).join("")}</ul>`:`<p class="empty">Ingen ændringer endnu.</p>`}</section>`:""}
@@ -1171,7 +1210,7 @@ function vKort(nr){
   <div class="head noprint"><div><h1>Lejlighedskort</h1><p class="lead">Udkast. Sådan kan kortet se ud, når det sendes til bygherre eller taksator.</p></div>
    <div class="actions"><button class="btn pri" data-act="print">Udskriv / gem som PDF</button><button class="btn" data-later>Send som sagsmail</button></div></div>
   <article class="a4">
-   <header class="a4-h"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTg0IDE3MjgiIHdpZHRoPSI0OTg0IiBoZWlnaHQ9IjE3MjgiPgogIDxwYXRoIGZpbGw9IiMwMDZDQjciIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTc2MS4wMCAxNjc4LjM0QzcxOS4xNiAxNjc2LjU0IDY4OC42MiAxNjc0LjA0IDY1OC41MCAxNjY5LjkzQzUyMi4yMyAxNjUxLjMzIDQwNy4wOCAxNjA0LjY2IDMxMy41MCAxNTMwLjEwQzI4Ny41NyAxNTA5LjQ0IDI0OS44MCAxNDcyLjU4IDIyOS4zOCAxNDQ4LjAwQzE4My43MyAxMzkzLjA1IDE0OS4wMyAxMzM0LjYxIDEyMC43MiAxMjY1LjAwQzg1LjUzIDExNzguNDcgNjIuODUgMTA3NS40MyA1NS4wMSA5NjYuNTBDNTQuNDEgOTU4LjI1IDUyLjk1IDk0Mi41MCA1MS43NiA5MzEuNTBDNDkuODQgOTEzLjgxIDQ5LjU5IDkwNS45NSA0OS41OSA4NjMuNTBDNDkuNTkgODIxLjA1IDQ5Ljg0IDgxMy4xOSA1MS43NiA3OTUuNTBDNTIuOTUgNzg0LjUwIDU0LjQxIDc2OC43NSA1NS4wMCA3NjAuNTBDNjAuNDEgNjg0Ljk2IDc0LjU4IDYwNC4wNiA5My42NCA1NDAuMDBDMTI1LjQxIDQzMy4xNyAxNzEuMTIgMzQ2LjkyIDIzNS45MSAyNzEuNTBDMjQ2Ljc1IDI1OC44OCAyNzguMzcgMjI3LjAzIDI5MS40NiAyMTUuNTRDMzkyLjczIDEyNi42MyA1MjEuODggNzIuODMgNjc3LjAwIDU0Ljk0QzcyNC44NiA0OS40MSA3ODAuODUgNDcuMTYgODI3LjI0IDQ4Ljg3QzkwMi4yOCA1MS42NSA5NTcuNjMgNTguNjcgMTAxNy41OSA3My4wMkMxMTIyLjU2IDk4LjEzIDEyMTQuODEgMTQzLjI2IDEyOTAuMDAgMjA2LjI4QzE0NDIuNTIgMzM0LjEzIDE1MjcuNTcgNTM1LjQxIDE1NDAuMDQgNzk4LjAwQzE1NDEuNDEgODI2Ljg2IDE1NDEuNDEgODk5LjkwIDE1NDAuMDQgOTI5LjE0QzE1MzEuMzQgMTExNC44MyAxNDg2LjI0IDEyNjkuOTIgMTQwNS42OCAxMzkxLjI2QzEyOTguODkgMTU1Mi4xMiAxMTI5LjkzIDE2NDguMTggOTExLjAwIDE2NzIuNTNDODY0LjAwIDE2NzcuNzYgODAyLjc1IDE2ODAuMTMgNzYxLjAwIDE2NzguMzRaTTMwNDAuMDAgMTY3NS45NUMyOTY3LjcwIDE2NzMuNDAgMjkwMi43OSAxNjU4Ljc5IDI4NDkuNTAgMTYzMy4wOEMyODE0LjY0IDE2MTYuMjcgMjc4OC4yNiAxNTk3LjUwIDI3NjMuNDkgMTU3MS44OEMyNzIwLjI4IDE1MjcuMjAgMjY5NC45OCAxNDcxLjE4IDI2ODYuMzIgMTQwMS4wMEMyNjgzLjc3IDEzODAuNDIgMjY4My43OSAxMzMwLjkzIDI2ODYuMzUgMTMwOC41MEMyNjk1Ljg2IDEyMjUuMTEgMjcyNi4zNiAxMTYzLjY0IDI3ODEuMDAgMTExNy43NkMyODMxLjE5IDEwNzUuNjEgMjkwNS42MSAxMDQ4LjI5IDI5OTguMDAgMTAzOC4wOEMzMDM3LjAzIDEwMzMuNzcgMzA0MC41MCAxMDMzLjY5IDMyMDAuNTAgMTAzMy4yOUMzMzM2LjUxIDEwMzIuOTQgMzM1NS43OCAxMDMyLjcxIDMzNTcuODEgMTAzMS4zOUwzMzYwLjExIDEwMjkuODhMMzM1OS43NCA5NTQuMTlDMzM1OS4zOSA4ODEuNTQgMzM1OS4yOCA4NzcuOTQgMzM1Ny4xMyA4NjQuNTBDMzM1NC4yMyA4NDYuNDMgMzM1MS4wMyA4MzMuMDYgMzM0Ni41MCA4MjAuMDlDMzMyNy42OCA3NjYuMjQgMzI4OC4yOCA3MzQuNTcgMzIyMi4wMCA3MjAuMDJDMzIwNi42MSA3MTYuNjUgMzE4MC44MiA3MTMuMTkgMzE1Ny4zOCA3MTEuMzZDMzEyNy4yOSA3MDkuMDAgMzA0NS4zNCA3MDkuMDAgMzAwMC4wMCA3MTEuMzZDMjkzNy45NiA3MTQuNTcgMjg3MC43MiA3MjAuNzAgMjgyMS44NyA3MjcuNTlDMjgxNy45NiA3MjguMTQgMjgxNi45MSA3MjcuOTEgMjgxNS4xMiA3MjYuMTJDMjgxMy4wMyA3MjQuMDMgMjgxMy4wMCA3MjMuNDYgMjgxMy4wMCA2ODEuNTZMMjgxMy4wMCA2MzkuMTFMMjgxNS4yNSA2MzYuNTFDMjgxNy43OCA2MzMuNTkgMjgxOC4xMCA2MzMuNTIgMjg1Ni41MCA2MjcuNjJDMjk4Ny43NyA2MDcuNDcgMzEwMi4wNSA1OTkuNDMgMzIwOC4wMCA2MDIuOTBDMzM3NS44NiA2MDguMzkgMzQ4My4zNyA2MzYuNzcgMzU1NS42NCA2OTQuNjdDMzYwNS45OSA3MzUuMDEgMzYzNi44NCA3OTEuMDcgMzY0OS4xMCA4NjQuNTBDMzY1NC43MSA4OTguMTAgMzY1NC4zNCA4NzEuMDEgMzY1NC43MCAxMjc5LjEyQzM2NTUuMDIgMTYzNy4xMCAzNjU0Ljk1IDE2NTQuODQgMzY1My4yNyAxNjU2LjkwTDM2NTEuNTAgMTY1OS4wN0wzNTA5LjEwIDE2NTkuMDZDMzM3Ny4yOSAxNjU5LjA0IDMzNjYuNTcgMTY1OC45MiAzMzY0Ljg1IDE2NTcuMzdDMzM2My4xNSAxNjU1LjgyIDMzNjMuMDAgMTY1My43NyAzMzYzLjAwIDE2MzEuMjhDMzM2My4wMCAxNjA2LjgyIDMzNjIuNTIgMTYwMy4wMCAzMzU5LjQzIDE2MDMuMDBDMzM1OC42MSAxNjAzLjAwIDMzNTMuMzQgMTYwNS43OCAzMzQ3LjcyIDE2MDkuMThDMzMzMy45NSAxNjE3LjUwIDMzMDkuNDcgMTYyOS42NiAzMjkzLjAwIDE2MzYuMzVDMzIzNC4wNSAxNjYwLjI5IDMxNzAuMDIgMTY3My4yNSAzMDk3LjAwIDE2NzYuMDBDMzA3MC4zNyAxNjc3LjAxIDMwNzAuMDggMTY3Ny4wMSAzMDQwLjAwIDE2NzUuOTVaTTQ0MzAuNTAgMTY3NS45NEM0MzM1LjQ5IDE2NzIuNjUgNDI1MS44NiAxNjQ5Ljk4IDQxODMuNzIgMTYwOS4wNkM0MTc2LjIwIDE2MDQuNTQgNDE2OS4yNSAxNjAxLjAwIDQxNjguMjcgMTYwMS4xOEM0MTY2LjY1IDE2MDEuNTAgNDE2Ni40NiAxNjAzLjcwIDQxNjUuOTcgMTYyOC4wMUM0MTY1LjY4IDE2NDIuNTggNDE2NS4wOCAxNjU1LjI1IDQxNjQuNjQgMTY1Ni4xN0M0MTY0LjIwIDE2NTcuMDkgNDE2My4xNCAxNjU4LjEyIDQxNjIuMjggMTY1OC40NUM0MTYxLjQyIDE2NTguNzggNDA5NS40MSAxNjU5LjA1IDQwMTUuNjEgMTY1OS4wNkwzODcwLjUwIDE2NTkuMDZMMzg2OC43NSAxNjU2LjkyQzM4NjcuMDkgMTY1NC44OCAzODY3LjAwIDE2MTUuNjEgMzg2Ny4wMCA4NjMuMzlDMzg2Ny4wMCA3My4zMyAzODY3LjAwIDcyLjAwIDM4NjkuMDAgNzAuMDBDMzg3MC45OCA2OC4wMiAzODcyLjMzIDY4LjAwIDQwMjEuODUgNjguMDBDNDE2Ni43MSA2OC4wMCA0MTcyLjc2IDY4LjA3IDQxNzQuMzUgNjkuODNDNDE3NS44OCA3MS41MiA0MTc2LjAwIDkzLjU3IDQxNzYuMDAgMzY2Ljc2QzQxNzYuMDAgNTU2LjA5IDQxNzYuMzUgNjYyLjc5IDQxNzYuOTggNjY0LjQzQzQxNzcuNTYgNjY1Ljk3IDQxNzguNzMgNjY3LjAwIDQxNzkuODggNjY3LjAwQzQxODAuOTQgNjY3LjAwIDQxODYuNDcgNjY0LjIzIDQxOTIuMTYgNjYwLjg1QzQyMDUuNTEgNjUyLjkwIDQyMzIuODcgNjM5LjQ0IDQyNDYuNjggNjM0LjAyQzQyOTYuNDAgNjE0LjQ5IDQzNDAuNDEgNjA0LjE3IDQzOTkuMDAgNTk4LjI5QzQ0MjQuNDQgNTk1LjczIDQ0OTYuNTUgNTk1Ljc0IDQ1MjAuMDAgNTk4LjMwQzQ1ODUuMjMgNjA1LjQzIDQ2MzguMTAgNjIwLjUxIDQ2ODguNTIgNjQ2LjM4QzQ3MjkuMDAgNjY3LjE1IDQ3NjAuNjggNjkwLjU3IDQ3OTMuMDMgNzIzLjY0QzQ4MjIuNjAgNzUzLjg4IDQ4NDUuNjEgNzg1Ljk1IDQ4NjYuMTEgODI1LjUwQzQ5MDAuODIgODkyLjQ0IDQ5MjEuMDkgOTY3LjAxIDQ5MjkuNTIgMTA1OC43N0M0OTMwLjQwIDEwNjguMjYgNDkzMS41MyAxMDc4LjYxIDQ5MzIuMDUgMTA4MS43N0M0OTM1LjYxIDExMDMuNjAgNDkzNS42NCAxMTU4LjM2IDQ5MzIuMDkgMTE4Ny41MEM0OTMxLjAyIDExOTYuMzAgNDkyOS42NSAxMjA5LjEyIDQ5MjkuMDMgMTIxNi4wMEM0OTE2LjgyIDEzNTIuNjMgNDg3MC44MiAxNDY2LjE3IDQ3OTUuNDEgMTU0NS43NEM0NzE4Ljg0IDE2MjYuNTUgNDYxMy41NCAxNjcwLjk2IDQ0ODYuNTAgMTY3Ni4wM0M0NDYxLjYwIDE2NzcuMDIgNDQ2MS41MyAxNjc3LjAyIDQ0MzAuNTAgMTY3NS45NFpNMjI0My4wMCAxNjY4Ljg4QzIwOTAuMjIgMTY2MS43NSAxOTY2LjI2IDE2MjEuODggMTg3OC41MCAxNTUxLjY1QzE3ODMuMzYgMTQ3NS41MCAxNzI4Ljg4IDEzNjQuOTYgMTcxNC4wNiAxMjE4LjAwQzE3MDguNzQgMTE2NS4yNSAxNzA5LjA5IDExMDEuMzIgMTcxNS4wMSAxMDQ2Ljk4QzE3MjQuNzEgOTU4LjAwIDE3NTAuMzUgODgwLjUxIDE3OTAuNzkgODE4LjAwQzE4MDcuNDYgNzkyLjI0IDE4MjMuNDIgNzcyLjQ4IDE4NDQuOTUgNzUwLjkzQzE5MjEuMTggNjc0LjY0IDIwMjcuODcgNjI3Ljk2IDIxNjcuMDAgNjEwLjA0QzIyNzUuNTIgNTk2LjA3IDI0MjEuMzggNjAxLjAwIDI1NDcuNTAgNjIyLjkxQzI1NzcuOTkgNjI4LjIxIDI1ODEuNzYgNjI5LjExIDI1ODQuMTcgNjMxLjY4TDI1ODYuNTAgNjM0LjE2TDI1ODYuNTAgNjc0LjMzQzI1ODYuNTAgNjk2LjQyIDI1ODYuMTYgNzE1LjczIDI1ODUuNzMgNzE3LjIzQzI1ODUuMjMgNzE5LjAzIDI1ODQuMDcgNzIwLjIwIDI1ODIuMzQgNzIwLjYzQzI1ODAuODkgNzIwLjk5IDI1NjkuMzEgNzIwLjEwIDI1NTYuNjAgNzE4LjY0QzI1MTguMzkgNzE0LjI1IDI1MDYuNjUgNzEzLjA3IDI0ODAuNTAgNzExLjAzQzI0MDEuMDkgNzA0LjgwIDIzMjcuODEgNzA2LjI0IDIyNzQuNTAgNzE1LjA2QzIyMzAuODYgNzIyLjI4IDIxOTEuNjAgNzM1LjgyIDIxNjEuNDAgNzU0LjA2QzIxMDMuNTAgNzg5LjAzIDIwNjUuMjEgODQ3LjQwIDIwNDQuMDIgOTMzLjAwQzIwMjkuODUgOTkwLjIxIDIwMjIuOTQgMTA2Ny45OSAyMDI0LjM0IDExNTQuNTBDMjAyNi4zMCAxMjc1Ljc2IDIwNDIuNzIgMTM2MC42OCAyMDc2LjY1IDE0MjUuMDBDMjExNC43MyAxNDk3LjIxIDIxNzcuNjcgMTUzOS42NSAyMjcxLjUwIDE1NTYuNDBDMjM0NC41MCAxNTY5LjQzIDI0NTAuNDEgMTU2Ny43OSAyNTY1Ljg4IDE1NTEuODNMMjU4OS4yNiAxNTQ4LjYwTDI1OTEuMTMgMTU1MC45MUMyNTkyLjg5IDE1NTMuMDggMjU5My4wMCAxNTU1LjY3IDI1OTMuMDAgMTU5NC41NUMyNTkzLjAwIDE2MTguMjkgMjU5Mi41OSAxNjM2Ljk0IDI1OTIuMDUgMTYzOC4zN0MyNTkxLjUyIDE2MzkuNzUgMjU5MC4xMyAxNjQxLjQwIDI1ODguOTUgMTY0Mi4wM0MyNTg1LjUyIDE2NDMuODYgMjUzMi4wMyAxNjUyLjMyIDI0OTEuNTAgMTY1Ny40NEMyNDQ5LjQzIDE2NjIuNzUgMjM5Ni42NiAxNjY3LjIzIDIzNTUuNTAgMTY2OC45OEMyMzI4LjA5IDE2NzAuMTQgMjI2OC44OSAxNjcwLjA5IDIyNDMuMDAgMTY2OC44OFpNODU2LjUwIDE1NjQuNThDODk5LjIxIDE1NTkuOTQgOTMwLjQ5IDE1NTIuNjUgOTY2LjM3IDE1MzkuMDBDOTc3LjgwIDE1MzQuNjUgMTAwNS43NyAxNTE5Ljk3IDEwMTcuNTUgMTUxMi4xNEMxMTMyLjc3IDE0MzUuNTMgMTE4OC44NiAxMjgwLjczIDEyMDIuOTUgMTAwMC41MEMxMjA2LjIzIDkzNS4xMiAxMjA2LjczIDgxNy42OSAxMjA0LjAxIDc0Ni41MEMxMTk1LjAzIDUxMC41MiAxMTU1Ljk2IDM1OC41MyAxMDgxLjIxIDI2OC43MkMxMDQ2Ljc5IDIyNy4zNyAxMDAzLjM4IDE5Ny43NCA5NTEuNDYgMTgwLjE2QzkwNy41MSAxNjUuMjkgODY2LjU1IDE1OS4xOCA4MDUuMDAgMTU4LjMyQzczNy4zOSAxNTcuMzggNjkyLjExIDE2My4zMSA2NDMuNTAgMTc5LjQ4QzQ5OC4wOSAyMjcuODcgNDIxLjA0IDM2NS41OSAzOTUuMDYgNjIzLjUwQzM5MS41MiA2NTguNzMgMzg5LjQ2IDY4Ny41NCAzODcuNDkgNzI5LjUwQzM4My43NSA4MDkuMDEgMzgzLjc1IDkxMy44NSAzODcuNDkgOTk0LjAwQzM5Ny45MiAxMjE3LjkyIDQzNi4wMSAxMzYyLjUwIDUwOC4yNSAxNDUyLjM5QzUxNy44MyAxNDY0LjMxIDUzOS40MiAxNDg2LjE2IDU0OS45MSAxNDk0LjU2QzU4Mi44OCAxNTIwLjk2IDYxNi41NCAxNTM4LjE1IDY1OS4wOSAxNTUwLjMyQzY4OS4wNSAxNTU4Ljg5IDcxMC4zMyAxNTYyLjQyIDc1Ni4wMCAxNTY2LjM3Qzc1OC40OCAxNTY2LjU4IDc3OC43MyAxNTY2LjYzIDgwMS4wMCAxNTY2LjQ5QzgzMC4wMSAxNTY2LjI5IDg0NS43NiAxNTY1Ljc1IDg1Ni41MCAxNTY0LjU4Wk0zMjM5LjAwIDE1NjQuNTlDMzI4MC4wNiAxNTYwLjE1IDMzMTYuNTkgMTU1Mi41NyAzMzQ3LjQ0IDE1NDIuMDhDMzM1Mi4yOSAxNTQwLjQzIDMzNTcuMTAgMTUzOC4zMiAzMzU4LjEzIDE1MzcuMzhDMzM1OS45NSAxNTM1Ljc0IDMzNjAuMDAgMTUyOS43MCAzMzYwLjAwIDEzMjkuNDdDMzM2MC4wMCAxMTUyLjkyIDMzNTkuODAgMTEyMy4wOCAzMzU4LjU5IDExMjIuMDdDMzM1Ny41MiAxMTIxLjE4IDMzMzEuODMgMTEyMC45OSAzMjUzLjM0IDExMjEuMjhDMzE1NC4wNyAxMTIxLjY1IDMxNDguODYgMTEyMS43NiAzMTM1LjAwIDExMjMuNzhDMzA4OS4xOSAxMTMwLjQ1IDMwNTkuODUgMTE0Mi45OCAzMDM3LjQ4IDExNjUuNDRDMzAxMC44OSAxMTkyLjE0IDI5OTcuMTIgMTIyOS4xOCAyOTkxLjM2IDEyODkuNTBDMjk4OC45OSAxMzE0LjM1IDI5ODguOTggMTM3MC4yNCAyOTkxLjM0IDEzOTYuMDBDMjk5OS42NSAxNDg2LjQzIDMwMjcuNzcgMTUzMi45NyAzMDg2Ljc4IDE1NTMuOTVDMzEwMy41MCAxNTU5LjkwIDMxMTcuODYgMTU2Mi43NyAzMTQ5LjAwIDE1NjYuMzhDMzE1OC40OSAxNTY3LjQ4IDMyMjQuMzggMTU2Ni4xNyAzMjM5LjAwIDE1NjQuNTlaTTQzNjEuMjggMTU1Ni4wMEM0NDU2LjYwIDE1NTEuNzQgNDUxOC45OSAxNTE4LjYzIDQ1NTkuNTQgMTQ1MC43OUM0NTg3LjM4IDE0MDQuMjAgNDYwNC4zMiAxMzQ0LjMzIDQ2MTIuOTQgMTI2Mi4wMEM0NjIwLjM3IDExOTEuMTYgNDYyMC4zNSAxMDg2LjgxIDQ2MTIuOTEgMTAxNi41MEM0NjAxLjA0IDkwNC4zNyA0NTcyLjc3IDgzMC4wNyA0NTIzLjg0IDc4Mi40M0M0NDg5LjQzIDc0OC45NCA0NDQ4LjU3IDczMC44MyA0Mzg5LjQzIDcyMi44N0M0Mzc0LjY2IDcyMC44OCA0MzY4LjI4IDcyMC41OSA0MzM5LjUwIDcyMC42MEM0MzExLjY2IDcyMC42MSA0MzAzLjYxIDcyMC45NiA0Mjg4LjAwIDcyMi44NEM0MjU0LjIyIDcyNi45MCA0MjI1LjEwIDczMi44NCA0MTk1LjUwIDc0MS42OUM0MTc5Ljc2IDc0Ni40MCA0MTc4LjMyIDc0Ny4xOSA0MTc3LjAwIDc1MS43NkM0MTc2LjIzIDc1NC40MiA0MTc2LjAwIDg2Ni45OCA0MTc2LjIxIDExNDAuNzJMNDE3Ni41MCAxNTI1Ljk0TDQxNzguNjIgMTUyOC4wNkM0MTgxLjMwIDE1MzAuNzQgNDE5My41NCAxNTM0Ljc4IDQyMTYuMzggMTU0MC41M0M0MjQ5LjEyIDE1NDguNzcgNDI4Ny40MCAxNTU0LjU0IDQzMTguNTAgMTU1NS45M0M0MzI3Ljg1IDE1NTYuMzUgNDMzNi40MCAxNTU2Ljc1IDQzMzcuNTAgMTU1Ni44M0M0MzM4LjYwIDE1NTYuOTEgNDM0OS4zMCAxNTU2LjU0IDQzNjEuMjggMTU1Ni4wMFoiLz4KPC9zdmc+Cg==" alt="Ocab"><div><b>Lejlighedskort</b><span>${esc(s.adr)}</span><span>Dannet 14-11-2026</span></div></header>
+   <header class="a4-h"><img src="${LOGO_A4}" alt="Ocab"><div><b>Lejlighedskort</b><span>${esc(s.adr)}</span><span>Dannet 14-11-2026</span></div></header>
    <dl class="a4-kv">${kv("Sag",h.nr+(s.parent?" · undersag "+s.nr:""))}${kv("Debitor",esc(s.kunde))}${kv("Skadesnr.",esc(s.skadesnr))}${kv("Beboer",esc(s.navn))}${kv("Tlf.",esc(get(s,"tlf")))}${kv("Sagsejer",esc(s.ejer))}${kv("Forventet aflevering",dk(get(h,"aflevering")))}${kv("Afleveret",dk(b.afl))}</dl>
    <div class="a4-tal"><div><b>${p} %</b><small>færdig</small></div><div><b class="${f.over.length?"low":""}">${f.over.length}</b><small>overskredne frister</small></div><div><b>${f.haster.length}</b><small>frister inden 7 dage</small></div><div>${ah?`<span class="affbadge ${AFFC[ah]}">${ah}</span>`:"<b>–</b>"}<small>affald</small></div></div>
    <h3>Arbejde i lejligheden</h3>
@@ -1266,12 +1305,12 @@ function screeningBox(s,b,dg){
 }
 function diverseBox(s){
   const d=D(s).diverse, t=ui.dtab;
-  const tabs=[["mails","Sagsmails",d.mails.length],["dok","Dokumenter",d.dok.length],["rapporter","Rapporter",d.rapporter.length],["materiel","Materiel",matPaa(s.nr).length],["rekv","Rekvisitioner",d.rekv.length],["opgaver","Opgaver",d.opgaver.filter(o=>!o[3]).length]];
+  const tabs=[["mails","Sagsmails",d.mails.length],["dok","Dokumenter",d.dok.length],["rapporter","Rapporter",d.rapporter.length+(D(s).besig||[]).length],["materiel","Materiel",matPaa(s.nr).length],["rekv","Rekvisitioner",d.rekv.length],["opgaver","Opgaver",d.opgaver.filter(o=>!o[3]).length]];
   let body="";
   const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`:"";
   if(t==="mails")body=tbl(["Emne","Til / fra","Dato"],d.mails.map(m=>`<tr><td><button class="link" data-later>${esc(m[0])}</button></td><td>${esc(m[1])}</td><td>${m[2]}</td></tr>`))||`<p class="empty">Ingen sagsmails endnu.</p>`;
   if(t==="dok")body=tbl(["Fil","Type","Fra","Dato"],d.dok.map(f=>`<tr><td><button class="link" data-later>${esc(f[0])}</button></td><td>${f[1]}</td><td>${esc(f[2])}</td><td>${f[3]}</td></tr>`))||`<p class="empty">Ingen dokumenter endnu. Upload fx skadeanmeldelse, tilbud eller tegninger.</p>`;
-  if(t==="rapporter")body=tbl(AO_AKTIV?["Rapport","Ordre","Lavet af","Dato","Status"]:["Rapport","Lavet af","Dato","Status"],d.rapporter.map(r=>`<tr><td>${r[0]}</td>${AO_AKTIV?`<td class="num">${r[1]}</td>`:""}<td>${r[2]}</td><td>${r[3]}</td><td>${st(r[5],r[4])}</td></tr>`))||`<p class="empty">Ingen rapporter endnu. ${AO_AKTIV?"De laves af sanitøren på arbejdsordren.":"Opret en rapport med knappen øverst på sagen."}</p>`;
+  if(t==="rapporter")body=tbl(AO_AKTIV?["Rapport","Ordre","Lavet af","Dato","Status"]:["Rapport","Lavet af","Dato","Status"],[...(D(s).besig||[]).map(r=>`<tr class="go" data-route="rap-${s.nr}~${r.id}"><td>Besigtigelsesrapport</td>${AO_AKTIV?"<td>–</td>":""}<td>${esc(r.af)}</td><td>${dk(r.dato)}</td><td>${st(r.status==="Sendt"?"ok":"aktiv",r.status)}</td></tr>`),...d.rapporter.map(r=>`<tr><td>${r[0]}</td>${AO_AKTIV?`<td class="num">${r[1]}</td>`:""}<td>${r[2]}</td><td>${r[3]}</td><td>${st(r[5],r[4])}</td></tr>`)])||`<p class="empty">Ingen rapporter endnu. ${AO_AKTIV?"De laves af sanitøren på arbejdsordren.":"Opret en rapport med knappen øverst på sagen."}</p>`;
   if(t==="materiel")body=matSagHTML(s);
   if(t==="rekv")body=tbl(["Rekv.nr.","Til","Opgave","Aftalt pris","Status"],d.rekv.map(r=>`<tr><td class="num">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="num">${r[3]}</td><td>${st("ok",r[4])}</td></tr>`))||`<p class="empty">Ingen rekvisitioner endnu.</p>`;
   if(t==="opgaver")body=(d.opgaver.length?`<ul class="todo">${d.opgaver.map((o,i)=>`<li><label style="display:flex;gap:8px;align-items:baseline"><input type="checkbox" data-opg="${i}" ${o[3]?"checked":""}><span class="${o[3]?"chk-done":""}">${esc(o[0])}<small>${esc(o[1])} · senest ${o[2]}</small></span></label></li>`).join("")}</ul>`:`<p class="empty">Ingen opgaver.</p>`);
@@ -1370,7 +1409,7 @@ function opret(e){
 /* ---------- Navigation ---------- */
 function route(){return (location.hash||"#oversigt").slice(1)}
 function go(r){if(route()===r)render();else location.hash=r}
-function curSag(){const r=route();return find(r.startsWith("sag-")?r.slice(4):r.startsWith("billeder-")?r.slice(9):r.startsWith("kort-")?r.slice(5):"")}
+function curSag(){const r=route();return find(r.startsWith("sag-")?r.slice(4):r.startsWith("billeder-")?r.slice(9):r.startsWith("kort-")?r.slice(5):/^rapv?-/.test(r)?r.split("~")[0].replace(/^rapv?-/,""):"")}
 function render(keepScroll){
   const y=window.scrollY;
   const r=route(); let html, nav;
@@ -1378,6 +1417,8 @@ function render(keepScroll){
   else if(r==="materiel"){html=vMateriel();nav="materiel"}
   else if(r==="ny-sag"){html=vNy();nav="sager"}
   else if(r==="profil"){html=vProfil();nav="profil"}
+  else if(/^rap-/.test(r)&&curRap()){html=vRapport();nav="sager"}
+  else if(/^rapv-/.test(r)&&curRap()){html=vRapportA4();nav="sager"}
   else if(r.startsWith("sag-")&&find(r.slice(4))){html=vSag(r.slice(4));nav="sager"}
   else if(r.startsWith("billeder-")&&find(r.slice(9))){html=vBilleder(r.slice(9));nav="sager"}
   else if(r.startsWith("kort-")&&find(r.slice(5))){html=vKort(r.slice(5));nav="sager"}
@@ -1566,7 +1607,9 @@ function vProfil(){
     ${DFELT.map(([x,l])=>`<label>${l}<input id="ku-${x}" value="${esc(ki[x]||"")}" maxlength="120" autocomplete="off"></label>`).join("")}
     <span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="kundeluk">Annullér</button><button class="btn pri sm">Gem</button></span></form>`:"";
   return `<div class="head"><div><h1>Min profil</h1><p class="lead">Her opretter du kunder og retter de lister, du vælger fra på sagerne.</p></div></div>
-  <section class="box"><div class="box-h"><h2>Mine oplysninger</h2></div><dl class="kv" style="padding:12px 16px;margin:0"><dt>Navn</dt><dd>${esc(ME)}</dd>${SERVER?`<dt>Mail</dt><dd>${esc(ui.mail||"…")}</dd>`:""}<dt>Login</dt><dd>Adgangskode og kode på mail</dd></dl></section>
+  <section class="box"><div class="box-h"><h2>Mine oplysninger</h2></div><dl class="kv" style="padding:12px 16px;margin:0"><dt>Navn</dt><dd>${esc(ME)}</dd>${SERVER?`<dt>Mail</dt><dd>${esc(ui.mail||"…")}</dd>`:""}<dt>Login</dt><dd>Adgangskode og kode på mail</dd></dl>
+    <div class="form" style="padding-top:0"><div class="f"><label for="mig-titel">Titel (bruges i rapporter)</label><input id="mig-titel" data-mig="titel" value="${esc(MIG.titel)}" placeholder="Fx Projektleder, skadeservice" autocomplete="off"></div>
+    <div class="f"><label for="mig-tlf">Telefon (bruges i rapporter)</label><input id="mig-tlf" data-mig="tlf" value="${esc(MIG.tlf)}" inputmode="tel" autocomplete="off"></div></div></section>
   <section class="box"><div class="box-h"><h2>Kunder</h2><span class="sub" style="margin-right:auto">Debitorer du kan vælge, når du opretter en sag. Oplysningerne udfyldes selv på sagen.</span><button class="link" data-act="kundeny">Ny kunde</button></div>
     ${ke===""?kform:""}
     <div class="tw"><table><thead><tr><th>Navn</th><th>Debitornr.</th><th>Adresse</th><th>Postnr. og by</th><th>Tlf.</th><th>Mail</th><th class="r">Sager</th><th></th></tr></thead><tbody>
@@ -1607,11 +1650,206 @@ document.addEventListener("submit",e=>{const f=e.target;
     l.push(v);rerender();toast(v+" er tilføjet til "+t.toLowerCase()+".");const ni=document.querySelector(`[data-listeny="${n}"] input`);ni&&ni.focus();return}
   if(f.id==="dlform"){e.preventDefault();AFD.forEach((a,i)=>DRIFTLEDER[a]=$("dl-"+i).value.trim());rerender();toast("Driftledere er gemt.");return}
 },true);
-const listerData=()=>({kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
+const listerData=()=>({mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
 function brugLister(d){const sæt=(a,b)=>{if(Array.isArray(b)){a.length=0;a.push(...b)}};
   sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(STD_RUM,d.rum);
   if(!EJERE.includes(ME))EJERE.unshift(ME);if(!DRIFT.includes("Ikke valgt"))DRIFT.unshift("Ikke valgt");
-  Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});}
+  Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});Object.assign(MIG,d.mig||{});}
+/* ---------- Besigtigelsesrapport (opbygget som den gamle V8) ---------- */
+const RV={
+  bygningstype:["Etageejendom","Rækkehus","Parcelhus / villa","Erhverv","Institution","Andet"],
+  kaelder:["Ja","Nej","Delvis"],
+  tagType:["Tegl","Betontagsten","Fibercement / eternit","Tagpap","Skifer","Metal / stål","Andet"],
+  tagForm:["Saddeltag","Valmtag","Fladt tag","Ensidigt","Mansard","Andet"],
+  murMat:["Mursten / tegl","Puds","Beton / elementer","Gasbeton","Træbeklædning","Facadeplader","Andet"],
+  skadet:["Ja","Nej","Ikke relevant"],
+  aarsagStatus:["Konstateret","Formodet","Ukendt"],
+  skadestop:["Ja","Nej","Ikke nødvendigt"],
+  fugt:["Udført – se fugtrapport","Bestilles","Ikke relevant"],
+  miljoe:["Ja","Nej","Ved ikke"],
+  losore:["Ja","Nej"],
+  losoreSkadet:["Ja","Nej","Delvist"]};
+const FIRMA="Ocab ApS · Rugmarken 36, 3520 Farum · Tlf. 70 112 112 · Skade@Ocab.dk";
+const tomtRum=navn=>({navn:navn||"",areal:"",gulv:"",gulvM2:"",vaeg:"",vaegM2:"",loft:"",loftM2:"",losore:"",losoreSkadet:"",losoreNote:"",note:""});
+const tal=v=>parseFloat(String(v||"").replace(",","."))||0;
+const m2=v=>String(Math.round(v*10)/10).replace(".",",")+" m²";
+function bkey(b){return b[4]||(b[5]||(b[5]="k"+Math.random().toString(36).slice(2,9)))}
+function rGet(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o)}
+function rSet(o,p,v){const k=p.split("."),l=k.pop();k.reduce((a,x)=>a[x]??(a[x]={}),o)[l]=v}
+function curRap(){const r=route(),s=curSag();if(!s||!r.includes("~"))return null;const id=r.split("~")[1];return (D(s).besig||[]).find(x=>x.id===id)||null}
+function miljoTekst(R){const aar=parseInt(R.byg.aar,10);
+  if(aar>=1000&&aar<1978)return "Bygningen er opført før 1978. Asbest og PCB kan forekomme i materialer fra perioden og bør undersøges før nedrivning.";
+  return R.byg.miljoe==="Ved ikke"?"Det bør undersøges for asbest, PCB og bly, før der rives ned.":""}
+function nyRapport(s){
+  const d=D(s),fac=d.billeder.find(b=>b[0]==="Facade");
+  const R={id:"r"+Date.now().toString(36),type:"besigtigelse",status:"Kladde",af:ME,oprettet:NOW,
+    dato:DAG_ISO,fra:"",til:"",skadetyper:s.skade?[s.skade]:[],skadedato:(get(s,"skadesdato")||"").split("-").reverse().join("-"),
+    bestiltAf:s.kunde||"",forsikring:s.kunde||"",skadesnr:[get(s,"skadesnr"),get(s,"policenr")].filter(x=>x&&x!=="–").join(" / "),taksator:"",adgang:"",
+    sl:{navn:get(s,"navn")||s.navn||"",mail:get(s,"mail"),tlf:get(s,"tlf")},kp:{navn:"",mail:"",tlf:""},
+    byg:{type:"",etage:"",aar:"",etager:"",kaelder:"",tag:{type:"",form:"",skadet:"",bem:""},mur:{mat:"",skadet:"",bem:""},miljoe:"",miljoeBem:"",oevrigt:""},
+    facade:fac?bkey(fac):"",haendelse:"",aarsag:get(s,"aarsag")&&get(s,"aarsag")!=="–"?get(s,"aarsag"):"",aarsagStatus:"",skadestop:"",hvordan:"",iagttagelser:"",
+    rum:d.rum.filter(x=>x!=="Facade"&&x!=="Uden rum").map(tomtRum),skitse:[],omfang:"",tiltag:"",fugt:"",fugtBem:"",
+    deltagere:[{navn:ME,firma:"Ocab",rolle:MIG.titel,kontakt:MIG.tlf||MIG.mail}],udf:{navn:ME,titel:MIG.titel,mail:MIG.mail,tlf:MIG.tlf}};
+  if(!R.rum.length)R.rum.push(tomtRum(""));
+  (d.besig||(d.besig=[])).unshift(R);d.log.unshift({tid:NOW,af:ME,txt:"Besigtigelsesrapport oprettet"});
+  go("rap-"+s.nr+"~"+R.id);
+}
+function vRapport(){
+  const s=curSag(),d=D(s),R=curRap(),dt=d.rum.filter(x=>x!=="Uden rum");
+  const v=p=>esc(rGet(R,p)??"");
+  const fi=(p,l,o={})=>`<div class="f ${o.full?"full":""}"><label for="r-${p}">${l}</label>${o.area?`<textarea id="r-${p}" data-r="${p}" placeholder="${esc(o.ph||"")}" rows="${o.rows||4}">${v(p)}</textarea>`:`<input id="r-${p}" data-r="${p}" type="${o.type||"text"}" value="${v(p)}" placeholder="${esc(o.ph||"")}" ${o.im?`inputmode="${o.im}"`:""} ${o.list?`list="${o.list}"`:""} ${o.rr?"data-rr":""} autocomplete="off">`}</div>`;
+  const va=(p,l,list,o={})=>`<div class="f ${o.full?"full":""}"><label for="r-${p}">${l}</label><select id="r-${p}" data-r="${p}" ${o.rr?"data-rr":""}><option value="">Vælg</option>${list.map(x=>`<option ${rGet(R,p)===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
+  const sek=(id,t,body,extra="")=>`<section class="box rsek" id="rs-${id}"><div class="box-h"><h2>${t}</h2>${extra}</div>${body}</section>`;
+  const hint=miljoTekst(R), sum=k=>R.rum.reduce((a,u)=>a+tal(u[k]),0);
+  const fotos=d.billeder.filter(b=>b[4]||!SERVER);
+  const typer=[...new Set([...SKADER,...R.skadetyper])];
+  return `<button class="back" data-route="sag-${s.nr}">‹ Sag ${s.nr}, ${esc(s.adr)}</button>
+  <div class="head"><div><h1>Besigtigelsesrapport</h1><p class="lead">${esc(R.status)} · oprettet ${esc(String(R.oprettet).slice(0,10))} af ${esc(R.af)}. Alt gemmes automatisk.</p></div>
+    <div class="actions"><button class="btn pri" data-route="rapv-${s.nr}~${R.id}">Se rapport / PDF</button>${R.status!=="Sendt"?`<button class="btn" data-act="rapsendt">Markér som sendt</button>`:`<button class="btn" data-act="rapkladde">Åbn igen</button>`}</div></div>
+  ${sek("sag","Sag og besigtigelse",`<div class="form">
+    <div class="f full"><label>Skadetype (vælg alle der passer)</label><div class="rchips">${typer.map(t=>`<label><input type="checkbox" data-rtype="${esc(t)}" ${R.skadetyper.includes(t)?"checked":""}> ${esc(t)}</label>`).join("")}</div></div>
+    ${fi("skadedato","Skadedato",{type:"date"})}${fi("dato","Besigtiget dato",{type:"date"})}
+    ${fi("fra","Tid fra",{type:"time"})}${fi("til","Tid til",{type:"time"})}
+    ${fi("bestiltAf","Besigtigelsen er bestilt af",{ph:"Forsikringsselskab, administrator …"})}${fi("forsikring","Forsikringsselskab",{list:"rl-kunder"})}
+    ${fi("skadesnr","Skade- / policenummer")}${fi("taksator","Taksator")}
+    ${fi("adgang","Adgangsforhold / nøgler",{full:1})}<datalist id="rl-kunder">${KUNDER.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></div>`)}
+  ${sek("kontakt","Skadelidte og kontakt",`<div class="form">
+    ${fi("sl.navn","Navn på skadelidte / virksomhed",{full:1})}${fi("sl.mail","E-mail",{type:"email"})}${fi("sl.tlf","Telefon",{type:"tel"})}
+    ${fi("kp.navn","Kontaktperson for bygning",{full:1,ph:"Vicevært, administrator …"})}${fi("kp.mail","E-mail",{type:"email"})}${fi("kp.tlf","Telefon",{type:"tel"})}</div>`)}
+  ${sek("byg","Bygningen",`<div class="form">
+    ${va("byg.type","Hvad er det for en bygning?",RV.bygningstype)}${fi("byg.etage","Etage / lejlighed")}
+    ${fi("byg.aar","Opførelsesår (ca.)",{im:"numeric",rr:1})}${fi("byg.etager","Antal etager i bygningen",{im:"numeric"})}
+    ${va("byg.kaelder","Kælder",RV.kaelder)}<div></div>
+    <div class="f full"><label><b style="color:var(--fg)">Tag</b></label></div>
+    ${va("byg.tag.type","Tagbelægning",RV.tagType)}${va("byg.tag.form","Tagform",RV.tagForm)}
+    ${va("byg.tag.skadet","Er taget skadet?",RV.skadet)}${fi("byg.tag.bem","Bemærkning",{ph:"Fx Løse tagsten ved kip"})}
+    <div class="f full"><label><b style="color:var(--fg)">Ydervægge og facade</b></label></div>
+    ${va("byg.mur.mat","Materiale",RV.murMat)}${va("byg.mur.skadet","Er ydervæggen skadet?",RV.skadet)}
+    ${fi("byg.mur.bem","Bemærkning",{full:1,ph:"Fx Revner i fuge under vindue 2. sal"})}
+    <div class="f full"><label><b style="color:var(--fg)">Asbest, PCB og bly</b></label></div>
+    ${va("byg.miljoe","Mistanke om asbest, PCB eller bly i de skadede materialer?",RV.miljoe,{rr:1,full:1})}
+    ${hint?`<p class="rhint">${hint}</p>`:""}
+    ${fi("byg.miljoeBem","Bemærkning",{full:1,ph:"Fx Gamle vinylfliser i køkken"})}
+    ${fi("byg.oevrigt","Øvrige bemærkninger om bygningen",{full:1,area:1,rows:3,ph:"Fx Vinduer, sokkel, terræn, installationer"})}</div>`)}
+  ${sek("facade","Facadebillede",fotos.length?`<div class="rfoto">${fotos.map(b=>{const k=bkey(b),i=d.billeder.indexOf(b);return `<label><input type="radio" name="facade" data-rfacade="${k}" ${R.facade===k?"checked":""}>${thumb(b,i,"",b[0])}</label>`}).join("")}</div>`:`<p class="empty" style="padding:12px 16px">Tag et billede af facaden under <button class="link" data-route="billeder-${s.nr}">Billeder</button> (rum "Facade").</p>`)}
+  ${sek("sket","Hvad er sket",`<div class="form">
+    ${fi("haendelse","Hændelsesforløb (hver linje bliver et punkt)",{full:1,area:1})}
+    ${fi("aarsag","Skadeårsag",{full:1,ph:"Fx Utæt koblingsrør under køkkenvask i 3. th."})}
+    ${va("aarsagStatus","Årsagen er",RV.aarsagStatus)}${va("skadestop","Er skaden stoppet?",RV.skadestop)}
+    ${fi("hvordan","Hvordan og af hvem?",{full:1,ph:"Fx Vand lukket af vicevært kl. 07:30"})}</div>`)}
+  ${sek("ses","Hvad ses",`<div class="form">${fi("iagttagelser","Iagttagelser ved besigtigelsen (hver linje bliver et punkt)",{full:1,area:1,rows:5})}</div>`)}
+  ${sek("rum","Skadede rum",`<datalist id="rl-rum">${dt.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div style="height:12px"></div>
+    ${R.rum.map((u,i)=>`<div class="rrum"><div class="rrum-h"><span>Rum ${i+1}${u.navn?" · "+esc(u.navn):""}</span><button class="link" data-rrumdel="${i}">${ui.rrDel===i?"Tryk igen for at fjerne":"Fjern"}</button></div><div class="form">
+      ${fi(`rum.${i}.navn`,"Rum",{list:"rl-rum",rr:1})}${fi(`rum.${i}.areal`,"Areal m²",{im:"decimal",rr:1})}<div></div><div></div>
+      ${fi(`rum.${i}.gulv`,"Gulv, materiale")}${fi(`rum.${i}.gulvM2`,"Gulv skadet m²",{im:"decimal",rr:1})}
+      ${fi(`rum.${i}.vaeg`,"Vægge, materiale")}${fi(`rum.${i}.vaegM2`,"Vægge skadet m²",{im:"decimal",rr:1})}
+      ${fi(`rum.${i}.loft`,"Loft, materiale")}${fi(`rum.${i}.loftM2`,"Loft skadet m²",{im:"decimal",rr:1})}
+      ${va(`rum.${i}.losore`,"Er der løsøre?",RV.losore,{rr:1})}${u.losore==="Ja"?va(`rum.${i}.losoreSkadet`,"Er løsøret skadet?",RV.losoreSkadet)+fi(`rum.${i}.losoreNote`,"Hvilket løsøre?",{ph:"Fx Sofa, reol"}):"<div></div><div></div>"}
+      ${fi(`rum.${i}.note`,"Bemærkning",{full:1})}</div></div>`).join("")}
+    <div class="rsum">I alt: <span>areal <b>${m2(sum("areal"))}</b></span><span>gulv skadet <b>${m2(sum("gulvM2"))}</b></span><span>vægge skadet <b>${m2(sum("vaegM2"))}</b></span><span>loft skadet <b>${m2(sum("loftM2"))}</b></span></div>`,
+    `<button class="link" data-act="rrumny">Tilføj rum</button>`)}
+  ${sek("skitse","Skitse af lejligheden",`<div class="sk-tools">${[["rum","Rum"],["skade","Skadet område"],["k","Kilde (K)"],["tekst","Tekst"]].map(([k,l])=>`<button class="btn sm ${(ui.skv||"rum")===k?"on":""}" data-skv="${k}">${l}</button>`).join("")}
+      ${(ui.skv==="tekst")?`<input id="sk-txt" placeholder="Skriv teksten og tryk i skitsen" value="${esc(ui.skTxt||"")}" autocomplete="off">`:""}
+      <span style="flex:1"></span><button class="btn sm" data-act="skundo">Fortryd</button><button class="btn sm" data-act="skryd">${ui.skRyd?"Tryk igen":"Ryd"}</button></div>
+    <div class="skwrap">${skitseSVG(R.skitse,true)}<p class="empty" style="padding:6px 0 0">Træk for at tegne rum og skadet område. Tryk for kilde og tekst. Skitsen er ikke målfast.</p></div>`)}
+  ${sek("omfang","Hvad er skadet",`<div class="form">${fi("omfang","Samlet skadeomfang (hver linje bliver et punkt)",{full:1,area:1})}</div>`)}
+  ${sek("vurd","Vurdering og anbefalinger",`<div class="form">${fi("tiltag","Anbefalede tiltag (hver linje bliver et punkt)",{full:1,area:1})}
+    ${va("fugt","Fugtmåling",RV.fugt)}${fi("fugtBem","Henvisning / bemærkning",{ph:"Fx Fugtrapport for sag "+s.nr})}</div>`)}
+  ${sek("delt","Deltagere ved besigtigelsen",`${R.deltagere.map((x,i)=>`<div class="rdel">
+      <input data-r="deltagere.${i}.navn" value="${esc(x.navn)}" placeholder="Navn" aria-label="Navn"><input data-r="deltagere.${i}.firma" value="${esc(x.firma)}" placeholder="Firma / forhold" aria-label="Firma">
+      <input data-r="deltagere.${i}.rolle" value="${esc(x.rolle)}" placeholder="Rolle / titel" aria-label="Rolle"><input data-r="deltagere.${i}.kontakt" value="${esc(x.kontakt)}" placeholder="Telefon / e-mail" aria-label="Kontakt">
+      <button class="link" data-rdeldel="${i}">Fjern</button></div>`).join("")}<div style="height:8px"></div>`,`<button class="link" data-act="rdelny">Tilføj deltager</button>`)}
+  ${sek("udf","Rapport udarbejdet af",`<div class="form">${fi("udf.navn","Navn")}${fi("udf.titel","Titel",{ph:"Fx Projektleder, skadeservice"})}${fi("udf.mail","E-mail",{type:"email"})}${fi("udf.tlf","Telefon",{type:"tel"})}</div>`)}
+  ${sek("fotos","Billeddokumentation",fotos.length?`<p class="empty" style="padding:12px 16px 0">Tryk på de billeder, der skal med i rapporten. Teksten skriver du under Billeder.</p><div class="rfoto">${fotos.map(b=>{const i=d.billeder.indexOf(b);return `<label><input type="checkbox" data-rap="${i}" ${b[3]?"checked":""}>${thumb(b,i,"",b[0])}<span>${esc(b[2]||b[1])}</span></label>`}).join("")}</div>`:`<p class="empty" style="padding:12px 16px">Ingen billeder på sagen endnu.</p>`,`<button class="link" data-route="billeder-${s.nr}">Tag billeder ›</button>`)}
+  <div class="rbar" style="margin:18px 0"><button class="btn pri" data-route="rapv-${s.nr}~${R.id}">Se rapport / PDF</button><span style="flex:1"></span><button class="btn" data-act="rapslet">${ui.rapDel?"Tryk igen for at slette rapporten":"Slet rapport"}</button></div>`;
+}
+function skitseSVG(sk,edit){
+  const g=edit?Array.from({length:59},(_,i)=>`<line x1="${(i+1)*10}" y1="0" x2="${(i+1)*10}" y2="400" stroke="#eef2f4"/>`).join("")+Array.from({length:39},(_,i)=>`<line x1="0" y1="${(i+1)*10}" x2="600" y2="${(i+1)*10}" stroke="#eef2f4"/>`).join(""):"";
+  return `<svg class="skitse" ${edit?'id="skitse"':""} viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="400" fill="#fff"/>${g}
+  ${sk.filter(e=>e.t==="skade").map(e=>`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="rgba(232,140,48,.38)" stroke="#e88c30" stroke-width="1.5"/>`).join("")}
+  ${sk.filter(e=>e.t==="rum").map(e=>`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#1d2a33" stroke-width="3"/>`).join("")}
+  ${sk.filter(e=>e.t==="k").map(e=>`<circle cx="${e.x}" cy="${e.y}" r="13" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><text x="${e.x}" y="${e.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#c0392b" font-family="Arial,sans-serif">K</text>`).join("")}
+  ${sk.filter(e=>e.t==="tekst").map(e=>`<text x="${e.x}" y="${e.y}" font-size="15" fill="#1d2a33" font-family="Arial,sans-serif">${esc(e.txt)}</text>`).join("")}
+  ${edit?'<rect id="sk-tmp" x="0" y="0" width="0" height="0" fill="rgba(15,42,61,.08)" stroke="#0f2a3d" stroke-dasharray="4 3"/>':""}</svg>`;
+}
+let skStart=null;
+const skPkt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:Math.max(0,Math.min(600,Math.round(q.x/10)*10)),y:Math.max(0,Math.min(400,Math.round(q.y/10)*10))}};
+document.addEventListener("pointerdown",e=>{const svg=e.target.closest&&e.target.closest("#skitse");if(!svg)return;e.preventDefault();
+  const R=curRap(),v=ui.skv||"rum",p=skPkt(svg,e);
+  if(v==="k"){R.skitse.push({t:"k",x:p.x,y:p.y});rerender();return}
+  if(v==="tekst"){const t=(ui.skTxt||"").trim();if(!t){toast("Skriv teksten først.");return}R.skitse.push({t:"tekst",x:p.x,y:p.y,txt:t});rerender();return}
+  skStart=p;svg.setPointerCapture(e.pointerId)});
+document.addEventListener("pointermove",e=>{if(!skStart)return;const svg=$("skitse"),p=skPkt(svg,e),r=$("sk-tmp");
+  r.setAttribute("x",Math.min(p.x,skStart.x));r.setAttribute("y",Math.min(p.y,skStart.y));r.setAttribute("width",Math.abs(p.x-skStart.x));r.setAttribute("height",Math.abs(p.y-skStart.y))});
+document.addEventListener("pointerup",e=>{if(!skStart)return;const svg=$("skitse"),p=skPkt(svg,e),a=skStart;skStart=null;
+  const w=Math.abs(p.x-a.x),h=Math.abs(p.y-a.y);if(w<10||h<10){const r=$("sk-tmp");r&&r.setAttribute("width",0);return}
+  curRap().skitse.push({t:ui.skv==="skade"?"skade":"rum",x:Math.min(p.x,a.x),y:Math.min(p.y,a.y),w,h});rerender()});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset&&t.dataset.r!==undefined){const R=curRap();if(R)rSet(R,t.dataset.r,t.value);return}
+  if(t.id==="sk-txt"){ui.skTxt=t.value;return}
+  if(t.dataset&&t.dataset.mig){MIG[t.dataset.mig]=t.value.trim();return}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset&&t.dataset.r!==undefined&&t.hasAttribute("data-rr")){const y=scrollY;rerender();scrollTo(0,y);return}
+  if(t.dataset&&t.dataset.rtype){const R=curRap(),v=t.dataset.rtype;R.skadetyper=t.checked?[...R.skadetyper.filter(x=>x!==v),v]:R.skadetyper.filter(x=>x!==v);return}
+  if(t.dataset&&t.dataset.rfacade){curRap().facade=t.dataset.rfacade;return}},true);
+document.addEventListener("click",e=>{const t=e.target;
+  const sv=t.closest("[data-skv]");if(sv){ui.skv=sv.dataset.skv;const y=scrollY;rerender();scrollTo(0,y);return}
+  const rd=t.closest("[data-rrumdel]");if(rd){const i=+rd.dataset.rrumdel;if(ui.rrDel!==i){ui.rrDel=i;rd.textContent="Tryk igen for at fjerne";return}curRap().rum.splice(i,1);ui.rrDel=null;const y=scrollY;rerender();scrollTo(0,y);return}
+  const dd=t.closest("[data-rdeldel]");if(dd){curRap().deltagere.splice(+dd.dataset.rdeldel,1);const y=scrollY;rerender();scrollTo(0,y);return}
+  const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act,R=curRap(),y=scrollY;
+  if(a==="nyrap"){nyRapport(curSag());return}
+  if(!R)return;
+  if(a==="rrumny"){R.rum.push(tomtRum(""));rerender();scrollTo(0,y);return}
+  if(a==="rdelny"){R.deltagere.push({navn:"",firma:"",rolle:"",kontakt:""});rerender();scrollTo(0,y);return}
+  if(a==="skundo"){R.skitse.pop();rerender();scrollTo(0,y);return}
+  if(a==="skryd"){if(!ui.skRyd){ui.skRyd=true;rerender();scrollTo(0,y);return}ui.skRyd=false;R.skitse=[];rerender();scrollTo(0,y);return}
+  if(a==="rapsendt"){R.status="Sendt";R.sendt=NOW;D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Besigtigelsesrapport markeret som sendt"});rerender();toast("Rapporten er markeret som sendt.");return}
+  if(a==="rapkladde"){R.status="Kladde";rerender();return}
+  if(a==="rapslet"){if(!ui.rapDel){ui.rapDel=true;ac.textContent="Tryk igen for at slette rapporten";return}ui.rapDel=false;const s=curSag(),d=D(s);d.besig=d.besig.filter(x=>x!==R);d.log.unshift({tid:NOW,af:ME,txt:"Besigtigelsesrapport slettet"});go("sag-"+s.nr);toast("Rapporten er slettet.");return}
+});
+function vRapportA4(){
+  const s=curSag(),d=D(s),R=curRap(),h=s.parent?find(s.parent):s;
+  const kv=(l,v,c="")=>`<div class="${c}"><dt>${l}</dt><dd>${esc(v)||"–"}</dd></div>`;
+  const pkt=t=>{const l=String(t||"").split("\n").map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean);return l.length?`<ul class="a4-l">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>–</p>"};
+  const adr=[s.adr,get(s,"by")||s.by].filter(Boolean).join(", ");
+  const top=`<header class="a4-h"><img src="${LOGO_A4}" alt="Ocab"><div><b>Besigtigelsesrapport</b><span class="a4-sub">Skadeservice · Besigtigelse${R.skadetyper.length?" · "+esc(R.skadetyper.join(" + ")):""}</span></div></header>
+    <dl class="a4-kv" style="grid-template-columns:1fr 2fr">${kv("Sagsnummer",h.nr+(s.parent?" · "+s.nr:""))}${kv("Skadeadresse",adr)}</dl>`;
+  const fac=d.billeder.find(b=>bkey(b)===R.facade), fotos=d.billeder.filter(b=>b[3]);
+  const sum=k=>R.rum.reduce((a,u)=>a+tal(u[k]),0), mt=(m,v)=>[m,tal(v)?"Skadet "+m2(tal(v)):""].filter(Boolean).map(esc).join("<br>")||"–";
+  const tid=[dk(R.dato),R.fra?("kl. "+R.fra+(R.til?"-"+R.til:"")):""].filter(x=>x&&x!=="–").join(" ");
+  const grp=[];for(let i=0;i<fotos.length;i+=3)grp.push(fotos.slice(i,i+3));
+  const hint=miljoTekst(R);
+  return `<button class="back noprint" data-route="rap-${s.nr}~${R.id}">‹ Tilbage til rapporten</button>
+  <div class="head noprint"><div><h1>Besigtigelsesrapport</h1><p class="lead">Sådan ser rapporten ud. Vælg "Gem som PDF" i udskriftsvinduet.</p></div>
+   <div class="actions"><button class="btn pri" data-act="print">Udskriv / gem som PDF</button><button class="btn" data-later>Send som sagsmail</button></div></div>
+  <article class="a4">${top}
+   ${fac?`<h3>Facadebillede</h3>${bUrl(fac)?`<img class="facade" src="${bUrl(fac)}" alt="Facade">`:`<div class="facade" style="height:220px;background:#cfd7dd"></div>`}`:""}
+   <h3>Sag og besigtigelse</h3><dl class="a4-grid">${kv("Skadetype",R.skadetyper.join(" + "))}${kv("Skadedato",dk(R.skadedato))}${kv("Besigtiget",tid)}
+     ${kv("Bestilt af",R.bestiltAf)}${kv("Forsikringsselskab",R.forsikring)}${kv("Skade- / policenummer",R.skadesnr)}${kv("Taksator",R.taksator)}${kv("Adgangsforhold / nøgler",R.adgang,"w2")}</dl>
+   <h3>Skadelidte og kontakt</h3><dl class="a4-grid">${kv("Navn på skadelidte / virksomhed",R.sl.navn)}${kv("E-mail",R.sl.mail)}${kv("Telefon",R.sl.tlf)}
+     ${kv("Kontaktperson for bygning",R.kp.navn)}${kv("E-mail",R.kp.mail)}${kv("Telefon",R.kp.tlf)}</dl>
+   <h3>Bygningen</h3><dl class="a4-grid">${kv("Bygningstype",R.byg.type)}${kv("Etage / lejlighed",R.byg.etage)}${kv("Opførelsesår (ca.)",R.byg.aar)}${kv("Antal etager",R.byg.etager)}${kv("Kælder",R.byg.kaelder)}<div></div>
+     ${kv("Mistanke om asbest, PCB eller bly",R.byg.miljoe)}${kv("Bemærkning",[hint,R.byg.miljoeBem].filter(Boolean).join(" "),"w2")}</dl>
+   <h3>Tag</h3><dl class="a4-grid">${kv("Tagbelægning",R.byg.tag.type)}${kv("Tagform",R.byg.tag.form)}${kv("Er taget skadet?",R.byg.tag.skadet)}${R.byg.tag.bem?kv("Bemærkning",R.byg.tag.bem,"w3"):""}</dl>
+   <h3>Ydervægge og facade</h3><dl class="a4-grid">${kv("Materiale",R.byg.mur.mat,"w2")}${kv("Er ydervæggen skadet?",R.byg.mur.skadet)}${R.byg.mur.bem?kv("Bemærkning",R.byg.mur.bem,"w3"):""}</dl>
+   ${R.byg.oevrigt?`<h3>Øvrige bemærkninger om bygningen</h3><p style="white-space:pre-line">${esc(R.byg.oevrigt)}</p>`:""}
+   <h3>Hvad er sket</h3><p style="font-size:11px;color:#5b6b76;margin-bottom:4px">HÆNDELSESFORLØB</p>${pkt(R.haendelse)}
+   <dl class="a4-grid" style="margin-top:10px">${kv("Skadeårsag",R.aarsag)}${kv("Årsagen er",R.aarsagStatus)}${kv("Er skaden stoppet?",R.skadestop)}${kv("Hvordan og af hvem?",R.hvordan,"w3")}</dl>
+   <h3>Hvad ses – iagttagelser ved besigtigelsen</h3>${pkt(R.iagttagelser)}
+   <h3>Skadede rum</h3><table><thead><tr><th>Nr.</th><th>Rum / areal</th><th>Gulv</th><th>Vægge</th><th>Loft</th><th>Løsøre</th><th>Bemærkning</th></tr></thead><tbody>
+     ${R.rum.map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.navn)||"–"}${tal(u.areal)?"<br>"+m2(tal(u.areal)):""}</td><td>${mt(u.gulv,u.gulvM2)}</td><td>${mt(u.vaeg,u.vaegM2)}</td><td>${mt(u.loft,u.loftM2)}</td><td>${esc(u.losore)||"–"}${u.losore==="Ja"&&u.losoreSkadet?"<br>"+(u.losoreSkadet==="Ja"?"Skadet":u.losoreSkadet==="Delvist"?"Delvist skadet":"Ikke skadet"):""}${u.losore==="Ja"&&u.losoreNote?"<br>"+esc(u.losoreNote):""}</td><td>${esc(u.note)||""}</td></tr>`).join("")}
+     <tr class="sum"><td></td><td>${m2(sum("areal"))}</td><td>${m2(sum("gulvM2"))}</td><td>${m2(sum("vaegM2"))}</td><td>${m2(sum("loftM2"))}</td><td colspan="2"></td></tr></tbody></table>
+   ${R.skitse.length?`<h3>Skitse af lejligheden</h3>${skitseSVG(R.skitse,false)}<p class="note">Orange: skadet område · K: skadens kilde · Skitsen er ikke målfast.</p>`:""}
+   <h3>Hvad er skadet – samlet skadeomfang</h3>${pkt(R.omfang)}
+   <h3>Vurdering og anbefalede tiltag</h3>${pkt(R.tiltag)}
+   <h3>Fugtmåling</h3><p>${esc([R.fugt,R.fugtBem].filter(Boolean).join(" – "))||"–"}</p>
+   <h3>Deltagere ved besigtigelsen</h3><table><thead><tr><th>Navn</th><th>Firma / forhold</th><th>Rolle / titel</th><th>Telefon / e-mail</th></tr></thead><tbody>${R.deltagere.filter(x=>x.navn).map(x=>`<tr><td>${esc(x.navn)}</td><td>${esc(x.firma)}</td><td>${esc(x.rolle)}</td><td>${esc(x.kontakt)}</td></tr>`).join("")}</tbody></table>
+   <h3>Rapport udarbejdet af</h3><dl class="a4-grid">${kv("Navn",R.udf.navn)}${kv("Titel",R.udf.titel)}${kv("Dato for besigtigelse",dk(R.dato))}${kv("E-mail",R.udf.mail)}${kv("Telefon",R.udf.tlf)}</dl>
+   <p class="note">Rapporten beskriver forholdene, som de blev konstateret ved besigtigelsen. Det er forsikringsselskabet, der afgør, om skaden er dækket.</p>
+   ${grp.map((g,gi)=>`<div class="pb">${top}<h3>Billeddokumentation</h3><table><thead><tr><th style="width:34px">Nr.</th><th style="width:62%">Billede</th><th>Beskrivelse</th></tr></thead><tbody>${g.map((b,i)=>`<tr class="fotorow"><td>${gi*3+i+1}</td><td>${bUrl(b)?`<img class="foto" src="${bUrl(b)}" alt="">`:`<div class="foto" style="height:160px;background:#cfd7dd"></div>`}</td><td><b>${esc(b[0])}</b><br>${esc(b[2]||b[1])}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+   <footer class="a4-f">${FIRMA}</footer>
+  </article>`;
+}
 /* ---------- Gem i databasen (kun når siden kommer fra serveren) ---------- */
 const gemt={};let gemtMat={v:0,j:""},gemtLst={v:0,j:""},klar=false,gemmer=false;
 function gemStatus(t,fejl){const e=$("gemstatus");if(e){e.textContent=t;e.classList.toggle("fejl",!!fejl)}}

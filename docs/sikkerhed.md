@@ -8,6 +8,8 @@ Ingen kan se noget i systemet uden at logge ind i to trin: først e-mail og adga
 
 ## Det er gjort
 
+- Billeder: serveren tager kun imod JPEG (tjekkes på filens indhold), højst 8 MB, og kun efter login. Filerne ligger i en privat bucket og hentes gennem serveren.
+
 | Trussel | Beskyttelse |
 |---|---|
 | Nogen gætter din adgangskode | Kræver også en engangskode på mail (tofaktor). Adgangskoden skal være mindst 14 tegn. Forkert adgangskode sender ingen mail. |
@@ -42,6 +44,7 @@ Testene i `server/app.test.ts` tjekker punkterne ovenfor, hver gang koden ændre
 6. Brug kun Railways egen https-adresse eller et domæne med https.
 7. Slå tofaktor til på din GitHub-, Railway- og mailkonto. Den, der har adgang til din mail, kan modtage dine koder.
 8. Slå daglig backup af databasen til i Railway.
+9. Opret en **Bucket** i Railway (samme region) til billeder, og giv serveren dens variabler (`BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`). Bucketten er privat; billeder vises kun gennem serveren efter login. Uden bucket gemmes billederne i databasen.
 
 ## Kommer senere
 
