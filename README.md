@@ -11,7 +11,7 @@ Sagsstyring for Ocab i to dele, der deler samme data:
 
 ```
 server/          Node.js-server (TypeScript): login, sikkerhed og API
-  auth/          Adgangskoder, engangskoder (tofaktor) og sessioner
+  auth/          Adgangskoder, koder på mail (tofaktor) og sessioner
   db/migrations  Databasens tabeller, én fil pr. ændring
 apps/alpha/      Ocab Alpha (vises kun efter login)
 docs/            Beslutninger, datamodel og sikkerhed
@@ -36,10 +36,10 @@ Start serveren på egen PC:
 NODE_ENV=development DATABASE_URL=postgres://... OPSAETNING_KODE=<mindst 20 tegn> npm run dev --workspace server
 ```
 
-Åbn http://localhost:3000/opsaetning og opret din bruger. Derefter http://localhost:3000.
+Åbn http://localhost:3000/opsaetning og opret din bruger. Koden fra "mailen" står i serverens log. Derefter http://localhost:3000.
 
 ## Railway
 
 `railway.json` fortæller Railway, hvordan serveren startes. Databasen opdateres automatisk ved hver start.
-Variabler i Railway: `DATABASE_URL` (fra PostgreSQL-tjenesten), `TRUST_PROXY=1` og kun under opsætning `OPSAETNING_KODE`.
+Variabler i Railway: `DATABASE_URL` (fra PostgreSQL-tjenesten), `TRUST_PROXY=1`, `RESEND_API_KEY`, `MAIL_FRA` og kun under opsætning `OPSAETNING_KODE`.
 Læs [docs/sikkerhed.md](docs/sikkerhed.md), før systemet sættes online.

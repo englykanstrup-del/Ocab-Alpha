@@ -2,6 +2,7 @@
 import pg from "pg";
 import { byggApp } from "./app.ts";
 import { ryd } from "./auth/session.ts";
+import { rydKoder } from "./auth/engangskode.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -17,5 +18,5 @@ const app = await byggApp({
   opsaetningKode: process.env.OPSAETNING_KODE,
   logger: true,
 });
-setInterval(() => ryd(db).catch(() => {}), 60 * 60 * 1000).unref();
+setInterval(() => { ryd(db).catch(() => {}); rydKoder(db).catch(() => {}); }, 60 * 60 * 1000).unref();
 await app.listen({ port: Number(process.env.PORT ?? 3000), host: process.env.HOST ?? "0.0.0.0" });
