@@ -223,7 +223,25 @@ td small{color:var(--muted);font-size:13px}
   .form{grid-template-columns:minmax(0,1fr)}
   .kv{grid-template-columns:100px minmax(0,1fr)}
   .thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Telefon: menu i bunden, store knapper */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;overflow:visible;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+  .nav button{flex:1;padding:12px 4px;font-size:14px;text-align:center;border-radius:4px}
+  .nav button[data-later]{display:none}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .gemstatus{display:none}
+  .me{margin-left:auto}
+  .filters:not(.vis) label:not(:first-child){display:none}
+  .mfilt{display:inline-block !important;justify-self:start}
+  .head .actions{width:100%}
+  .head .actions .btn{flex:1 1 auto;padding:10px 14px}
+  .upbar{flex-direction:column;align-items:stretch}
+  .upbar select{width:100%}
+  .upbar .btn{padding:14px;justify-content:center;font-size:16px}
+  .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+  .kv{grid-template-columns:110px minmax(0,1fr)}
 }
+.mfilt{display:none}
 
 /* Runde 2: filtre, sortering, redigering, screening, faner */
 .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
@@ -938,11 +956,12 @@ function vSager(){
   <div class="head"><div><h1>Sager</h1><p class="lead">Uden filtre ser du alle dine åbne sager.</p></div>
     <div class="actions"><button class="btn" data-later>Eksportér til Excel</button><button class="btn pri" data-route="ny-sag">Opret sag</button></div></div>
   <section class="box">
-    <div class="filters">
+    <div class="filters ${ui.mf?"vis":""}">
       <label>Søg<input type="search" id="q" placeholder="Sagsnr., adresse, navn, skadesnr. …" value="${esc(ui.q)}"></label>
       ${sel("f-k","Debitor",ui.fk,KUNDER.map(k=>[k,k]),'<option value="">Alle debitorer</option>')}
       ${sel("f-e","Sagsejer",ui.fe,EJERE.map(k=>[k,k===ME?"Mig ("+ME+")":k]),'<option value="">Alle sagsejere</option>')}
       ${sel("f-s","Skadetype",ui.fs,SKADER.map(k=>[k,k]),'<option value="">Alle skadetyper</option>')}
+      <button type="button" class="link mfilt" data-act="mfilt">${ui.mf?"Skjul filtre":"Flere filtre"}</button>
       ${sel("f-st","Status",ui.fst,[["aabne","Alle åbne"],["ny","Ny"],["aktiv","Igangværende"],["faktura","Klar til faktura"],["afventer","Afventer lukning"],["afsluttet","Afsluttet"]],'<option value="">Alle, også afsluttede</option>')}
     </div>
     <div class="fline" id="fline"></div>
@@ -1048,7 +1067,7 @@ function vSag(nr){
   <div class="sag-top">
     <div class="t"><h1>${esc(s.adr)}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</h1>${stofAdv(s)}
       <div class="sag-meta"><span class="num">Sag ${s.nr}</span>${s.parent?`<span>Undersag til <button class="link" data-sag="${s.parent}">${s.parent}</button></span>`:""}<span>${esc(s.kunde)}</span><span>${esc(s.skade)}</span>${st(s.status,ST[s.status])}<span>Sagsejer: ${esc(s.ejer)}</span></div></div>
-    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn" data-later>Sagsmail</button><button class="btn" data-later>Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
+    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn" data-route="billeder-${s.nr}">Billeder</button><button class="btn" data-later>Sagsmail</button><button class="btn" data-later>Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
   </div>
   ${(ui.afslut||d.godk==="afventer")&&s.status!=="afsluttet"?afslutBox(s,d):""}
   ${ui.log?`<section class="box"><div class="box-h"><h2>Ændringer på sagen</h2><span class="sub">Nyeste først</span></div>${d.log.length?`<ul class="log">${d.log.map(l=>`<li><span>${l.tid}</span><span>${esc(l.af)}: ${esc(l.txt)}</span></li>`).join("")}</ul>`:`<p class="empty">Ingen ændringer endnu.</p>`}</section>`:""}
@@ -1448,6 +1467,7 @@ document.addEventListener("click",e=>{
   const fdl=t.closest("[data-fridel]"); if(fdl){const [k,l]=fdl.dataset.fridel.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+k].linjer.splice(+l,1);const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const fkd=t.closest("[data-frikdel]"); if(fkd){const k=+fkd.dataset.frikdel;if(ui.frikDel!==k){ui.frikDel=k;fkd.textContent="Bekræft sletning";return}const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri.splice(k,1);ui.frikDel=null;const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const ac=t.closest("[data-act]"); if(ac){const a=ac.dataset.act;
+    if(a==="mfilt"){ui.mf=!ui.mf;rerender();return}
     if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
     if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
