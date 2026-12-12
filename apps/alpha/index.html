@@ -39,7 +39,7 @@ ul.todo:not(:has(li))::after{content:"Intet venter på dig lige nu.";display:blo
   color-scheme:light;
 }
 html,body{background:var(--bg)}
-body{color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+body{margin:0;color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
 .num{font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -212,25 +212,9 @@ td small{color:var(--muted);font-size:13px}
   .strip>div:nth-child(-n+2){border-bottom:1px solid var(--line2)}
 }
 @media (max-width:760px){
-  .app{grid-template-columns:minmax(0,1fr);min-height:0}
-  .side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .side img{margin:0;height:18px;flex:none}
-  .nav{flex-direction:row;overflow-x:auto;flex:1;min-width:0}
-  .nav button{white-space:nowrap;padding:6px 12px;border-radius:4px}
-  .nav button.on{box-shadow:none}
-  .me{margin:0;padding:0}
-  .me .name{display:none}
   .form{grid-template-columns:minmax(0,1fr)}
   .kv{grid-template-columns:100px minmax(0,1fr)}
   .thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* Telefon: menu i bunden, store knapper */
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;overflow:visible;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
-  .nav button{flex:1;padding:12px 4px;font-size:14px;text-align:center;border-radius:4px}
-  .nav button[data-later]{display:none}
-  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  #toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
-  .gemstatus{display:none}
-  .me{margin-left:auto}
   .filters:not(.vis) label:not(:first-child){display:none}
   .mfilt{display:inline-block !important;justify-self:start}
   .head .actions{width:100%}
@@ -242,6 +226,24 @@ td small{color:var(--muted);font-size:13px}
   .kv{grid-template-columns:110px minmax(0,1fr)}
 }
 .mfilt{display:none}
+/* Menu: på PC i venstre side, på telefon/tablet foldes den ud øverst til højre */
+.menu{display:contents}
+.menuknap{display:none}
+@media (max-width:1024px){
+  .app{grid-template-columns:minmax(0,1fr);min-height:0}
+  .side{position:sticky;top:0;z-index:15;height:auto;flex-direction:row;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .menuknap{display:flex;align-items:center;gap:8px;margin-left:auto;background:none;border:1px solid rgba(255,255,255,.25);border-radius:4px;color:#fff;font:inherit;font-size:14.5px;padding:8px 12px;cursor:pointer}
+  .menuknap[aria-expanded="true"]{background:var(--navy2)}
+  .menu{display:none}
+  .menu.aaben{display:flex;flex-direction:column;position:absolute;top:100%;right:max(8px,env(safe-area-inset-right,0px));width:min(280px,calc(100vw - 16px));max-height:calc(100vh - 70px);overflow-y:auto;background:var(--navy);border-radius:0 0 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px 0 0}
+  .menu .nav{flex-direction:column}
+  .menu .nav button{padding:13px 20px;font-size:16px}
+  .menu .nav button[data-later]{display:none}
+  .menu .nav button.on{box-shadow:inset 3px 0 0 #4ea3df}
+  .menu .gemstatus{padding:8px 20px 0}
+  .menu .gemstatus:empty{display:none}
+  .menu .me{margin:6px 0 0;padding:12px 20px;border-top:1px solid rgba(255,255,255,.1)}
+}
 
 /* Runde 2: filtre, sortering, redigering, screening, faner */
 .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
@@ -354,7 +356,7 @@ td small{color:var(--muted);font-size:13px}
 .emne table{font-size:14px}
 .emne td.n{white-space:normal;min-width:170px}
 .emne table td:first-child,.emne table th:first-child{padding-left:34px}
-@media (max-width:760px){.brand{flex-direction:row;align-items:baseline;gap:8px;padding:0}.side .brand img{height:18px}.brand span{font-size:11px;letter-spacing:.2em}}
+@media (max-width:1024px){.brand{flex-direction:row;align-items:baseline;gap:8px;padding:0}.side .brand img{height:18px}.brand span{font-size:11px;letter-spacing:.2em}}
 .emne-w{border-bottom:1px solid var(--line2)}
 .emne-w .emne{border-bottom:0}
 .valgt{list-style:none;margin:-4px 0 0;padding:0 16px 10px 34px;display:none}
@@ -549,6 +551,8 @@ tr.mret td{color:var(--muted)}
 <div class="app">
 <aside class="side">
   <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTg0IDE3MjgiIHdpZHRoPSI0OTg0IiBoZWlnaHQ9IjE3MjgiPgogIDxwYXRoIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTc2MS4wMCAxNjc4LjM0QzcxOS4xNiAxNjc2LjU0IDY4OC42MiAxNjc0LjA0IDY1OC41MCAxNjY5LjkzQzUyMi4yMyAxNjUxLjMzIDQwNy4wOCAxNjA0LjY2IDMxMy41MCAxNTMwLjEwQzI4Ny41NyAxNTA5LjQ0IDI0OS44MCAxNDcyLjU4IDIyOS4zOCAxNDQ4LjAwQzE4My43MyAxMzkzLjA1IDE0OS4wMyAxMzM0LjYxIDEyMC43MiAxMjY1LjAwQzg1LjUzIDExNzguNDcgNjIuODUgMTA3NS40MyA1NS4wMSA5NjYuNTBDNTQuNDEgOTU4LjI1IDUyLjk1IDk0Mi41MCA1MS43NiA5MzEuNTBDNDkuODQgOTEzLjgxIDQ5LjU5IDkwNS45NSA0OS41OSA4NjMuNTBDNDkuNTkgODIxLjA1IDQ5Ljg0IDgxMy4xOSA1MS43NiA3OTUuNTBDNTIuOTUgNzg0LjUwIDU0LjQxIDc2OC43NSA1NS4wMCA3NjAuNTBDNjAuNDEgNjg0Ljk2IDc0LjU4IDYwNC4wNiA5My42NCA1NDAuMDBDMTI1LjQxIDQzMy4xNyAxNzEuMTIgMzQ2LjkyIDIzNS45MSAyNzEuNTBDMjQ2Ljc1IDI1OC44OCAyNzguMzcgMjI3LjAzIDI5MS40NiAyMTUuNTRDMzkyLjczIDEyNi42MyA1MjEuODggNzIuODMgNjc3LjAwIDU0Ljk0QzcyNC44NiA0OS40MSA3ODAuODUgNDcuMTYgODI3LjI0IDQ4Ljg3QzkwMi4yOCA1MS42NSA5NTcuNjMgNTguNjcgMTAxNy41OSA3My4wMkMxMTIyLjU2IDk4LjEzIDEyMTQuODEgMTQzLjI2IDEyOTAuMDAgMjA2LjI4QzE0NDIuNTIgMzM0LjEzIDE1MjcuNTcgNTM1LjQxIDE1NDAuMDQgNzk4LjAwQzE1NDEuNDEgODI2Ljg2IDE1NDEuNDEgODk5LjkwIDE1NDAuMDQgOTI5LjE0QzE1MzEuMzQgMTExNC44MyAxNDg2LjI0IDEyNjkuOTIgMTQwNS42OCAxMzkxLjI2QzEyOTguODkgMTU1Mi4xMiAxMTI5LjkzIDE2NDguMTggOTExLjAwIDE2NzIuNTNDODY0LjAwIDE2NzcuNzYgODAyLjc1IDE2ODAuMTMgNzYxLjAwIDE2NzguMzRaTTMwNDAuMDAgMTY3NS45NUMyOTY3LjcwIDE2NzMuNDAgMjkwMi43OSAxNjU4Ljc5IDI4NDkuNTAgMTYzMy4wOEMyODE0LjY0IDE2MTYuMjcgMjc4OC4yNiAxNTk3LjUwIDI3NjMuNDkgMTU3MS44OEMyNzIwLjI4IDE1MjcuMjAgMjY5NC45OCAxNDcxLjE4IDI2ODYuMzIgMTQwMS4wMEMyNjgzLjc3IDEzODAuNDIgMjY4My43OSAxMzMwLjkzIDI2ODYuMzUgMTMwOC41MEMyNjk1Ljg2IDEyMjUuMTEgMjcyNi4zNiAxMTYzLjY0IDI3ODEuMDAgMTExNy43NkMyODMxLjE5IDEwNzUuNjEgMjkwNS42MSAxMDQ4LjI5IDI5OTguMDAgMTAzOC4wOEMzMDM3LjAzIDEwMzMuNzcgMzA0MC41MCAxMDMzLjY5IDMyMDAuNTAgMTAzMy4yOUMzMzM2LjUxIDEwMzIuOTQgMzM1NS43OCAxMDMyLjcxIDMzNTcuODEgMTAzMS4zOUwzMzYwLjExIDEwMjkuODhMMzM1OS43NCA5NTQuMTlDMzM1OS4zOSA4ODEuNTQgMzM1OS4yOCA4NzcuOTQgMzM1Ny4xMyA4NjQuNTBDMzM1NC4yMyA4NDYuNDMgMzM1MS4wMyA4MzMuMDYgMzM0Ni41MCA4MjAuMDlDMzMyNy42OCA3NjYuMjQgMzI4OC4yOCA3MzQuNTcgMzIyMi4wMCA3MjAuMDJDMzIwNi42MSA3MTYuNjUgMzE4MC44MiA3MTMuMTkgMzE1Ny4zOCA3MTEuMzZDMzEyNy4yOSA3MDkuMDAgMzA0NS4zNCA3MDkuMDAgMzAwMC4wMCA3MTEuMzZDMjkzNy45NiA3MTQuNTcgMjg3MC43MiA3MjAuNzAgMjgyMS44NyA3MjcuNTlDMjgxNy45NiA3MjguMTQgMjgxNi45MSA3MjcuOTEgMjgxNS4xMiA3MjYuMTJDMjgxMy4wMyA3MjQuMDMgMjgxMy4wMCA3MjMuNDYgMjgxMy4wMCA2ODEuNTZMMjgxMy4wMCA2MzkuMTFMMjgxNS4yNSA2MzYuNTFDMjgxNy43OCA2MzMuNTkgMjgxOC4xMCA2MzMuNTIgMjg1Ni41MCA2MjcuNjJDMjk4Ny43NyA2MDcuNDcgMzEwMi4wNSA1OTkuNDMgMzIwOC4wMCA2MDIuOTBDMzM3NS44NiA2MDguMzkgMzQ4My4zNyA2MzYuNzcgMzU1NS42NCA2OTQuNjdDMzYwNS45OSA3MzUuMDEgMzYzNi44NCA3OTEuMDcgMzY0OS4xMCA4NjQuNTBDMzY1NC43MSA4OTguMTAgMzY1NC4zNCA4NzEuMDEgMzY1NC43MCAxMjc5LjEyQzM2NTUuMDIgMTYzNy4xMCAzNjU0Ljk1IDE2NTQuODQgMzY1My4yNyAxNjU2LjkwTDM2NTEuNTAgMTY1OS4wN0wzNTA5LjEwIDE2NTkuMDZDMzM3Ny4yOSAxNjU5LjA0IDMzNjYuNTcgMTY1OC45MiAzMzY0Ljg1IDE2NTcuMzdDMzM2My4xNSAxNjU1LjgyIDMzNjMuMDAgMTY1My43NyAzMzYzLjAwIDE2MzEuMjhDMzM2My4wMCAxNjA2LjgyIDMzNjIuNTIgMTYwMy4wMCAzMzU5LjQzIDE2MDMuMDBDMzM1OC42MSAxNjAzLjAwIDMzNTMuMzQgMTYwNS43OCAzMzQ3LjcyIDE2MDkuMThDMzMzMy45NSAxNjE3LjUwIDMzMDkuNDcgMTYyOS42NiAzMjkzLjAwIDE2MzYuMzVDMzIzNC4wNSAxNjYwLjI5IDMxNzAuMDIgMTY3My4yNSAzMDk3LjAwIDE2NzYuMDBDMzA3MC4zNyAxNjc3LjAxIDMwNzAuMDggMTY3Ny4wMSAzMDQwLjAwIDE2NzUuOTVaTTQ0MzAuNTAgMTY3NS45NEM0MzM1LjQ5IDE2NzIuNjUgNDI1MS44NiAxNjQ5Ljk4IDQxODMuNzIgMTYwOS4wNkM0MTc2LjIwIDE2MDQuNTQgNDE2OS4yNSAxNjAxLjAwIDQxNjguMjcgMTYwMS4xOEM0MTY2LjY1IDE2MDEuNTAgNDE2Ni40NiAxNjAzLjcwIDQxNjUuOTcgMTYyOC4wMUM0MTY1LjY4IDE2NDIuNTggNDE2NS4wOCAxNjU1LjI1IDQxNjQuNjQgMTY1Ni4xN0M0MTY0LjIwIDE2NTcuMDkgNDE2My4xNCAxNjU4LjEyIDQxNjIuMjggMTY1OC40NUM0MTYxLjQyIDE2NTguNzggNDA5NS40MSAxNjU5LjA1IDQwMTUuNjEgMTY1OS4wNkwzODcwLjUwIDE2NTkuMDZMMzg2OC43NSAxNjU2LjkyQzM4NjcuMDkgMTY1NC44OCAzODY3LjAwIDE2MTUuNjEgMzg2Ny4wMCA4NjMuMzlDMzg2Ny4wMCA3My4zMyAzODY3LjAwIDcyLjAwIDM4NjkuMDAgNzAuMDBDMzg3MC45OCA2OC4wMiAzODcyLjMzIDY4LjAwIDQwMjEuODUgNjguMDBDNDE2Ni43MSA2OC4wMCA0MTcyLjc2IDY4LjA3IDQxNzQuMzUgNjkuODNDNDE3NS44OCA3MS41MiA0MTc2LjAwIDkzLjU3IDQxNzYuMDAgMzY2Ljc2QzQxNzYuMDAgNTU2LjA5IDQxNzYuMzUgNjYyLjc5IDQxNzYuOTggNjY0LjQzQzQxNzcuNTYgNjY1Ljk3IDQxNzguNzMgNjY3LjAwIDQxNzkuODggNjY3LjAwQzQxODAuOTQgNjY3LjAwIDQxODYuNDcgNjY0LjIzIDQxOTIuMTYgNjYwLjg1QzQyMDUuNTEgNjUyLjkwIDQyMzIuODcgNjM5LjQ0IDQyNDYuNjggNjM0LjAyQzQyOTYuNDAgNjE0LjQ5IDQzNDAuNDEgNjA0LjE3IDQzOTkuMDAgNTk4LjI5QzQ0MjQuNDQgNTk1LjczIDQ0OTYuNTUgNTk1Ljc0IDQ1MjAuMDAgNTk4LjMwQzQ1ODUuMjMgNjA1LjQzIDQ2MzguMTAgNjIwLjUxIDQ2ODguNTIgNjQ2LjM4QzQ3MjkuMDAgNjY3LjE1IDQ3NjAuNjggNjkwLjU3IDQ3OTMuMDMgNzIzLjY0QzQ4MjIuNjAgNzUzLjg4IDQ4NDUuNjEgNzg1Ljk1IDQ4NjYuMTEgODI1LjUwQzQ5MDAuODIgODkyLjQ0IDQ5MjEuMDkgOTY3LjAxIDQ5MjkuNTIgMTA1OC43N0M0OTMwLjQwIDEwNjguMjYgNDkzMS41MyAxMDc4LjYxIDQ5MzIuMDUgMTA4MS43N0M0OTM1LjYxIDExMDMuNjAgNDkzNS42NCAxMTU4LjM2IDQ5MzIuMDkgMTE4Ny41MEM0OTMxLjAyIDExOTYuMzAgNDkyOS42NSAxMjA5LjEyIDQ5MjkuMDMgMTIxNi4wMEM0OTE2LjgyIDEzNTIuNjMgNDg3MC44MiAxNDY2LjE3IDQ3OTUuNDEgMTU0NS43NEM0NzE4Ljg0IDE2MjYuNTUgNDYxMy41NCAxNjcwLjk2IDQ0ODYuNTAgMTY3Ni4wM0M0NDYxLjYwIDE2NzcuMDIgNDQ2MS41MyAxNjc3LjAyIDQ0MzAuNTAgMTY3NS45NFpNMjI0My4wMCAxNjY4Ljg4QzIwOTAuMjIgMTY2MS43NSAxOTY2LjI2IDE2MjEuODggMTg3OC41MCAxNTUxLjY1QzE3ODMuMzYgMTQ3NS41MCAxNzI4Ljg4IDEzNjQuOTYgMTcxNC4wNiAxMjE4LjAwQzE3MDguNzQgMTE2NS4yNSAxNzA5LjA5IDExMDEuMzIgMTcxNS4wMSAxMDQ2Ljk4QzE3MjQuNzEgOTU4LjAwIDE3NTAuMzUgODgwLjUxIDE3OTAuNzkgODE4LjAwQzE4MDcuNDYgNzkyLjI0IDE4MjMuNDIgNzcyLjQ4IDE4NDQuOTUgNzUwLjkzQzE5MjEuMTggNjc0LjY0IDIwMjcuODcgNjI3Ljk2IDIxNjcuMDAgNjEwLjA0QzIyNzUuNTIgNTk2LjA3IDI0MjEuMzggNjAxLjAwIDI1NDcuNTAgNjIyLjkxQzI1NzcuOTkgNjI4LjIxIDI1ODEuNzYgNjI5LjExIDI1ODQuMTcgNjMxLjY4TDI1ODYuNTAgNjM0LjE2TDI1ODYuNTAgNjc0LjMzQzI1ODYuNTAgNjk2LjQyIDI1ODYuMTYgNzE1LjczIDI1ODUuNzMgNzE3LjIzQzI1ODUuMjMgNzE5LjAzIDI1ODQuMDcgNzIwLjIwIDI1ODIuMzQgNzIwLjYzQzI1ODAuODkgNzIwLjk5IDI1NjkuMzEgNzIwLjEwIDI1NTYuNjAgNzE4LjY0QzI1MTguMzkgNzE0LjI1IDI1MDYuNjUgNzEzLjA3IDI0ODAuNTAgNzExLjAzQzI0MDEuMDkgNzA0LjgwIDIzMjcuODEgNzA2LjI0IDIyNzQuNTAgNzE1LjA2QzIyMzAuODYgNzIyLjI4IDIxOTEuNjAgNzM1LjgyIDIxNjEuNDAgNzU0LjA2QzIxMDMuNTAgNzg5LjAzIDIwNjUuMjEgODQ3LjQwIDIwNDQuMDIgOTMzLjAwQzIwMjkuODUgOTkwLjIxIDIwMjIuOTQgMTA2Ny45OSAyMDI0LjM0IDExNTQuNTBDMjAyNi4zMCAxMjc1Ljc2IDIwNDIuNzIgMTM2MC42OCAyMDc2LjY1IDE0MjUuMDBDMjExNC43MyAxNDk3LjIxIDIxNzcuNjcgMTUzOS42NSAyMjcxLjUwIDE1NTYuNDBDMjM0NC41MCAxNTY5LjQzIDI0NTAuNDEgMTU2Ny43OSAyNTY1Ljg4IDE1NTEuODNMMjU4OS4yNiAxNTQ4LjYwTDI1OTEuMTMgMTU1MC45MUMyNTkyLjg5IDE1NTMuMDggMjU5My4wMCAxNTU1LjY3IDI1OTMuMDAgMTU5NC41NUMyNTkzLjAwIDE2MTguMjkgMjU5Mi41OSAxNjM2Ljk0IDI1OTIuMDUgMTYzOC4zN0MyNTkxLjUyIDE2MzkuNzUgMjU5MC4xMyAxNjQxLjQwIDI1ODguOTUgMTY0Mi4wM0MyNTg1LjUyIDE2NDMuODYgMjUzMi4wMyAxNjUyLjMyIDI0OTEuNTAgMTY1Ny40NEMyNDQ5LjQzIDE2NjIuNzUgMjM5Ni42NiAxNjY3LjIzIDIzNTUuNTAgMTY2OC45OEMyMzI4LjA5IDE2NzAuMTQgMjI2OC44OSAxNjcwLjA5IDIyNDMuMDAgMTY2OC44OFpNODU2LjUwIDE1NjQuNThDODk5LjIxIDE1NTkuOTQgOTMwLjQ5IDE1NTIuNjUgOTY2LjM3IDE1MzkuMDBDOTc3LjgwIDE1MzQuNjUgMTAwNS43NyAxNTE5Ljk3IDEwMTcuNTUgMTUxMi4xNEMxMTMyLjc3IDE0MzUuNTMgMTE4OC44NiAxMjgwLjczIDEyMDIuOTUgMTAwMC41MEMxMjA2LjIzIDkzNS4xMiAxMjA2LjczIDgxNy42OSAxMjA0LjAxIDc0Ni41MEMxMTk1LjAzIDUxMC41MiAxMTU1Ljk2IDM1OC41MyAxMDgxLjIxIDI2OC43MkMxMDQ2Ljc5IDIyNy4zNyAxMDAzLjM4IDE5Ny43NCA5NTEuNDYgMTgwLjE2QzkwNy41MSAxNjUuMjkgODY2LjU1IDE1OS4xOCA4MDUuMDAgMTU4LjMyQzczNy4zOSAxNTcuMzggNjkyLjExIDE2My4zMSA2NDMuNTAgMTc5LjQ4QzQ5OC4wOSAyMjcuODcgNDIxLjA0IDM2NS41OSAzOTUuMDYgNjIzLjUwQzM5MS41MiA2NTguNzMgMzg5LjQ2IDY4Ny41NCAzODcuNDkgNzI5LjUwQzM4My43NSA4MDkuMDEgMzgzLjc1IDkxMy44NSAzODcuNDkgOTk0LjAwQzM5Ny45MiAxMjE3LjkyIDQzNi4wMSAxMzYyLjUwIDUwOC4yNSAxNDUyLjM5QzUxNy44MyAxNDY0LjMxIDUzOS40MiAxNDg2LjE2IDU0OS45MSAxNDk0LjU2QzU4Mi44OCAxNTIwLjk2IDYxNi41NCAxNTM4LjE1IDY1OS4wOSAxNTUwLjMyQzY4OS4wNSAxNTU4Ljg5IDcxMC4zMyAxNTYyLjQyIDc1Ni4wMCAxNTY2LjM3Qzc1OC40OCAxNTY2LjU4IDc3OC43MyAxNTY2LjYzIDgwMS4wMCAxNTY2LjQ5QzgzMC4wMSAxNTY2LjI5IDg0NS43NiAxNTY1Ljc1IDg1Ni41MCAxNTY0LjU4Wk0zMjM5LjAwIDE1NjQuNTlDMzI4MC4wNiAxNTYwLjE1IDMzMTYuNTkgMTU1Mi41NyAzMzQ3LjQ0IDE1NDIuMDhDMzM1Mi4yOSAxNTQwLjQzIDMzNTcuMTAgMTUzOC4zMiAzMzU4LjEzIDE1MzcuMzhDMzM1OS45NSAxNTM1Ljc0IDMzNjAuMDAgMTUyOS43MCAzMzYwLjAwIDEzMjkuNDdDMzM2MC4wMCAxMTUyLjkyIDMzNTkuODAgMTEyMy4wOCAzMzU4LjU5IDExMjIuMDdDMzM1Ny41MiAxMTIxLjE4IDMzMzEuODMgMTEyMC45OSAzMjUzLjM0IDExMjEuMjhDMzE1NC4wNyAxMTIxLjY1IDMxNDguODYgMTEyMS43NiAzMTM1LjAwIDExMjMuNzhDMzA4OS4xOSAxMTMwLjQ1IDMwNTkuODUgMTE0Mi45OCAzMDM3LjQ4IDExNjUuNDRDMzAxMC44OSAxMTkyLjE0IDI5OTcuMTIgMTIyOS4xOCAyOTkxLjM2IDEyODkuNTBDMjk4OC45OSAxMzE0LjM1IDI5ODguOTggMTM3MC4yNCAyOTkxLjM0IDEzOTYuMDBDMjk5OS42NSAxNDg2LjQzIDMwMjcuNzcgMTUzMi45NyAzMDg2Ljc4IDE1NTMuOTVDMzEwMy41MCAxNTU5LjkwIDMxMTcuODYgMTU2Mi43NyAzMTQ5LjAwIDE1NjYuMzhDMzE1OC40OSAxNTY3LjQ4IDMyMjQuMzggMTU2Ni4xNyAzMjM5LjAwIDE1NjQuNTlaTTQzNjEuMjggMTU1Ni4wMEM0NDU2LjYwIDE1NTEuNzQgNDUxOC45OSAxNTE4LjYzIDQ1NTkuNTQgMTQ1MC43OUM0NTg3LjM4IDE0MDQuMjAgNDYwNC4zMiAxMzQ0LjMzIDQ2MTIuOTQgMTI2Mi4wMEM0NjIwLjM3IDExOTEuMTYgNDYyMC4zNSAxMDg2LjgxIDQ2MTIuOTEgMTAxNi41MEM0NjAxLjA0IDkwNC4zNyA0NTcyLjc3IDgzMC4wNyA0NTIzLjg0IDc4Mi40M0M0NDg5LjQzIDc0OC45NCA0NDQ4LjU3IDczMC44MyA0Mzg5LjQzIDcyMi44N0M0Mzc0LjY2IDcyMC44OCA0MzY4LjI4IDcyMC41OSA0MzM5LjUwIDcyMC42MEM0MzExLjY2IDcyMC42MSA0MzAzLjYxIDcyMC45NiA0Mjg4LjAwIDcyMi44NEM0MjU0LjIyIDcyNi45MCA0MjI1LjEwIDczMi44NCA0MTk1LjUwIDc0MS42OUM0MTc5Ljc2IDc0Ni40MCA0MTc4LjMyIDc0Ny4xOSA0MTc3LjAwIDc1MS43NkM0MTc2LjIzIDc1NC40MiA0MTc2LjAwIDg2Ni45OCA0MTc2LjIxIDExNDAuNzJMNDE3Ni41MCAxNTI1Ljk0TDQxNzguNjIgMTUyOC4wNkM0MTgxLjMwIDE1MzAuNzQgNDE5My41NCAxNTM0Ljc4IDQyMTYuMzggMTU0MC41M0M0MjQ5LjEyIDE1NDguNzcgNDI4Ny40MCAxNTU0LjU0IDQzMTguNTAgMTU1NS45M0M0MzI3Ljg1IDE1NTYuMzUgNDMzNi40MCAxNTU2Ljc1IDQzMzcuNTAgMTU1Ni44M0M0MzM4LjYwIDE1NTYuOTEgNDM0OS4zMCAxNTU2LjU0IDQzNjEuMjggMTU1Ni4wMFoiLz4KPC9zdmc+Cg==" alt="Ocab"><span>Alpha</span></div>
+  <button type="button" class="menuknap" id="menuknap" aria-expanded="false" aria-controls="menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" stroke-width="2"/></svg><span>Menu</span></button>
+  <div class="menu" id="menu">
   <nav class="nav" aria-label="Hovedmenu">
     <button data-route="oversigt">Sagsoversigt</button>
     <button data-route="sager">Sager</button>
@@ -558,6 +562,7 @@ tr.mret td{color:var(--muted)}
   </nav>
   <div class="gemstatus" id="gemstatus" aria-live="polite"></div>
   <div class="me"><button class="mig" data-route="profil" title="Min profil"><span class="av" id="av">MK</span><span class="name" id="mignavn">Mr. Kanstrup</span></button><form id="logud" class="logud" method="post" action="/logout"><button type="submit">Log ud</button></form></div>
+  </div>
 </aside>
 <main id="main"><!-- indhold --></main>
 </div>
@@ -1423,7 +1428,6 @@ function render(keepScroll){
   else if(r==="ny-sag"){html=vNy();nav="sager"}
   else if(r==="profil"){html=vProfil();nav="profil"}
   else if(/^rap-/.test(r)&&curRap()){html=vRapport();nav="sager"}
-  else if(/^rapv-/.test(r)&&curRap()){html=vRapportA4();nav="sager"}
   else if(r.startsWith("sag-")&&find(r.slice(4))){html=vSag(r.slice(4));nav="sager"}
   else if(r.startsWith("billeder-")&&find(r.slice(9))){html=vBilleder(r.slice(9));nav="sager"}
   else if(r.startsWith("kort-")&&find(r.slice(5))){html=vKort(r.slice(5));nav="sager"}
@@ -1440,8 +1444,12 @@ function render(keepScroll){
 }
 function rerender(){render(true)}
 let lastRoute="";
+function menu(aaben){const m=$("menu"),k=$("menuknap");if(!m)return;m.classList.toggle("aaben",aaben);k.setAttribute("aria-expanded",aaben?"true":"false")}
+$("menuknap").addEventListener("click",e=>{e.stopPropagation();menu(!$("menu").classList.contains("aaben"))});
+document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains("aaben"))return;if(!m.contains(e.target)||e.target.closest("[data-route]"))menu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
-window.addEventListener("hashchange",()=>{const r=route();
+window.addEventListener("hashchange",()=>{const r=route();menu(false);
   if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")){ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
@@ -1682,13 +1690,11 @@ function bkey(b){return b[4]||(b[5]||(b[5]="k"+Math.random().toString(36).slice(
 function rGet(o,p){return p.split(".").reduce((a,k)=>a==null?a:a[k],o)}
 function rSet(o,p,v){const k=p.split("."),l=k.pop();k.reduce((a,x)=>a[x]??(a[x]={}),o)[l]=v}
 function curRap(){const r=route(),s=curSag();if(!s||!r.includes("~"))return null;const id=r.split("~")[1];return (D(s).besig||[]).find(x=>x.id===id)||null}
-function miljoTekst(R){const aar=parseInt(R.byg.aar,10);
-  if(aar>=1000&&aar<1978)return "Bygningen er opført før 1978. Asbest og PCB kan forekomme i materialer fra perioden og bør undersøges før nedrivning.";
-  return R.byg.miljoe==="Ved ikke"?"Det bør undersøges for asbest, PCB og bly, før der rives ned.":""}
+function miljoTekst(R){return miljoeTekst({miljoe:R.byg.miljoe,opfoert:R.byg.aar})}
 function nyRapport(s){
   const d=D(s),fac=d.billeder.find(b=>b[0]==="Facade");
   const R={id:"r"+Date.now().toString(36),type:"besigtigelse",status:"Kladde",af:ME,oprettet:NOW,
-    dato:DAG_ISO,fra:"",til:"",skadetyper:s.skade?[s.skade]:[],skadedato:(get(s,"skadesdato")||"").split("-").reverse().join("-"),
+    dato:DAG_ISO,fra:"",til:"",skadetyper:s.skade?[s.skade]:[],skadedato:(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)?x:"")((get(s,"skadesdato")||"").split("-").reverse().join("-")),
     bestiltAf:s.kunde||"",forsikring:s.kunde||"",skadesnr:[get(s,"skadesnr"),get(s,"policenr")].filter(x=>x&&x!=="–").join(" / "),taksator:"",adgang:"",
     sl:{navn:get(s,"navn")||s.navn||"",mail:get(s,"mail"),tlf:get(s,"tlf")},kp:{navn:"",mail:"",tlf:""},
     byg:{type:"",etage:"",aar:"",etager:"",kaelder:"",tag:{type:"",form:"",skadet:"",bem:""},mur:{mat:"",skadet:"",bem:""},miljoe:"",miljoeBem:"",oevrigt:""},
@@ -1714,8 +1720,8 @@ function vRapport(){
   const fotos=d.billeder.filter(b=>b[4]||!SERVER);
   const typer=[...new Set([...SKADER,...R.skadetyper])];
   return `<button class="back" data-route="sag-${s.nr}">‹ Sag ${s.nr}, ${esc(s.adr)}</button>
-  <div class="head"><div><h1>Besigtigelsesrapport</h1><p class="lead">${esc(R.status)} · oprettet ${esc(String(R.oprettet).slice(0,10))} af ${esc(R.af)}. Alt gemmes automatisk.</p></div>
-    <div class="actions"><button class="btn pri" data-route="rapv-${s.nr}~${R.id}">Se rapport / PDF</button>${R.status!=="Sendt"?`<button class="btn" data-act="rapsendt">Markér som sendt</button>`:`<button class="btn" data-act="rapkladde">Åbn igen</button>`}</div></div>
+  <div class="head"><div><h1>Besigtigelsesrapport</h1><p class="lead">${esc(R.status)} · oprettet ${esc(String(R.oprettet).slice(0,10))} af ${esc(R.af)}. Alt gemmes automatisk.</p><p class="lead" id="pdfst" aria-live="polite" style="margin-top:4px"></p></div>
+    <div class="actions"><button class="btn pri" data-act="lavpdf">Hent PDF</button>${ui.pdfFor===R.id&&ui.pdfUrl?`<a class="btn" href="${ui.pdfUrl}" target="_blank" rel="noopener" download="${esc(ui.pdfNavn)}">Åbn PDF</a>`:""}${R.status!=="Sendt"?`<button class="btn" data-act="rapsendt">Markér som sendt</button>`:`<button class="btn" data-act="rapkladde">Åbn igen</button>`}</div></div>
   ${sek("sag","Sag og besigtigelse",`<div class="form">
     <div class="f full"><label>Skadetype (vælg alle der passer)</label><div class="rchips">${typer.map(t=>`<label><input type="checkbox" data-rtype="${esc(t)}" ${R.skadetyper.includes(t)?"checked":""}> ${esc(t)}</label>`).join("")}</div></div>
     ${fi("skadedato","Skadedato",{type:"date"})}${fi("dato","Besigtiget dato",{type:"date"})}
@@ -1772,7 +1778,7 @@ function vRapport(){
       <button class="link" data-rdeldel="${i}">Fjern</button></div>`).join("")}<div style="height:8px"></div>`,`<button class="link" data-act="rdelny">Tilføj deltager</button>`)}
   ${sek("udf","Rapport udarbejdet af",`<div class="form">${fi("udf.navn","Navn")}${fi("udf.titel","Titel",{ph:"Fx Projektleder, skadeservice"})}${fi("udf.mail","E-mail",{type:"email"})}${fi("udf.tlf","Telefon",{type:"tel"})}</div>`)}
   ${sek("fotos","Billeddokumentation",`<div class="upbar"><label>Rum<select id="rf-rum">${d.rum.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label>Kategori<select id="rf-kat">${BKATS.map(k=>`<option ${k==="Skade"?"selected":""}>${k}</option>`).join("")}</select></label><label class="btn pri sm" style="cursor:pointer">Tag billede<input type="file" data-rfil="foto" accept="image/*" capture="environment" multiple hidden></label><label class="btn  sm" style="cursor:pointer">Vælg fra galleri<input type="file" data-rfil="foto" accept="image/*" multiple hidden></label><span class="st" id="rst-foto"></span></div>`+(fotos.length?`<p class="empty" style="padding:12px 16px 0">Tryk på de billeder fra sagen, der skal med i rapporten. Nye billeder kommer selv med. Teksten skriver du under Billeder.</p><div class="rfoto">${fotos.map(b=>{const i=d.billeder.indexOf(b);return `<label><input type="checkbox" data-rap="${i}" ${b[3]?"checked":""}>${thumb(b,i,"",b[0])}<span>${esc(b[2]||b[1])}</span></label>`}).join("")}</div>`:`<p class="empty" style="padding:12px 16px">Ingen billeder på sagen endnu.</p>`),`<button class="link" data-route="billeder-${s.nr}">Alle billeder ›</button>`)}
-  <div class="rbar" style="margin:18px 0"><button class="btn pri" data-route="rapv-${s.nr}~${R.id}">Se rapport / PDF</button><span style="flex:1"></span><button class="btn" data-act="rapslet">${ui.rapDel?"Tryk igen for at slette rapporten":"Slet rapport"}</button></div>`;
+  <div class="rbar" style="margin:18px 0"><button class="btn pri" data-act="lavpdf">Hent PDF</button>${ui.pdfFor===R.id&&ui.pdfUrl?`<a class="btn" href="${ui.pdfUrl}" target="_blank" rel="noopener" download="${esc(ui.pdfNavn)}">Åbn PDF</a>`:""}<span id="pdfst2" style="align-self:center;font-size:13.5px;color:var(--muted)"></span><span style="flex:1"></span><button class="btn" data-act="rapslet">${ui.rapDel?"Tryk igen for at slette rapporten":"Slet rapport"}</button></div>`;
 }
 function skitseSVG(sk,edit){
   const g=edit?Array.from({length:59},(_,i)=>`<line x1="${(i+1)*10}" y1="0" x2="${(i+1)*10}" y2="400" stroke="#eef2f4"/>`).join("")+Array.from({length:39},(_,i)=>`<line x1="0" y1="${(i+1)*10}" x2="600" y2="${(i+1)*10}" stroke="#eef2f4"/>`).join(""):"";
@@ -1813,6 +1819,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act,R=curRap(),y=scrollY;
   if(a==="rapmenu"){ui.rapMenu=!ui.rapMenu;rerender();scrollTo(0,y);return}
   if(!R)return;
+  if(a==="lavpdf"){lavPdf();return}
   if(a==="rrumny"){R.rum.push(tomtRum(""));rerender();scrollTo(0,y);return}
   if(a==="rdelny"){R.deltagere.push({navn:"",firma:"",rolle:"",kontakt:""});rerender();scrollTo(0,y);return}
   if(a==="skundo"){R.skitse.pop();rerender();scrollTo(0,y);return}
@@ -1821,48 +1828,454 @@ document.addEventListener("click",e=>{const t=e.target;
   if(a==="rapkladde"){R.status="Kladde";rerender();return}
   if(a==="rapslet"){if(!ui.rapDel){ui.rapDel=true;ac.textContent="Tryk igen for at slette rapporten";return}ui.rapDel=false;const s=curSag(),d=D(s);d.besig=d.besig.filter(x=>x!==R);d.log.unshift({tid:NOW,af:ME,txt:"Besigtigelsesrapport slettet"});go("sag-"+s.nr);toast("Rapporten er slettet.");return}
 });
-function vRapportA4(){
-  const s=curSag(),d=D(s),R=curRap(),h=s.parent?find(s.parent):s;
-  const kv=(l,v,c="")=>`<div class="${c}"><dt>${l}</dt><dd>${esc(v)||"–"}</dd></div>`;
-  const pkt=t=>{const l=String(t||"").split("\n").map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean);return l.length?`<ul class="a4-l">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>–</p>"};
-  const adr=[s.adr,get(s,"by")||s.by].filter(Boolean).join(", ");
-  const top=`<header class="a4-h"><img src="${LOGO_A4}" alt="Ocab"><div><b>Besigtigelsesrapport</b><span class="a4-sub">Skadeservice · Besigtigelse${R.skadetyper.length?" · "+esc(R.skadetyper.join(" + ")):""}</span></div></header>
-    <dl class="a4-kv" style="grid-template-columns:1fr 2fr">${kv("Sagsnummer",h.nr+(s.parent?" · "+s.nr:""))}${kv("Skadeadresse",adr)}</dl>`;
-  const fac=d.billeder.find(b=>bkey(b)===R.facade), fotos=d.billeder.filter(b=>b[3]);
-  const sum=k=>R.rum.reduce((a,u)=>a+tal(u[k]),0), mt=(m,v)=>[m,tal(v)?"Skadet "+m2(tal(v)):""].filter(Boolean).map(esc).join("<br>")||"–";
-  const tid=[dk(R.dato),R.fra?("kl. "+R.fra+(R.til?"-"+R.til:"")):""].filter(x=>x&&x!=="–").join(" ");
-  const grp=[];for(let i=0;i<fotos.length;i+=3)grp.push(fotos.slice(i,i+3));
-  const hint=miljoTekst(R);
-  return `<button class="back noprint" data-route="rap-${s.nr}~${R.id}">‹ Tilbage til rapporten</button>
-  <div class="head noprint"><div><h1>Besigtigelsesrapport</h1><p class="lead">Sådan ser rapporten ud. Vælg "Gem som PDF" i udskriftsvinduet.</p></div>
-   <div class="actions"><button class="btn pri" data-act="print">Udskriv / gem som PDF</button><button class="btn" data-later>Send som sagsmail</button></div></div>
-  <article class="a4">${top}
-   ${fac?`<h3>Facadebillede</h3>${bUrl(fac)?`<img class="facade" src="${bUrl(fac)}" alt="Facade">`:`<div class="facade" style="height:220px;background:#cfd7dd"></div>`}`:""}
-   <h3>Sag og besigtigelse</h3><dl class="a4-grid">${kv("Skadetype",R.skadetyper.join(" + "))}${kv("Skadedato",dk(R.skadedato))}${kv("Besigtiget",tid)}
-     ${kv("Bestilt af",R.bestiltAf)}${kv("Forsikringsselskab",R.forsikring)}${kv("Skade- / policenummer",R.skadesnr)}${kv("Taksator",R.taksator)}${kv("Adgangsforhold / nøgler",R.adgang,"w2")}</dl>
-   <h3>Skadelidte og kontakt</h3><dl class="a4-grid">${kv("Navn på skadelidte / virksomhed",R.sl.navn)}${kv("E-mail",R.sl.mail)}${kv("Telefon",R.sl.tlf)}
-     ${kv("Kontaktperson for bygning",R.kp.navn)}${kv("E-mail",R.kp.mail)}${kv("Telefon",R.kp.tlf)}</dl>
-   <h3>Bygningen</h3><dl class="a4-grid">${kv("Bygningstype",R.byg.type)}${kv("Etage / lejlighed",R.byg.etage)}${kv("Opførelsesår (ca.)",R.byg.aar)}${kv("Antal etager",R.byg.etager)}${kv("Kælder",R.byg.kaelder)}<div></div>
-     ${kv("Mistanke om asbest, PCB eller bly",R.byg.miljoe)}${kv("Bemærkning",[hint,R.byg.miljoeBem].filter(Boolean).join(" "),"w2")}</dl>
-   <h3>Tag</h3><dl class="a4-grid">${kv("Tagbelægning",R.byg.tag.type)}${kv("Tagform",R.byg.tag.form)}${kv("Er taget skadet?",R.byg.tag.skadet)}${R.byg.tag.bem?kv("Bemærkning",R.byg.tag.bem,"w3"):""}</dl>
-   <h3>Ydervægge og facade</h3><dl class="a4-grid">${kv("Materiale",R.byg.mur.mat,"w2")}${kv("Er ydervæggen skadet?",R.byg.mur.skadet)}${R.byg.mur.bem?kv("Bemærkning",R.byg.mur.bem,"w3"):""}</dl>
-   ${R.byg.oevrigt?`<h3>Øvrige bemærkninger om bygningen</h3><p style="white-space:pre-line">${esc(R.byg.oevrigt)}</p>`:""}
-   <h3>Hvad er sket</h3><p style="font-size:11px;color:#5b6b76;margin-bottom:4px">HÆNDELSESFORLØB</p>${pkt(R.haendelse)}
-   <dl class="a4-grid" style="margin-top:10px">${kv("Skadeårsag",R.aarsag)}${kv("Årsagen er",R.aarsagStatus)}${kv("Er skaden stoppet?",R.skadestop)}${kv("Hvordan og af hvem?",R.hvordan,"w3")}</dl>
-   <h3>Hvad ses – iagttagelser ved besigtigelsen</h3>${pkt(R.iagttagelser)}
-   <h3>Skadede rum</h3><table><thead><tr><th>Nr.</th><th>Rum / areal</th><th>Gulv</th><th>Vægge</th><th>Loft</th><th>Løsøre</th><th>Bemærkning</th></tr></thead><tbody>
-     ${R.rum.map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.navn)||"–"}${tal(u.areal)?"<br>"+m2(tal(u.areal)):""}</td><td>${mt(u.gulv,u.gulvM2)}</td><td>${mt(u.vaeg,u.vaegM2)}</td><td>${mt(u.loft,u.loftM2)}</td><td>${esc(u.losore)||"–"}${u.losore==="Ja"&&u.losoreSkadet?"<br>"+(u.losoreSkadet==="Ja"?"Skadet":u.losoreSkadet==="Delvist"?"Delvist skadet":"Ikke skadet"):""}${u.losore==="Ja"&&u.losoreNote?"<br>"+esc(u.losoreNote):""}</td><td>${esc(u.note)||""}</td></tr>`).join("")}
-     <tr class="sum"><td></td><td>${m2(sum("areal"))}</td><td>${m2(sum("gulvM2"))}</td><td>${m2(sum("vaegM2"))}</td><td>${m2(sum("loftM2"))}</td><td colspan="2"></td></tr></tbody></table>
-   ${R.skitse.length?`<h3>Skitse af lejligheden</h3>${skitseSVG(R.skitse,false)}<p class="note">Orange: skadet område · K: skadens kilde · Skitsen er ikke målfast.</p>`:""}
-   <h3>Hvad er skadet – samlet skadeomfang</h3>${pkt(R.omfang)}
-   <h3>Vurdering og anbefalede tiltag</h3>${pkt(R.tiltag)}
-   <h3>Fugtmåling</h3><p>${esc([R.fugt,R.fugtBem].filter(Boolean).join(" – "))||"–"}</p>
-   <h3>Deltagere ved besigtigelsen</h3><table><thead><tr><th>Navn</th><th>Firma / forhold</th><th>Rolle / titel</th><th>Telefon / e-mail</th></tr></thead><tbody>${R.deltagere.filter(x=>x.navn).map(x=>`<tr><td>${esc(x.navn)}</td><td>${esc(x.firma)}</td><td>${esc(x.rolle)}</td><td>${esc(x.kontakt)}</td></tr>`).join("")}</tbody></table>
-   <h3>Rapport udarbejdet af</h3><dl class="a4-grid">${kv("Navn",R.udf.navn)}${kv("Titel",R.udf.titel)}${kv("Dato for besigtigelse",dk(R.dato))}${kv("E-mail",R.udf.mail)}${kv("Telefon",R.udf.tlf)}</dl>
-   <p class="note">Rapporten beskriver forholdene, som de blev konstateret ved besigtigelsen. Det er forsikringsselskabet, der afgør, om skaden er dækket.</p>
-   ${grp.map((g,gi)=>`<div class="pb">${top}<h3>Billeddokumentation</h3><table><thead><tr><th style="width:34px">Nr.</th><th style="width:62%">Billede</th><th>Beskrivelse</th></tr></thead><tbody>${g.map((b,i)=>`<tr class="fotorow"><td>${gi*3+i+1}</td><td>${bUrl(b)?`<img class="foto" src="${bUrl(b)}" alt="">`:`<div class="foto" style="height:160px;background:#cfd7dd"></div>`}</td><td><b>${esc(b[0])}</b><br>${esc(b[2]||b[1])}</td></tr>`).join("")}</tbody></table></div>`).join("")}
-   <footer class="a4-f">${FIRMA}</footer>
-  </article>`;
+/* ---- V8: faelles.js ---- */
+/* Fælles forberedelse af indholdet til Word og PDF, så de to filer altid siger det samme.
+   besData(R) -> objekt med færdige tekster                                            */
+/* fast tekst om asbest, PCB og bly ud fra opførelsesår (bruges i appen og i rapporten) */
+function miljoeTekst(R){
+  if (R.miljoe === "Nej") return "";
+  const aar = parseInt(String(R.opfoert||"").replace(/\D/g,""), 10);
+  if (!aar || aar < 1000) return R.miljoe === "Ved ikke" ? "Det bør undersøges for asbest, PCB og bly, før der rives ned." : "";
+  if (aar < 1978) return "Bygningen er opført før 1978. Asbest og PCB kan forekomme i materialer fra perioden og bør undersøges før nedrivning.";
+  if (aar < 1989) return "Bygningen er opført før 1989. Asbest kan forekomme i materialer fra perioden og bør undersøges før nedrivning.";
+  return R.miljoe === "Ved ikke" ? "Det bør undersøges for asbest, PCB og bly, før der rives ned." : "";
+}
+function besData(R){
+  const ls = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const vt = (o,k) => (o && o[k] === "Andet") ? (String(o[k+"_txt"]||"").trim() || "Andet") : String((o && o[k]) || "");
+  const tid = v => { const m = /kl\. (\d{1,2}:\d{2})/.exec(v||""); return m ? m[1] : ""; };
+  const dato = v => String(v||"").split(" kl. ")[0] || "";
+  const dS = dato(R.start), dE = dato(R.slut);
+  let besigtiget = "";
+  if (R.start){
+    besigtiget = dS + " kl. " + tid(R.start);
+    if (R.slut) besigtiget += (dE && dE !== dS) ? " – " + R.slut : "–" + tid(R.slut);
+  }
+  const num = v => parseFloat(String(v||"").replace(",", ".")) || 0;
+  const fmt = n => String(Math.round(n*10)/10).replace(".", ",");
+  const FOT = R.fotos || [];
+  const rumNavn = {}; (R.rum||[]).forEach((u,i) => rumNavn[u.id] = String(u.navn||"").trim() || "Rum " + (i+1));
+  const fotoRef = id => { const n = FOT.map((p,k) => p.rum === id ? k+1 : 0).filter(Boolean);
+    return n.length ? (n.length === 1 ? "Se billede " : "Se billede ") + n.join(", ") + "." : ""; };
+  const m2 = v => num(v) ? fmt(num(v)) + " m²" : "";
+  const flade = (mat, v) => ({mat: String(mat||"").trim(), m2: m2(v), skadet: num(v) > 0});
+  const rum = (R.rum||[]).filter(u => [u.navn,u.areal,u.gulv,u.gulvM2,u.vaeg,u.vaegM2,u.loft,u.loftM2,u.losore,u.note].some(x => String(x||"").trim()))
+    .map((u,i) => ({
+      nr: String(i+1),
+      rum: String(u.navn||"").trim() || "Rum " + (i+1),
+      areal: m2(u.areal),
+      gulv: flade(u.gulv, u.gulvM2), vaeg: flade(u.vaeg, u.vaegM2), loft: flade(u.loft, u.loftM2),
+      losore: u.losore === "Ja" ? {txt: "Ja", status: u.losoreSkadet === "Ja" ? "Skadet" : u.losoreSkadet === "Delvist" ? "Delvist skadet" : u.losoreSkadet === "Nej" ? "Ikke skadet" : "",
+                                    warn: u.losoreSkadet === "Ja" || u.losoreSkadet === "Delvist", note: String(u.losoreNote||"").trim()}
+            : {txt: u.losore || "", status:"", warn:false, note:""},
+      note: [String(u.note||"").trim().replace(/([^.!?])$/, "$1."), fotoRef(u.id)].filter(x => x && x !== ".").join(" ")
+    }));
+  const sum = k => (R.rum||[]).reduce((s,u)=> s + num(u[k]), 0);
+  const sums = {areal: m2(sum("areal")), gulv: m2(sum("gulvM2")), vaeg: m2(sum("vaegM2")), loft: m2(sum("loftM2"))};
+  const m2Sum = sum("gulvM2");
+  const deltagere = (R.deltagere||[]).filter(k => [k.navn,k.firma,k.rolle,k.kontakt].some(x => String(x||"").trim()));
+  const fugt = [R.fugt, String(R.fugtNote||"").trim()].filter(Boolean).join(" – ");
+  return {
+    ls,
+    skadetype: (R.skadetyper||[]).map(t => t === "Andet" ? (String(R.skadetype_txt||"").trim() || "Andet") : t).join(" + "),
+    skadedato: (/^(\d{4})-(\d{2})-(\d{2})$/.exec(R.skadedato||"") || []).slice(1).reverse().join("-") || String(R.skadedato||""),
+    enhed: String(R.enhed||"").trim(),
+    bygningstype: vt(R,"bygningstype"),
+    besigtiget, besDato: dS,
+    tagType: vt(R.tag,"type"), tagForm: vt(R.tag,"form"),
+    murMat: vt(R.mur,"mat"),
+    rum, sums, harSum: Object.values(sums).some(Boolean),
+    deltagere, fugt,
+    fotoRum: p => (p && p.rum && rumNavn[p.rum]) || (p && p.rumNavn) || "",
+    miljoe: R.miljoe || "", miljoeTekst: [String(R.miljoeNote||"").trim(), miljoeTekst(R)].filter(Boolean).join(" "),
+    skitse: (R.skitse && R.skitse.url && (R.skitse.objs||[]).length) ? R.skitse : null,
+    forbehold: "Rapporten beskriver forholdene, som de blev konstateret ved besigtigelsen. "
+      + "Det er forsikringsselskabet, der afgør, om skaden er dækket."
+  };
+}
+
+
+/* ---- V8: pdfbuild.js ---- */
+/* Bygger PDF'en med pdf-lib. Samme formsprog som SKAFOR-udkaldsrapporten.
+   buildPdfBytes(PDFLib, R, logoBytes) -> Promise<Uint8Array>              */
+async function buildPdfBytes(PDFLib, R, logoBytes){
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const B = besData(R), ls = B.ls;
+
+  const W = 595.28, H = 841.89, L = 36, RM = 36, TOP = 128, BOT = 782;
+  const CW = W - L - RM;
+  const BLUE = rgb(0, 108/255, 183/255);
+  const GREY = rgb(110/255, 123/255, 135/255);
+  const LINE = rgb(199/255, 210/255, 219/255);
+  const INK  = rgb(26/255, 26/255, 26/255);
+  const BLUEBG = rgb(234/255, 242/255, 249/255);
+  const WARN = rgb(160/255, 79/255, 0);
+  const WHITE = rgb(1,1,1);
+
+  const MAP = {"–":"-","—":"-","‘":"'","’":"'","“":'"',"”":'"',"…":"..."," ":" ","−":"-","•":"-","‐":"-","‑":"-"};
+  function wa(s){
+    let out = "";
+    for (const ch of String(s==null?"":s)){
+      if (MAP[ch]) { out += MAP[ch]; continue; }
+      const c = ch.codePointAt(0);
+      if (c === 10 || c === 13) { out += " "; continue; }
+      if (c >= 32 && c <= 126) { out += ch; continue; }
+      if (c >= 160 && c <= 255) { out += ch; continue; }
+      if (ch === "€") { out += "EUR"; continue; }
+    }
+    return out;
+  }
+
+  const pdf = await PDFDocument.create();
+  const FN = await pdf.embedFont(StandardFonts.Helvetica);
+  const FB = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const logo = await pdf.embedPng(logoBytes);
+
+  const widthOf = (s, font, size) => font.widthOfTextAtSize(wa(s), size);
+  function wrapText(s, font, size, maxW){
+    const t = wa(s).trim();
+    if (!t) return [];
+    const words = t.split(/\s+/);
+    const out = []; let cur = "";
+    for (let w of words){
+      while (widthOf(w, font, size) > maxW && w.length > 1){
+        let cut = w.length;
+        while (cut > 1 && widthOf(w.slice(0,cut), font, size) > maxW) cut--;
+        if (cur) { out.push(cur); cur = ""; }
+        out.push(w.slice(0,cut)); w = w.slice(cut);
+      }
+      const probe = cur ? cur + " " + w : w;
+      if (widthOf(probe, font, size) <= maxW) cur = probe;
+      else { if (cur) out.push(cur); cur = w; }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  let page = null, y = TOP;
+  const pages = [];
+  const T = (str, x, tb, size, font, color) => page.drawText(wa(str), {x, y: H - tb, size, font: font||FN, color: color||INK});
+  const Tc = (str, cx, tb, size, font, color) => { const s = wa(str); T(s, cx - font.widthOfTextAtSize(s, size)/2, tb, size, font, color); };
+  function rect(x, topY, w, h, fill, stroke, lw){
+    const o = { x, y: H - topY - h, width: w, height: h };
+    if (fill) o.color = fill;
+    if (stroke){ o.borderColor = stroke; o.borderWidth = lw || 0.5; }
+    page.drawRectangle(o);
+  }
+  const hline = (x1, x2, topY, color, lw) => page.drawLine({start:{x:x1, y:H-topY}, end:{x:x2, y:H-topY}, thickness: lw||0.5, color: color||LINE});
+
+  function chrome(){
+    page.drawImage(logo, {x: W-RM-99, y: H-67, width: 99, height: 33});
+    T("Besigtigelsesrapport", L, 56, 19, FB, BLUE);
+    T("SKADESERVICE · BESIGTIGELSE" + (B.skadetype ? " · " + B.skadetype.toUpperCase() : ""), L, 68, 7, FN, GREY);
+    hline(L, W-RM, 76, BLUE, 1.3);
+    T("SAGSNUMMER:", L, 95, 7, FB, GREY);
+    T("SKADEADRESSE:", L+180, 95, 7, FB, GREY);
+    T(R.sag||"", L+66, 95, 9, FN, INK);
+    const adr = wrapText(R.adresse||"", FN, 9, CW-262);
+    if (adr.length) T(adr[0], L+262, 95, 9, FN, INK);
+    hline(L, L+170, 101, LINE, 0.5);
+    hline(L+180, W-RM, 101, LINE, 0.5);
+    hline(L, W-RM, 795, LINE, 0.5);
+    T("Ocab ApS", L, 806, 7, FB, GREY);
+    T("·  Rugmarken 36, 3520 Farum  ·  Tlf. 70 112 112  ·  Skade@Ocab.dk", L+37, 806, 7, FN, GREY);
+  }
+  function newPage(){ page = pdf.addPage([W, H]); pages.push(page); chrome(); y = TOP; }
+  function need(h){ if (y + h > BOT) newPage(); }
+  const gap = () => { y += 8; };
+
+  function sectionHeader(title, keep){
+    need(15 + (keep || 34));
+    rect(L, y, CW, 15, BLUE);
+    T(String(title).toUpperCase(), L+7, y+10.4, 7.6, FB, WHITE);
+    y += 15;
+  }
+  /* celler: [label, værdi, {warn:true}] */
+  function labelValueRow(cells, widths){
+    const pad = 5.5;
+    let h = 30;
+    const prep = cells.map((c,i)=>{
+      const w = widths[i] - pad*2;
+      const font = c[2] && c[2].warn ? FB : FN;
+      const lab = wrapText(String(c[0]||"").toUpperCase(), FB, 6.6, w);
+      const val = wrapText(c[1]||"", font, 9, w);
+      const hh = pad + lab.length*8 + 3 + val.length*11 + pad;
+      if (hh > h) h = hh;
+      return {lab, val, font, color: c[2] && c[2].warn ? WARN : INK};
+    });
+    need(h);
+    let x = L;
+    prep.forEach((c,i)=>{
+      rect(x, y, widths[i], h, null, LINE);
+      c.lab.forEach((ln,j)=> T(ln, x+pad, y+pad+7+j*8, 6.6, FB, GREY));
+      c.val.forEach((ln,j)=> T(ln, x+pad, y+pad+c.lab.length*8+11+j*11, 9, c.font, c.color));
+      x += widths[i];
+    });
+    y += h;
+  }
+  function flowLines(items, minH, headLabel){
+    const pad = 7;
+    const all = [];
+    items.forEach(t => wrapText(t, FN, 9, CW-pad*2-11).forEach((ln,j)=> all.push({ln, first:j===0})));
+    const headH = headLabel ? 13 : 0;
+    let i = 0, firstChunk = true;
+    for(;;){
+      const avail = BOT - y - pad*2 - (firstChunk ? headH : 0);
+      const canFit = Math.max(1, Math.floor(avail/12));
+      const slice = all.slice(i, i+canFit);
+      const isLast = i + slice.length >= all.length;
+      let h = pad*2 + (firstChunk ? headH : 0) + slice.length*12;
+      if (isLast && h < minH) h = minH;
+      if (h < 26) h = 26;
+      rect(L, y, CW, h, null, LINE);
+      if (firstChunk && headLabel) T(headLabel.toUpperCase(), L+pad, y+pad+7, 6.6, FB, GREY);
+      slice.forEach((o,j)=>{
+        const ty = y + pad + (firstChunk ? headH : 0) + 9 + j*12;
+        if (o.first) T("–", L+pad, ty, 9, FN, BLUE);
+        T(o.ln, L+pad+11, ty, 9, FN, INK);
+      });
+      y += h;
+      i += slice.length;
+      firstChunk = false;
+      if (i >= all.length) break;
+      newPage();
+    }
+  }
+  function textBlock(title, items, minH){ sectionHeader(title, Math.min(minH, 60)); flowLines(items, minH, null); }
+  function tableHead(titles, w){
+    need(20); let x = L;
+    titles.forEach((t,i)=>{
+      rect(x, y, w[i], 16, BLUEBG, LINE);
+      const fits = wrapText(String(t).toUpperCase(), FB, 6.6, w[i]-10);
+      T(fits[0]||"", x+5, y+10.5, 6.6, FB, GREY);
+      x += w[i];
+    });
+    y += 16;
+  }
+  const W3 = [CW/3, CW/3, CW/3];
+  const warnIf = (v) => v === "Ja" || v === "Dårlig" ? {warn:true} : null;
+
+  /* ----------------------------------------------------------- indhold -- */
+  newPage();
+
+  sectionHeader("Facadebillede");
+  {
+    const h = 300;
+    rect(L, y, CW, h, null, LINE);
+    if (R.facade){
+      const img = await pdf.embedJpg(R.facade.url);
+      const s = Math.min(372/R.facade.w, 258/R.facade.h);
+      const iw = R.facade.w*s, ih = R.facade.h*s;
+      page.drawImage(img, {x: L + (CW-iw)/2, y: H - y - 12 - ih, width: iw, height: ih});
+      wrapText(R.adresse||"", FN, 7.4, CW-30).slice(0,2).forEach((ln,j)=> Tc(ln, W/2, y + 12 + ih + 13 + j*9, 7.4, FN, GREY));
+    } else {
+      Tc("Intet facadebillede tilføjet.", W/2, y + h/2, 8.6, FN, GREY);
+    }
+    y += h;
+  }
+  gap();
+  sectionHeader("Sag og besigtigelse");
+  labelValueRow([["Skadetype",B.skadetype],["Skadedato",B.skadedato],["Besigtiget",B.besigtiget]], W3);
+  labelValueRow([["Besigtigelsen er bestilt af",R.rekvirent],["Forsikringsselskab",R.selskab],["Skade- / policenummer",R.skadenr]], W3);
+  labelValueRow([["Taksator",R.taksator],["Adgangsforhold / nøgler",R.adgang]], [CW/3, CW*2/3]);
+  gap();
+  sectionHeader("Skadelidte og kontakt");
+  labelValueRow([["Navn på skadelidte / virksomhed",R.navn],["E-mail",R.skadelidtMail],["Telefon",R.skadelidtTlf]], [CW*0.4, CW*0.35, CW*0.25]);
+  labelValueRow([["Kontaktperson for bygning",R.kontaktperson],["E-mail",R.kontaktpersonMail],["Telefon",R.kontaktpersonTlf]], [CW*0.4, CW*0.35, CW*0.25]);
+
+  newPage();
+  sectionHeader("Bygningen");
+  labelValueRow([["Bygningstype",B.bygningstype],["Etage / lejlighed",B.enhed],["Opførelsesår (ca.)",R.opfoert]], W3);
+  labelValueRow([["Antal etager i bygningen",R.etager],["Kælder",R.kaelder]], [CW/3, CW*2/3]);
+  labelValueRow([["Mistanke om asbest, PCB eller bly",B.miljoe,B.miljoe==="Ja"?{warn:true}:null],["Bemærkning",B.miljoeTekst]], [CW/3, CW*2/3]);
+  gap();
+  sectionHeader("Tag");
+  labelValueRow([["Tagbelægning",B.tagType],["Tagform",B.tagForm],["Er taget skadet?",R.tag.skadet,warnIf(R.tag.skadet)]], W3);
+  if (String(R.tag.note||"").trim()) labelValueRow([["Bemærkning",R.tag.note]], [CW]);
+  gap();
+  sectionHeader("Ydervægge og facade");
+  labelValueRow([["Materiale",B.murMat],["Er ydervæggen skadet?",R.mur.skadet,warnIf(R.mur.skadet)]], [CW*2/3, CW/3]);
+  if (String(R.mur.note||"").trim()) labelValueRow([["Bemærkning",R.mur.note]], [CW]);
+  if (ls(R.bygningNote).length){ gap(); textBlock("Øvrige bemærkninger om bygningen", ls(R.bygningNote), 40); }
+  gap();
+  sectionHeader("Hvad er sket");
+  flowLines(ls(R.haendelse), 62, "Hændelsesforløb");
+  labelValueRow([["Skadeårsag",R.aarsag],["Årsagen er",R.aarsagStatus],["Er skaden stoppet?",R.skadestop,R.skadestop==="Nej"?{warn:true}:null]], [CW/2, CW/4, CW/4]);
+  if (String(R.skadestopNote||"").trim()) labelValueRow([["Hvordan og af hvem?",R.skadestopNote]], [CW]);
+  gap();
+  textBlock("Hvad ses – iagttagelser ved besigtigelsen", ls(R.iagttagelser), 90);
+
+  newPage();
+  sectionHeader("Skadede rum", 60);
+  {
+    const w = [24, 82, 84, 84, 84, 80]; w.push(CW - w.reduce((a,b)=>a+b,0));
+    tableHead(["Nr.","Rum / areal","Gulv","Vægge","Loft","Løsøre","Bemærkning"], w);
+    const rows = B.rum.length ? B.rum : [];
+    if (!rows.length){
+      need(26); rect(L, y, CW, 26, null, LINE); T("Ingen rum registreret.", L+7, y+16, 8.6, FN, GREY); y += 26;
+    }
+    rows.forEach(u => {
+      /* hver celle er en liste af linjer {t, f(ont), c(olor)} */
+      const L_ = (t, f, c, ww) => wrapText(t, f||FN, 8.4, ww).map(x => ({t:x, f:f||FN, c:c||INK}));
+      const fl = (d, ww) => L_(d.mat, FN, INK, ww).concat(d.skadet ? L_("Skadet " + d.m2, FB, WARN, ww) : []);
+      const cells = [
+        [{t:u.nr}],
+        L_(u.rum, FB, INK, w[1]-10).concat(L_(u.areal, FN, GREY, w[1]-10)),
+        fl(u.gulv, w[2]-10), fl(u.vaeg, w[3]-10), fl(u.loft, w[4]-10),
+        L_(u.losore.txt, FN, INK, w[5]-10).concat(L_(u.losore.status, u.losore.warn ? FB : FN, u.losore.warn ? WARN : INK, w[5]-10), L_(u.losore.note, FN, GREY, w[5]-10)),
+        L_(u.note, FN, INK, w[6]-10)
+      ];
+      let h = 28;
+      cells.forEach(c => { const hh = 12 + c.length*10.5; if (hh > h) h = hh; });
+      need(h); let x = L;
+      cells.forEach((c,i) => {
+        rect(x, y, w[i], h, i===0 ? BLUEBG : null, LINE);
+        if (i === 0) Tc(c[0].t, x+w[i]/2, y+h/2+3.2, 9, FB, BLUE);
+        else c.forEach((ln,j) => T(ln.t, x+5, y+15+j*10.5, 8.4, ln.f, ln.c));
+        x += w[i];
+      });
+      y += h;
+    });
+    if (B.harSum){
+      need(30);
+      let x = L;
+      const vals = ["", B.sums.areal, B.sums.gulv, B.sums.vaeg, B.sums.loft, "", ""];
+      const labs = ["", "Areal i alt", "Skadet i alt", "Skadet i alt", "Skadet i alt", "", ""];
+      w.forEach((ww,i) => {
+        rect(x, y, ww, 30, BLUEBG, LINE);
+        if (labs[i]){ T(labs[i].toUpperCase(), x+5, y+11, 6.2, FB, GREY); T(vals[i] || "–", x+5, y+23, 9, FB, i > 1 && vals[i] ? WARN : INK); }
+        x += ww;
+      });
+      y += 30;
+    }
+  }
+  if (B.skitse){
+    gap();
+    const iw = CW - 40, ih = iw * B.skitse.h / B.skitse.w;
+    sectionHeader("Skitse af lejligheden", ih + 46);
+    const h = ih + 46;
+    rect(L, y, CW, h, null, LINE);
+    const img = await pdf.embedJpg(B.skitse.url);
+    page.drawImage(img, {x: L + 20, y: H - y - 12 - ih, width: iw, height: ih});
+    const ly = y + 12 + ih + 18;
+    rect(L+20, ly-8, 14, 10, rgb(244/255, 214/255, 186/255), rgb(194/255, 94/255, 0), 0.8);
+    T("Skadet område", L+40, ly, 7.6, FN, GREY);
+    page.drawCircle({x: L+128, y: H - ly + 3, size: 5.5, color: rgb(179/255, 38/255, 30/255)});
+    T("K", L+125.6, ly+0.6, 6.4, FB, WHITE);
+    T("Skadens kilde", L+138, ly, 7.6, FN, GREY);
+    T("Skitsen er ikke målfast.", L+220, ly, 7.6, FN, GREY);
+    y += h;
+  }
+  gap();
+  textBlock("Hvad er skadet – samlet skadeomfang", ls(R.omfang), 90);
+  gap();
+  textBlock("Vurdering og anbefalede tiltag", ls(R.anbefaling), 90);
+  labelValueRow([["Fugtmåling",B.fugt || "–"]], [CW]);
+
+  newPage();
+  sectionHeader("Deltagere ved besigtigelsen");
+  {
+    const w = [140, 130, 110]; w.push(CW - 380);
+    tableHead(["Navn","Firma / forhold","Rolle / titel","Telefon / e-mail"], w);
+    const data = B.deltagere.map(k=>[k.navn,k.firma,k.rolle,k.kontakt]);
+    while (data.length < 4) data.push(["","","",""]);
+    data.forEach(vals=>{
+      const prep = vals.map((v,i)=> wrapText(v, FN, 8.4, w[i]-10));
+      let h = 26; prep.forEach(pp=>{ const hh = 10 + pp.length*10; if (hh>h) h = hh; });
+      need(h); let x = L;
+      prep.forEach((pp,i)=>{
+        rect(x, y, w[i], h, null, LINE);
+        pp.forEach((ln,j)=> T(ln, x+5, y+(h-pp.length*10)/2+8+j*10, 8.4, FN, INK));
+        x += w[i];
+      });
+      y += h;
+    });
+  }
+  gap();
+  sectionHeader("Rapport udarbejdet af");
+  labelValueRow([["Navn",R.udfoertAf],["Titel",R.titel],["Dato for besigtigelse",B.besDato]], W3);
+  labelValueRow([["E-mail",R.mail],["Telefon",R.tlf]], [CW*2/3, CW/3]);
+  y += 12;
+  wrapText(B.forbehold, FN, 7.6, CW).forEach(ln => { need(10); T(ln, L, y+8, 7.6, FN, GREY); y += 10; });
+
+  const FOTOS = R.fotos || [];
+  for (let s=0; s<FOTOS.length; s+=3){
+    newPage();
+    sectionHeader("Billeddokumentation");
+    const w = [35,215,CW-250];
+    tableHead(["Nr.","Billede","Beskrivelse"], w);
+    for (let i=s; i<Math.min(s+3, FOTOS.length); i++){
+      const ph = FOTOS[i];
+      const sc = Math.min((w[1]-20)/ph.w, 160/ph.h);
+      const iw = ph.w*sc, ih = ph.h*sc;
+      const h = Math.max(ih + 16, 60);
+      need(h);
+      let x = L;
+      rect(x, y, w[0], h, BLUEBG, LINE);
+      Tc(String(i+1), x+w[0]/2, y+h/2+3.6, 10, FB, BLUE);
+      x += w[0];
+      rect(x, y, w[1], h, null, LINE);
+      const img = await pdf.embedJpg(ph.url);
+      page.drawImage(img, {x: x + (w[1]-iw)/2, y: H - y - (h-ih)/2 - ih, width: iw, height: ih});
+      x += w[1];
+      rect(x, y, w[2], h, null, LINE);
+      const rn = B.fotoRum(ph);
+      if (rn) T(rn, x+6, y+15, 8.6, FB, BLUE);
+      wrapText(ph.tekst||"", FN, 8.6, w[2]-12).forEach((ln,j)=> T(ln, x+6, y+15+(rn ? 12 : 0)+j*11, 8.6, FN, INK));
+      y += h;
+    }
+  }
+
+  /* sidetal */
+  const total = pages.length;
+  pages.forEach((pg,i)=>{
+    const lbl = "Side ", num = String(i+1), mid = " af ", tot = String(total);
+    const ws = [FN.widthOfTextAtSize(lbl,7), FB.widthOfTextAtSize(num,7), FN.widthOfTextAtSize(mid,7), FB.widthOfTextAtSize(tot,7)];
+    let x = W - RM - ws.reduce((a,b)=>a+b,0);
+    const yy = H - 806;
+    [[lbl,FN],[num,FB],[mid,FN],[tot,FB]].forEach(([t,f],k)=>{ pg.drawText(t, {x, y:yy, size:7, font:f, color:GREY}); x += ws[k]; });
+  });
+
+  pdf.setTitle("Besigtigelsesrapport" + (R.sag ? " – sag " + R.sag : ""));
+  pdf.setProducer("Ocab");
+  pdf.setAuthor(R.udfoertAf || "Ocab ApS");
+  return pdf.save();
+}
+
+
+/* ---------- PDF som i V8: V8's egen opbygning (faelles.js + pdfbuild.js) genbruges ---------- */
+const RAP_LOGO="/assets/logo-rapport.png", PDFLIB_URL="/assets/pdf-lib.min.js";
+function hentPdfLib(){if(window.PDFLib)return Promise.resolve(window.PDFLib);return new Promise((ok,fejl)=>{const sc=document.createElement("script");const n=document.querySelector("script[nonce]");if(n)sc.nonce=n.nonce;sc.src=PDFLIB_URL;sc.onload=()=>ok(window.PDFLib);sc.onerror=()=>fejl(new Error("pdf-lib"));document.head.appendChild(sc)})}
+function billedTilJpeg(src,maks,tekst){return new Promise(ok=>{const lav=(im,w,h)=>{const k=Math.min(1,maks/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext("2d");g.fillStyle=im?"#fff":"#cfd7dd";g.fillRect(0,0,c.width,c.height);if(im)g.drawImage(im,0,0,c.width,c.height);else if(tekst){g.fillStyle="#5b6b76";g.font="28px Arial";g.fillText(tekst,24,48)}
+    ok({url:c.toDataURL("image/jpeg",.85),w:c.width,h:c.height})};
+  if(!src){lav(null,1200,900);return}const im=new Image();im.onload=()=>lav(im,im.naturalWidth,im.naturalHeight);im.onerror=()=>lav(null,1200,900);im.src=src})}
+async function lavPdf(){
+  const s=curSag(),d=D(s),R=curRap(),h=s.parent?find(s.parent):s,st=$("pdfst");const vis=t=>{if(st)st.textContent=t};
+  vis("Laver PDF …");
+  try{
+    const PDFLib=await hentPdfLib();
+    const logo=new Uint8Array(await (await fetch(RAP_LOGO)).arrayBuffer());
+    const kl=(dt,t)=>dt?dk(dt)+(t?" kl. "+t:""):"";
+    const rumId={};R.rum.forEach((u,i)=>{if(u.navn)rumId[u.navn.trim()]="u"+i});
+    const fotos=[];for(const b of d.billeder.filter(b=>b[3])){const j=await billedTilJpeg(bUrl(b),1400,b[4]?"":"Eksempelbillede");fotos.push({...j,tekst:b[2]||b[1],rum:rumId[b[0]]||"",rumNavn:b[0]})}
+    const fac=d.billeder.find(b=>bkey(b)===R.facade);
+    let skitse=null;if(R.skitse.length){const svg=skitseSVG(R.skitse,false);const j=await billedTilJpeg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),1200);skitse={...j,objs:R.skitse}}
+    const V={sag:h.nr+(s.parent?" / "+s.nr:""),adresse:[s.adr,get(s,"by")||s.by].filter(Boolean).join(", "),skadetyper:R.skadetyper,skadedato:R.skadedato,
+      start:R.fra||R.dato?kl(R.dato,R.fra):"",slut:R.til?kl(R.dato,R.til):"",
+      rekvirent:R.bestiltAf,selskab:R.forsikring,skadenr:R.skadesnr,taksator:R.taksator,adgang:R.adgang,
+      navn:R.sl.navn,skadelidtMail:R.sl.mail,skadelidtTlf:R.sl.tlf,kontaktperson:R.kp.navn,kontaktpersonMail:R.kp.mail,kontaktpersonTlf:R.kp.tlf,
+      bygningstype:R.byg.type,enhed:R.byg.etage,opfoert:R.byg.aar,etager:R.byg.etager,kaelder:R.byg.kaelder,miljoe:R.byg.miljoe,miljoeNote:R.byg.miljoeBem,
+      tag:{type:R.byg.tag.type,form:R.byg.tag.form,skadet:R.byg.tag.skadet,note:R.byg.tag.bem},mur:{mat:R.byg.mur.mat,skadet:R.byg.mur.skadet,note:R.byg.mur.bem},bygningNote:R.byg.oevrigt,
+      haendelse:R.haendelse,aarsag:R.aarsag,aarsagStatus:R.aarsagStatus,skadestop:R.skadestop,skadestopNote:R.hvordan,iagttagelser:R.iagttagelser,
+      rum:R.rum.map((u,i)=>({...u,id:"u"+i})),omfang:R.omfang,anbefaling:R.tiltag,fugt:R.fugt,fugtNote:R.fugtBem,
+      deltagere:R.deltagere,udfoertAf:R.udf.navn,titel:R.udf.titel,mail:R.udf.mail,tlf:R.udf.tlf,
+      fotos,facade:fac?await billedTilJpeg(bUrl(fac),1400,fac[4]?"":"Eksempelbillede"):null,skitse};
+    const bytes=await buildPdfBytes(PDFLib,V,logo);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),navn="Besigtigelsesrapport "+h.nr+(s.parent?"-"+s.nr.slice(-2):"")+".pdf";
+    if(ui.pdfUrl)URL.revokeObjectURL(ui.pdfUrl);ui.pdfUrl=url;ui.pdfNavn=navn;ui.pdfFor=R.id;
+    const a=document.createElement("a");a.href=url;a.download=navn;document.body.appendChild(a);a.click();a.remove();
+    const y=scrollY;rerender();scrollTo(0,y);
+  }catch(e){vis("PDF'en kunne ikke laves. Prøv igen.");console.warn(e)}
 }
 /* ---------- Gem i databasen (kun når siden kommer fra serveren) ---------- */
 const gemt={};let gemtMat={v:0,j:""},gemtLst={v:0,j:""},klar=false,gemmer=false;

@@ -18,5 +18,15 @@ s = HOVED + "\n" + "\n".join(krop)
 a = '<form id="logud" class="logud"'
 assert s.count(a) == 1 and "const SERVER=false;" in s
 s = s.replace(a, '<form id="logud" hidden class="logud"')
+# PDF: logo og pdf-lib lægges direkte i prøven (den kan ikke hente fra /assets)
+import base64
+logo = base64.b64encode((rod / "apps/alpha/public/logo-rapport.png").read_bytes()).decode()
+b = 'const RAP_LOGO="/assets/logo-rapport.png"'
+assert s.count(b) == 1
+s = s.replace(b, 'const RAP_LOGO="data:image/png;base64,' + logo + '"')
+lib = (rod / "apps/alpha/public/pdf-lib.min.js").read_text(encoding="utf8")
+assert "</script" not in lib
+i = s.index("<script>")
+s = s[:i] + "<script>" + lib + "</script>\n" + s[i:]
 pathlib.Path(sys.argv[1]).write_text(s, encoding="utf8")
 print("ok", len(s))
