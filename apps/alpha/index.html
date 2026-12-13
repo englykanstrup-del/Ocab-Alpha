@@ -580,6 +580,7 @@ svg.skitse{display:block;width:100%;height:auto;background:#fff;touch-action:non
 .fugt-t input{border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--surface);font-size:13.5px;min-width:0;width:100%}
 .fugt-t input.fp{min-width:170px}
 .fugt-t input.qty{width:64px}
+.mpris{width:72px}.mat-sum{margin:0;padding:10px 16px;border-top:1px solid var(--line2);font-size:14px}.mat-sum b{margin:0 6px}.mat-sum span{color:var(--muted);font-size:13px}
 .fd{display:inline-flex;gap:4px;align-items:center}
 .fd input{width:78px !important;text-align:right}
 #fdatoform{border-top:0;padding-top:0}
@@ -907,8 +908,9 @@ function beregn(s){
   const ueBilag=d.poster.Underleverandører.reduce((a,p)=>a+p[3]*p[4],0);
   const ue=0; /* UE-gebyr lægges ikke længere automatisk på; tastes i masteren */
   const salg=scrTot+ue;
-  const udg=PTABS.reduce((a,t)=>a+d.poster[t].reduce((b,p)=>b+p[3]*p[4],0),0);
-  return {scrTot,ueBilag,ue,salg,udg};
+  let mo={kost:0,burde:0};try{mo=matOko(s.nr)}catch(e){} /* materiel er ikke indlæst endnu ved første beregning */
+  const udg=PTABS.reduce((a,t)=>a+d.poster[t].reduce((b,p)=>b+p[3]*p[4],0),0)+mo.kost;
+  return {scrTot,ueBilag,ue,salg,udg,mat:mo.kost,matBurde:mo.burde};
 }
 function sync(s){const d=detaljer[s.nr];if(d&&!d.ny){const b=beregn(s);s.salg=Math.round(b.salg);s.udg=Math.round(b.udg)}}
 sager.forEach(sync);
@@ -972,9 +974,24 @@ const mtyper=()=>[...new Set([...MTYPER,...MAT.map(x=>x.type)])];
 const MDRN=["","jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
 const kort=iso=>{if(!iso)return "–";const [,m,d]=iso.split("-");return (+d)+". "+MDRN[+m]};
 const dageUde=iso=>Math.max(0,-dage(iso));
+/* Arbejdsdage (mandag-fredag uden helligdage), begge dage medregnet */
+const HELLIG={};
+function helligdage(y){if(HELLIG[y])return HELLIG[y];const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  const p=Date.UTC(y,mo-1,da),iso=t=>new Date(t).toISOString().slice(0,10),dg=864e5;
+  return HELLIG[y]=new Set([y+"-01-01",iso(p-3*dg),iso(p-2*dg),iso(p+dg),iso(p+39*dg),iso(p+50*dg),y+"-12-25",y+"-12-26"])}
+function arbDage(fra,til){if(!fra)return 0;til=til||TODAY;let t=Date.parse(fra+"T00:00:00Z"),slut=Date.parse(til+"T00:00:00Z"),n=0,g=0;if(isNaN(t)||isNaN(slut))return 0;
+  while(t<=slut&&g++<4000){const dt=new Date(t),w=dt.getUTCDay(),iso=dt.toISOString().slice(0,10);if(w&&w<6&&!helligdage(dt.getUTCFullYear()).has(iso))n++;t+=864e5}return n}
+const matPris=(x,k)=>{const v=x&&x[k];return v===""||v==null||isNaN(+v)?0:+v};
+/* Materiel på en sag: kostpris × arbejdsdage (udgift), og salgspris (ellers kostpris) × arbejdsdage (burde sælges for) */
+function matLinjer(nr){const l=[];
+  MAT.filter(x=>x.ud&&x.ud.sag===nr).forEach(x=>{const n=arbDage(x.ud.dato,TODAY);l.push({x,n,kost:matPris(x,"kost"),salg:matPris(x,"salg")})});
+  MRETUR.filter(r=>r.sag===nr).forEach(r=>{const m=MAT.find(x=>x.nr===r.nr)||{},n=arbDage(r.ud,r.ind);l.push({r,n,kost:r.kost!=null?matPris(r,"kost"):matPris(m,"kost"),salg:r.salg!=null?matPris(r,"salg"):matPris(m,"salg")})});return l}
+function matOko(nr){return matLinjer(nr).reduce((a,o)=>({kost:a.kost+o.kost*o.n,burde:a.burde+(o.salg||o.kost)*o.n}),{kost:0,burde:0})}
+const krDag=v=>v?(Math.round(v*100)/100).toLocaleString("da-DK")+" kr./dag":"";
 const MAT=[];const MRETUR=[];
 (function(){
- const add=(nr,type,model,ud)=>MAT.push({nr,type,model,ud:ud||null});
+ const KOST={Rullestillads:85,"Turboværn":45,Stige:15,Byggelampe:10,"Støvvæg":35,Industristøvsuger:60,Slibemaskine:120,Generator:150};
+ const add=(nr,type,model,ud)=>MAT.push({nr,type,model,kost:SERVER?"":KOST[type]||"",salg:"",ud:ud||null});
  const u=(af,sag,plac,dato)=>({af,sag,plac,dato});
  add("RS-01","Rullestillads","Rullestillads 4 m",u("Sara K.","2026-0133","Stue","2026-11-05"));
  add("RS-02","Rullestillads","Rullestillads 4 m",u("Mads H.","2026-0139","Stue","2026-11-12"));
@@ -998,12 +1015,15 @@ const MAT=[];const MRETUR=[];
  MRETUR.push({nr:"IS-02",model:"Industristøvsuger, H-klasse",af:"Sara K.",sag:"2026-0118",ud:"2026-10-18",ind:"2026-10-31"});
  MRETUR.unshift({nr:"GE-01",model:"Generator 5 kVA",af:"Jonas P.",sag:"2026-0131",ud:"2026-11-01",ind:"2026-11-10"});
 })();
+sager.forEach(sync);
 const matPaa=nr=>MAT.filter(x=>x.ud&&x.ud.sag===nr);
 function matSagHTML(s){
   const paa=matPaa(s.nr), ret=MRETUR.filter(r=>r.sag===s.nr);
   let h=ui.nyUdl?udlForm(s.nr):"";
-  h+=paa.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th class="r">Dage ude</th><th></th></tr></thead><tbody>${paa.map(x=>`<tr><td class="num">${x.nr}</td><td>${esc(x.model)}</td><td>${esc(x.ud.af)}</td><td>${kort(x.ud.dato)}</td><td class="r num">${dageUde(x.ud.dato)}</td><td class="r"><button class="link" data-retur="${x.nr}">Leveret tilbage</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen lige nu.</p>`;
-  if(ret.length)h+=`<div class="tw"><table><thead><tr><th>Leveret tilbage</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Dage</th></tr></thead><tbody>${ret.map(r=>`<tr class="mret"><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td class="r num">${dage(r.ind)-dage(r.ud)}</td></tr>`).join("")}</tbody></table></div>`;
+  const kc=(x,n)=>{const k=matPris(x,"kost");return `<td class="r num">${k?kr(k*n):"–"}${k?`<small class="sm-blk">${krDag(k)}</small>`:`<small class="sm-blk">ingen kostpris</small>`}</td>`};
+  h+=paa.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th class="r">Kostpris</th><th></th></tr></thead><tbody>${paa.map(x=>{const n=arbDage(x.ud.dato,TODAY);return `<tr><td class="num">${x.nr}</td><td>${esc(x.model)}</td><td>${esc(x.ud.af)}</td><td>${kort(x.ud.dato)}</td><td class="r num">${n}</td>${kc(x,n)}<td class="r"><button class="link" data-retur="${x.nr}">Leveret tilbage</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen lige nu.</p>`;
+  if(ret.length)h+=`<div class="tw"><table><thead><tr><th>Leveret tilbage</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th><th class="r">Kostpris</th></tr></thead><tbody>${ret.map(r=>{const n=arbDage(r.ud,r.ind),m=r.kost!=null?r:(MAT.find(x=>x.nr===r.nr)||{});return `<tr class="mret"><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td class="r num">${n}</td>${kc(m,n)}</tr>`}).join("")}</tbody></table></div>`;
+  const mo=matOko(s.nr);if(mo.kost)h+=`<p class="mat-sum">Materiel i alt <b class="num">${kr(mo.kost)}</b> <span>tæller med i Udgifter og i Burde sælges for under Økonomi${mo.burde!==mo.kost?` (salgspris ${kr(mo.burde)})`:""}.</span></p>`;
   return h;
 }
 function udlForm(fastSag){
@@ -1026,7 +1046,7 @@ function matUdlaan(){
 }
 function matRetur(nr){
   const x=MAT.find(m=>m.nr===nr); if(!x||!x.ud)return;
-  MRETUR.unshift({nr:x.nr,model:x.model,af:x.ud.af,sag:x.ud.sag,ud:x.ud.dato,ind:TODAY});
+  MRETUR.unshift({nr:x.nr,model:x.model,af:x.ud.af,sag:x.ud.sag,ud:x.ud.dato,ind:TODAY,kost:matPris(x,"kost"),salg:matPris(x,"salg")});
   if(x.ud.sag&&find(x.ud.sag))D(find(x.ud.sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel leveret tilbage: "+x.nr+" ("+x.model+")"});
   x.ud=null;ui.retur=null;rerender();toast(nr+" er registreret som leveret tilbage.");
 }
@@ -1044,7 +1064,7 @@ function matFiltrer(){
 function opdaterMat(){
   const l=matFiltrer(), el=$("mliste"); if(!el)return;
   $("mcount").textContent=l.length+" af "+MAT.length;
-  el.innerHTML=l.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Status</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th class="r">Dage ude</th><th></th></tr></thead><tbody>${l.map(x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<tr><td class="num">${x.nr}</td><td>${esc(x.model)}${x.model!==x.type?`<br><small>${x.type}</small>`:""}</td><td>${x.ud?st("ny","Udlånt"):st("ok","På lager")}</td><td>${x.ud?esc(x.ud.af):"–"}</td><td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><br><small>${esc(s.adr)}</small>`:"–"}</td><td>${x.ud?kort(x.ud.dato):"–"}</td><td class="r num">${x.ud?dageUde(x.ud.dato):"–"}</td><td class="r">${x.ud?`<button class="link" data-retur="${x.nr}">Leveret tilbage</button>`:`<button class="link" data-udl="${x.nr}">Lån ud</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel passer på dine filtre.</p>`;
+  el.innerHTML=l.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Status</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th class="r">Kostpris pr. dag</th><th class="r">Salgspris pr. dag</th><th></th></tr></thead><tbody>${l.map(x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<tr><td class="num">${x.nr}</td><td>${esc(x.model)}${x.model!==x.type?`<br><small>${x.type}</small>`:""}</td><td>${x.ud?st("ny","Udlånt"):st("ok","På lager")}</td><td>${x.ud?esc(x.ud.af):"–"}</td><td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><br><small>${esc(s.adr)}</small>`:"–"}</td><td>${x.ud?kort(x.ud.dato):"–"}</td><td class="r num">${x.ud?arbDage(x.ud.dato,TODAY):"–"}</td><td class="r"><input class="qty mpris" data-matpris="${x.nr}~kost" inputmode="decimal" value="${x.kost===""||x.kost==null?"":String(x.kost).replace(".",",")}" placeholder="kr." aria-label="Kostpris pr. dag for ${x.nr}"></td><td class="r"><input class="qty mpris" data-matpris="${x.nr}~salg" inputmode="decimal" value="${x.salg===""||x.salg==null?"":String(x.salg).replace(".",",")}" placeholder="–" aria-label="Salgspris pr. dag for ${x.nr}"></td><td class="r">${x.ud?`<button class="link" data-retur="${x.nr}">Leveret tilbage</button>`:`<button class="link" data-udl="${x.nr}">Lån ud</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel passer på dine filtre.</p>`;
 }
 function vMateriel(){
   const ude=MAT.filter(x=>x.ud), mineNr=new Set(mine().map(s=>s.nr));
@@ -1058,10 +1078,12 @@ function vMateriel(){
     <div><b>${ude.filter(x=>mineNr.has(x.ud.sag)).length}</b><small>på mine sager</small></div>
     <div><b>${new Set(ude.map(x=>x.ud.af)).size}</b><small>sanitører har lånt noget</small></div>
   </section>
-  ${ui.nyMat?`<section class="box"><div class="box-h"><h2>Nyt materiel</h2><span class="sub">Fx rullestillads eller turboværn fra lageret</span></div><form class="kform udl" id="matform" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr) auto">
+  ${ui.nyMat?`<section class="box"><div class="box-h"><h2>Nyt materiel</h2><span class="sub">Fx rullestillads eller turboværn fra lageret</span></div><form class="kform udl" id="matform" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.9fr) minmax(0,.9fr) auto">
     <label>Nr.<input id="m-nr" placeholder="Fx RS-05" required maxlength="20" autocomplete="off"></label>
     <label>Type<input id="m-type" list="m-type-l" placeholder="Fx Rullestillads" required maxlength="60" autocomplete="off"><datalist id="m-type-l">${MTYPER.map(t=>`<option value="${t}">`).join("")}</datalist></label>
     <label>Model / beskrivelse<input id="m-model" placeholder="Fx Rullestillads 6 m" maxlength="100" autocomplete="off"></label>
+    <label>Kostpris pr. dag<input id="m-kost" inputmode="decimal" placeholder="Kr. pr. arbejdsdag" required autocomplete="off"></label>
+    <label>Salgspris pr. dag<input id="m-salg" inputmode="decimal" placeholder="Tom = intet salg" autocomplete="off"></label>
     <button class="btn pri sm" type="submit">Tilføj</button></form></section>`:""}
   ${ui.nyUdl?`<section class="box"><div class="box-h"><h2>Registrér udlån</h2><span class="sub">Kun materiel på lager kan vælges</span></div>${udlForm()}</section>`:""}
   <section class="box">
@@ -1160,6 +1182,8 @@ async function uploadBilleder(filer,rum,kat,o={}){
   const y=scrollY;rerender();scrollTo(0,y);
   const e2=$(o.st||"upst");if(e2)e2.textContent=(ok?ok+" billede"+(ok>1?"r er":" er")+" gemt i "+rum+(o.rapport?" og sat med i rapporten":"")+". ":"")+(fejl?fejl+" kunne ikke læses eller gemmes.":"");
 }
+document.addEventListener("change",e=>{const mp=e.target.closest&&e.target.closest("[data-matpris]");if(!mp)return;const [nr,k]=mp.dataset.matpris.split("~"),x=MAT.find(m=>m.nr===nr);if(!x)return;
+  const v=mp.value.replace(/\./g,"").replace(",",".").trim(),n=parseFloat(v);x[k]=v===""||isNaN(n)||n<0?"":n;mp.value=x[k]===""?"":String(x[k]).replace(".",",");sager.forEach(sync);toast((k==="kost"?"Kostpris":"Salgspris")+" for "+nr+" er gemt.")});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="bfil"){const f=[...t.files];t.value="";if(f.length)uploadBilleder(f,$("up-rum").value,$("up-kat").value);return}
   if(t.dataset&&t.dataset.rfil!==undefined){const f=[...t.files];t.value="";if(!f.length)return;const [m,i]=t.dataset.rfil.split(":"),R=curRap();
@@ -1452,14 +1476,14 @@ function screeningBox(s,b,dg){
 }
 function okonomiBox(s){
   const d=D(s),b=beregn(s),db=b.salg-b.udg,dgr=pct(db,b.salg);
-  const fordelt=PTABS.map(t=>[t,d.poster[t].reduce((a,p)=>a+p[3]*p[4],0)]).filter(x=>x[1]);
-  const burde=PTABS.reduce((a,t)=>a+d.poster[t].reduce((x,p)=>x+p[3]*(+p[5]||0),0),0);
+  const fordelt=PTABS.map(t=>[t,d.poster[t].reduce((a,p)=>a+p[3]*p[4],0)]).concat([["Materiel (kostpris × arbejdsdage)",b.mat||0]]).filter(x=>x[1]);
+  const burde=PTABS.reduce((a,t)=>a+d.poster[t].reduce((x,p)=>x+p[3]*(+p[5]||0),0),0)+(b.matBurde||0);
   const maal=d.maalDg??30, under=b.salg&&dgr<maal;
   const fv=+d.forvOmk||0, brugt=fv?b.udg/fv*100:0, over=fv&&b.udg>fv;
   const forskel=b.salg-burde, fdg=fv&&b.salg?pct(b.salg-fv,b.salg):null;
   return `<section class="box" id="b-okonomi"><div class="box-h"><h2>Økonomi</h2></div>
     <div class="scr-sum">
-      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${under?"ja":""}">${b.salg?dgr+" %":"–"}</dd><dt>Mål for dækningsgrad</dt><dd><input id="oko-maal" class="oko-pct" inputmode="decimal" value="${String(maal).replace(".",",")}" aria-label="Mål for dækningsgrad i procent"> %</dd>${under?`<dt class="oko-adv">Under målet med</dt><dd class="ja">${maal-dgr} %-point</dd>`:""}</dl>
+      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (sagsposter og materiel)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${under?"ja":""}">${b.salg?dgr+" %":"–"}</dd><dt>Mål for dækningsgrad</dt><dd><input id="oko-maal" class="oko-pct" inputmode="decimal" value="${String(maal).replace(".",",")}" aria-label="Mål for dækningsgrad i procent"> %</dd>${under?`<dt class="oko-adv">Under målet med</dt><dd class="ja">${maal-dgr} %-point</dd>`:""}</dl>
       <dl>${fordelt.length?fordelt.map(([t,v])=>`<dt>${t}</dt><dd>${kr(v)}</dd>`).join(""):`<dt>Ingen udgifter endnu</dt><dd>–</dd>`}</dl>
     </div>
     <div class="oko-rk">
@@ -1467,7 +1491,7 @@ function okonomiBox(s){
       ${fdg!=null?`<div class="oko-fdg"><span>Forventet dækningsgrad</span><b class="num ${fdg<maal?"ja":""}">${fdg} %</b><small>${kr(b.salg)} − ${kr(fv)} = ${kr(b.salg-fv)}</small></div>`:""}${fv?`<div class="oko-bar"><span class="tbar"><i class="${over?"over":""}" style="width:${Math.min(100,brugt)}%"></i></span><span class="num ${over?"ja":""}">${kr(b.udg)} af ${kr(fv)} brugt · ${Math.round(brugt)} %${over?" · "+kr(b.udg-fv)+" over":""}</span></div>`:`<p class="sub">Skriv hvad sagen forventes at koste, så kan du følge de reelle udgifter mod det.</p>`}
     </div>
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
-      <dl><dt>Burde sælges for (standardpriser × reelt forbrug)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
+      <dl><dt>Burde sælges for (standardpriser × reelt forbrug, inkl. materiel)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
     </div>
   </section>`;
 }
@@ -1769,7 +1793,9 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.id==="udlform"){matUdlaan();return}
   if(f.id==="matform"){const nr=$("m-nr").value.trim().toUpperCase(),type=$("m-type").value.trim(),model=$("m-model").value.trim()||type;
     if(!nr||!type){toast("Skriv nr. og type.");return}if(MAT.some(x=>x.nr===nr)){toast(nr+" findes allerede.");return}
-    MAT.push({nr,type,model,ud:null});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
+    const tal=v=>{v=String(v||"").replace(/\./g,"").replace(",",".").trim();return v===""||isNaN(+v)||+v<0?"":+v};const kost=tal($("m-kost").value),salg=tal($("m-salg").value);
+    if(kost===""){toast("Skriv kostprisen pr. dag.");$("m-kost").focus();return}
+    MAT.push({nr,type,model,kost,salg,ud:null});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
   if(f.dataset.box){gemBoks(f);return}
   if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag());d.aftaler.push({kat:$("aft-kat").value,af:ME,tid:NOW,txt:tx});d.log.unshift({tid:NOW,af:ME,txt:"Ny sagsaftale ("+$("aft-kat").value+")"});ui.nyAft=false;rerender();toast("Aftalen er gemt.");return}
   if(f.id==="scrform"){const d=D(curSag());const sc={navn:$("scr-navn").value.trim()||"Master "+(d.screeninger.length+1),model:$("scr-model").value,scr:{},mange:false};if(sc.model===FRI)sc.fri=[];d.screeninger.push(sc);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Master oprettet: "+sc.navn+" ("+sc.model+")"});ui.nyScr=false;ui.scrOpen=d.screeninger.length-1;ui.blk={};rerender();return}
