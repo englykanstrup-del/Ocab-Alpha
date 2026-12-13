@@ -16,6 +16,7 @@ import { nyKode, tjekKodeFraMail, sendtFornylig, skjulMail, KODE_MIN, MAKS_MAILS
 import { lavMailSender, lavSagsmailSender, type SendMail, type SendSagsmail } from "./auth/mail.ts";
 import { sagsmailApi } from "./sagsmails.ts";
 import { alphaApi } from "./api.ts";
+import { geoApi, type Hent } from "./geo.ts";
 import { billedApi } from "./billeder.ts";
 import { dokumentApi } from "./dokumenter.ts";
 import { lavLager, type Lager } from "./lager.ts";
@@ -36,6 +37,7 @@ export type Indstillinger = {
   sendSagsmail?: SendSagsmail; // sender mails fra sager (Resend). Kan udskiftes i tests
   logger?: boolean;
   lager?: Lager;             // hvor billedfiler gemmes (bucket eller database)
+  hent?: Hent;               // adresser og vejlængder til Kort. Kan udskiftes i tests
 };
 
 declare module "fastify" {
@@ -129,7 +131,7 @@ export async function byggApp(ind: Indstillinger) {
         "default-src 'none'",
         `script-src 'nonce-${req.nonce}'`,
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        "img-src 'self' data: blob: https://tile.openstreetmap.org",
         "font-src 'self'",
         "connect-src 'self'",
         "manifest-src 'self'",
@@ -355,6 +357,7 @@ export async function byggApp(ind: Indstillinger) {
   });
 
   alphaApi(app, db, kraevLogin);
+  geoApi(app, kraevLogin, { hent: ind.hent });
   const lager = ind.lager ?? lavLager(process.env, db);
   billedApi(app, db, lager, kraevLogin);
   dokumentApi(app, db, lager, kraevLogin);
