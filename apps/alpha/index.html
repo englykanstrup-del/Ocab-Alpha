@@ -78,6 +78,7 @@ h1{font-family:var(--head);font-weight:600;font-size:26px;margin:0;letter-spacin
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .col{display:flex;flex-direction:column;gap:22px;min-width:0}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:4px;min-width:0;scroll-margin-top:16px}
+.foldknap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.foldknap h2{margin:0}.foldknap .pil{color:var(--muted);width:12px}.box-h.luk{border-bottom:0}
 .box-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
 .box-h h2{margin:0;font-family:var(--head);font-size:16px;font-weight:600;letter-spacing:.02em}
 .box-h .sub{font-size:13px;color:var(--muted)}
@@ -1172,9 +1173,9 @@ function vSag(nr){
 function rumTools(r){return ui.rumEdit===r?`<form class="rumform" data-rumform="${esc(r)}"><input value="${esc(r)}" aria-label="Nyt navn til ${esc(r)}"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-rumcancel>Annullér</button></form>`:`<span class="rumact"><button class="link" data-rumret="${esc(r)}">Ret</button><button class="link" data-rumslet="${esc(r)}">${ui.rumDel===r?"Bekræft sletning":"Slet"}</button></span>`}
 function billedBox(s){
   const d=D(s);
-  return `<section class="box" id="b-billeder"><div class="box-h"><h2>Billeder</h2><span class="sub">${d.billeder.length} billeder · ${d.billeder.filter(b=>b[3]).length} med i rapport · <button class="link" data-route="billeder-${s.nr}">Tilføj og se billeder ›</button></span></div>
-    <div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn">${ui.rumEdit===r?"":`<b>${esc(r)}</b>`}<small>${l.length} billede${l.length===1?"":"r"}</small>${rumTools(r)}</div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>
-    <form class="addrum" data-addrum><input list="stdrum" placeholder="Nyt rum, fx Badeværelse" aria-label="Nyt rum"><datalist id="stdrum">${STD_RUM.filter(r=>!d.rum.includes(r)).map(r=>`<option value="${r}">`).join("")}</datalist><button class="btn sm" type="submit">Tilføj rum</button></form>
+  const op=!!ui.bilOpen;
+  return `<section class="box" id="b-billeder"><div class="box-h${op?"":" luk"}"><button type="button" class="foldknap" data-act="biltog" aria-expanded="${op}"><span class="pil" aria-hidden="true">${op?"▾":"▸"}</span><h2>Billeder</h2><span class="sub">${d.billeder.length} billeder · ${d.rum.length} rum · ${d.billeder.filter(b=>b[3]).length} med i rapport</span></button><button class="link" data-route="billeder-${s.nr}">Se billeder ›</button></div>
+    ${op?`<div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn">${ui.rumEdit===r?"":`<b>${esc(r)}</b>`}<small>${l.length} billede${l.length===1?"":"r"}</small>${rumTools(r)}</div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>`:""}
   </section>`;
 }
 function blkInfo(sc,l,rab){let n=0,sum=0;l.forEach(([k,,,p])=>{const q=+sc.scr[k]||0;if(q){n++;sum+=q*p*rab}});return{n,sum}}
@@ -1846,6 +1847,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const dd=t.closest("[data-rdeldel]");if(dd){curRap().deltagere.splice(+dd.dataset.rdeldel,1);const y=scrollY;rerender();scrollTo(0,y);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act,R=curRap(),y=scrollY;
   if(a==="rapmenu"){ui.rapMenu=!ui.rapMenu;rerender();scrollTo(0,y);return}
+  if(a==="biltog"){ui.bilOpen=!ui.bilOpen;rerender();scrollTo(0,y);return}
   if(!R)return;
   if(a==="lavpdf"){lavPdf();return}
   if(a==="rrumny"){R.rum.push(tomtRum(""));rerender();scrollTo(0,y);return}
