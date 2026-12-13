@@ -227,6 +227,8 @@ td small{color:var(--muted);font-size:13px}
   .kv{grid-template-columns:110px minmax(0,1fr)}
 }
 .mfilt{display:none}
+.kun-mobil{display:none}
+@media (max-width:1024px),(pointer:coarse){.kun-pc{display:none}.kun-mobil{display:inline}}
 /* Menu: på PC i venstre side, på telefon/tablet foldes den ud øverst til højre */
 .menu{display:contents}
 .menuknap{display:none}
@@ -1380,7 +1382,7 @@ function vBilleder(nr){
     <div class="upbar">
       <label>Rum<select id="up-rum">${d.rum.map(r=>`<option ${r===(ui.upRum&&d.rum.includes(ui.upRum)?ui.upRum:(ui.rum!=="Alle"?ui.rum:d.rum[0]))?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
       <label>Kategori<select id="up-kat">${BKATS.map(k=>`<option ${k===(ui.upKat||BKATS[0])?"selected":""}>${k}</option>`).join("")}</select></label>
-      <label class="btn pri" style="flex-direction:row;color:#fff;font-size:14.5px">Tag eller vælg billeder<input type="file" id="bfil" accept="image/*" multiple hidden></label>
+      <label class="btn pri" style="flex-direction:row;color:#fff;font-size:14.5px"><span class="kun-pc">Tilføj billeder</span><span class="kun-mobil">Tag eller vælg billeder</span><input type="file" id="bfil" accept="image/*" multiple hidden></label>
       <span class="st" id="upst" aria-live="polite"></span>
     </div>
     <div class="tools"><span class="sub" style="font-size:13px;color:var(--muted);width:56px">Rum</span><div class="seg" role="group" aria-label="Rum">${rumF.map(r=>`<button data-rum="${esc(r)}" class="${ui.rum===r?"on":""}">${esc(r)}</button>`).join("")}</div></div>
