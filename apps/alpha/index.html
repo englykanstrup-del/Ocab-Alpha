@@ -341,6 +341,12 @@ td small{color:var(--muted);font-size:13px}
 .scr-row span:first-child{display:flex;flex-direction:column}
 .scr-row small{color:var(--muted);font-size:13px}
 .scr-open{border-bottom:1px solid var(--line2)}
+.oko-rk{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2)}
+.oko-forv{display:flex;align-items:center;gap:10px;font-size:14px}
+.oko-forv input{width:140px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:inherit}
+.oko-bar{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.oko-rk .sub{margin:0;font-size:13.5px;color:var(--muted)}
+#b-okonomi dd.ja{color:var(--warn)}
 .scr-body{border-bottom:1px solid var(--line2);border-left:3px solid #d3e2ee}
 .scr-body .scr-open{border-bottom:0}
 .scr-pil{border:0;background:none;padding:0 6px 0 0;font:inherit;color:var(--muted);cursor:pointer}
@@ -1144,7 +1150,7 @@ function vSag(nr){
   /* Private aftaler kan kun ses af sagsejer og driftsupporter (håndhæves også på serveren, når der kommer flere brugere) */
   const maaSePrivat=s.ejer===ME||get(s,"drift")===ME;
   const aft=d.aftaler.filter(a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSePrivat)).slice().reverse();
-  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]];
+  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]];
   const dg=b.salg?pct(b.salg-b.udg,b.salg):null;
   return `
   <button class="back" data-route="sager">‹ Sager</button>
@@ -1179,6 +1185,7 @@ function vSag(nr){
   ${harFugtAO(d)?fugtBox(d):""}
   ${billedBox(s)}
   ${screeningBox(s,b,dg)}
+  ${okonomiBox(s)}
   ${diverseBox(s)}
   ${posterBox(s)}
   ${risikoBox(s)}
@@ -1342,10 +1349,29 @@ function screeningBox(s,b,dg){
     ${d.screeninger.length?`<ul class="scr-list">${list}</ul>`:`<p class="empty">Ingen master endnu. Tryk "Ny master" og vælg, hvilken model du vil bruge.</p>`}
     ${d.screeninger.length&&d.screeninger.every(sc=>sc.model===FRI)?"":timerHTML(d)}
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
-      <dl><dt>Master i alt</dt><dd id="se-scr">${kr(b.scrTot)}</dd><dt class="tot">Total for alle master</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl>
-      <dl><dt>Salg (fra master)</dt><dd id="se-s2">${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd id="se-u">${kr(b.udg)}</dd><dt class="tot">Dækning</dt><dd class="tot" id="se-d">${b.salg?kr(b.salg-b.udg)+" · "+dg+" %":"–"}</dd></dl>
+      <dl><dt class="tot">Salgspris i alt</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl><div></div>
     </div>
     ${d.screeninger.length?`<div class="pad actions" style="border-top:1px solid var(--line2)"><button class="btn sm" data-later>Overfør til fakturakladde</button></div>`:""}
+  </section>`;
+}
+function okonomiBox(s){
+  const d=D(s),b=beregn(s),db=b.salg-b.udg,dgr=pct(db,b.salg);
+  const fordelt=PTABS.map(t=>[t,d.poster[t].reduce((a,p)=>a+p[3]*p[4],0)]).filter(x=>x[1]);
+  const burde=PTABS.reduce((a,t)=>a+d.poster[t].reduce((x,p)=>x+p[3]*(+p[5]||0),0),0);
+  const fv=+d.forvOmk||0, brugt=fv?b.udg/fv*100:0, over=fv&&b.udg>fv;
+  const forskel=b.salg-burde;
+  return `<section class="box" id="b-okonomi"><div class="box-h"><h2>Økonomi</h2></div>
+    <div class="scr-sum">
+      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${b.salg&&dgr<25?"ja":""}">${b.salg?dgr+" %":"–"}</dd></dl>
+      <dl>${fordelt.length?fordelt.map(([t,v])=>`<dt>${t}</dt><dd>${kr(v)}</dd>`).join(""):`<dt>Ingen udgifter endnu</dt><dd>–</dd>`}</dl>
+    </div>
+    <div class="oko-rk">
+      <label class="oko-forv">Forventede omkostninger<input id="oko-forv" inputmode="decimal" value="${fv?fv.toLocaleString("da-DK"):""}" placeholder="0" aria-label="Forventede omkostninger"></label>
+      ${fv?`<div class="oko-bar"><span class="tbar"><i class="${over?"over":""}" style="width:${Math.min(100,brugt)}%"></i></span><span class="num ${over?"ja":""}">${kr(b.udg)} af ${kr(fv)} brugt · ${Math.round(brugt)} %${over?" · "+kr(b.udg-fv)+" over":""}</span></div>`:`<p class="sub">Skriv hvad sagen forventes at koste, så kan du følge de reelle udgifter mod det.</p>`}
+    </div>
+    <div class="scr-sum" style="border-top:1px solid var(--line2)">
+      <dl><dt>Burde sælges for (standardpriser × reelt forbrug)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
+    </div>
   </section>`;
 }
 function diverseBox(s){
@@ -1515,7 +1541,7 @@ function opdaterScreening(){
     const r=beregnScr(sc);$("ss-y").textContent=kr(r.ydelser);$("ss-s").textContent=kr(r.smaa);$("ss-t").textContent=kr(r.total);
     const rows=document.querySelectorAll(".scr-row .num");if(rows[ui.scrOpen])rows[ui.scrOpen].textContent=kr(r.total);}
   const b=beregn(s); sync(s);
-  $("se-scr").textContent=kr(b.scrTot);$("se-s").textContent=kr(b.salg);$("se-s2").textContent=kr(b.salg);$("se-u").textContent=kr(b.udg);$("se-d").textContent=b.salg?kr(b.salg-b.udg)+" · "+pct(b.salg-b.udg,b.salg)+" %":"–";
+  $("se-s").textContent=kr(b.salg);const ok=$("b-okonomi");if(ok)ok.outerHTML=okonomiBox(s);
 }
 
 document.addEventListener("click",e=>{
@@ -1581,11 +1607,13 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-opgl]"))ui.opgl=d.open;if(d.matches&&d.matches("details[data-blk]"))ui.blk[d.dataset.blk]=d.open},true);
 document.addEventListener("input",e=>{const q=e.target.closest("[data-scr]");if(q){const v=q.value.replace(",",".");const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const n=parseFloat(v);if(v===""||isNaN(n))delete sc.scr[q.dataset.scr];else sc.scr[q.dataset.scr]=n;q.classList.toggle("has",!!sc.scr[q.dataset.scr]);opdaterScreening();return}
+  if(e.target.id==="oko-forv")return;
   const pq=e.target.closest("[data-scrpct],[data-scrpris]");if(pq){const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const f=pq.dataset.scrpct?"pct":"pris",k=pq.dataset.scrpct||pq.dataset.scrpris;const v=f==="pct"?pq.value.replace(",","."):pq.value.replace(/\./g,"").replace(",",".");const n=parseFloat(v);sc[f]=sc[f]||{};if(v===""||isNaN(n))delete sc[f][k];else sc[f][k]=f==="pct"?Math.max(0,Math.min(100,n)):n;pq.classList.toggle("has",sc[f][k]!==undefined&&(f==="pris"||!!sc[f][k]));opdaterScreening()}});
 function syncFri(){const s=curSag();sync(s);const y=scrollY;rerender();scrollTo(0,y)}
 document.addEventListener("change",e=>{const t=e.target;
   const fi=t.closest("[data-fri]");if(fi){const [k,l,f]=fi.dataset.fri.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];const L=sc.fri[+k].linjer[+l];if(f==="belob"){const n=parseFloat(fi.value.replace(/\./g,"").replace(",","."));L.belob=isNaN(n)?"":n}else L.tekst=fi.value;if(f==="belob")syncFri();return}
   const fk=t.closest("[data-frik]");if(fk){const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+fk.dataset.frik].navn=fk.value.trim()||"Punkt";syncFri();return}
+  if(t.id==="oko-forv"){const s=curSag(),d=D(s),v=t.value.replace(/\./g,"").replace(",",".").trim(),n=parseFloat(v);if(v===""||isNaN(n))delete d.forvOmk;else d.forvOmk=n;d.ny=false;const ok=$("b-okonomi");if(ok)ok.outerHTML=okonomiBox(s);return}
   if(t.id==="scr-ret-navn"||t.id==="scr-ret-model"){const s=curSag(),sc=D(s).screeninger[ui.scrOpen];if(!sc)return;
     if(t.id==="scr-ret-navn"){const n=t.value.trim();if(!n){t.value=sc.navn;return}if(n!==sc.navn){D(s).log.unshift({tid:NOW,af:ME,txt:"Master omdøbt: "+sc.navn+" → "+n});sc.navn=n}}
     else if(t.value!==sc.model){D(s).log.unshift({tid:NOW,af:ME,txt:"Master "+sc.navn+": model ændret til "+t.value});sc.model=t.value}
