@@ -511,6 +511,27 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .aff-far{background:#f8dfdb !important;border-color:#dc9a91 !important;color:#962c22}
 .affbadge{display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid;font-weight:600;font-size:13px}
 @media (max-width:1000px){.ek-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+/* Rum som overskrift i Arbejde i lejligheden */
+.bs-fag tbody.rumg{border-top:1px solid var(--line)}
+.bs-fag tr.rumh td{background:var(--hover);padding-top:8px;padding-bottom:8px}
+.bs-fag tr.rumh td{display:table-cell}
+.rumh-b{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.rumh-b b{font-size:15px;font-weight:600}
+.rumh-b .pil{width:12px;color:var(--muted);font-size:12px}
+.bs-fag tr.rumh .sub{color:var(--muted);font-size:13px;margin-right:12px}
+.bs-fag tr.fagr td{border-bottom:0;padding-bottom:2px}
+.bs-fag tr.fagr td:first-child{padding-left:30px}
+.bs-fag tr.it.fagr td{padding-bottom:6px}
+.bs-fag tr.tiltr td{padding-top:0;padding-left:34px}
+.bs-fag tr.tiltr label{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--muted)}
+.bs-fag tr.tiltr label{padding-top:4px}
+.tilt-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.bs-fag tr.tiltr input{flex:1;width:auto;min-width:0}
+@media (max-width:700px){.tilt-g{grid-template-columns:minmax(0,1fr)}}
+.bs-fag tr.tiltr textarea{flex:1;border:1px solid var(--line);border-radius:4px;padding:4px 6px;font:inherit;font-size:13.5px;color:var(--fg);resize:vertical;height:30px;min-height:30px;background:var(--surface)}
+.bs-fag tr.fagnyr td{padding-left:34px}
+.fagny{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto auto;gap:8px;align-items:center}
+@media (max-width:600px){.fagny{grid-template-columns:minmax(0,1fr)}}
 /* Ekstraarbejde, punkt 4 */
 .ek-g{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ek-gk{margin-top:8px}
@@ -812,6 +833,8 @@ function faerdig(b){let rel=0,ok=0;Object.keys(b.fag).forEach(f=>{const s=b.fag[
 const aaben=p=>!["Udført","Kontrol udført","Ingen tiltag"].includes(p.st);
 function frister(b){const l=Object.keys(b.fag).map(f=>[f,b.fag[f]]).filter(([,p])=>p.frist&&aaben(p));return {over:l.filter(([,p])=>dage(p.frist)<0),haster:l.filter(([,p])=>{const x=dage(p.frist);return x>=0&&x<=7}),naeste:l.sort((a,c)=>a[1].frist.localeCompare(c[1].frist))[0]}}
 function fagNavn(n,x){return x&&x.rum?`<b>${esc(x.rum)}</b> – ${esc(x.fag||n)}`:esc(n)}
+function fagGrupper(s,b){const ord=fagOrden(b),rr=[...new Set([...(D(s).rum||[]).filter(r=>ord.some(n=>b.fag[n].rum===r)),...ord.map(n=>b.fag[n].rum||"")])].filter(r=>r!=="");
+  ord.some(n=>!b.fag[n].rum)&&rr.push("");return rr.map(r=>[r,ord.filter(n=>(b.fag[n].rum||"")===r)])}
 function fagOrden(b){const k=Object.keys(b.fag);return [...k.filter(n=>b.fag[n].st!=="Ingen tiltag"),...k.filter(n=>b.fag[n].st==="Ingen tiltag")]}
 function affHoejest(b){let m=0;Object.keys(b.fag).forEach(f=>{m=Math.max(m,AFF.indexOf(b.fag[f].aff))});return AFF[m]}
 function BS(s){const d=D(s);if(!d.bs)d.bs=nyBs();return d.bs}
@@ -1489,7 +1512,7 @@ function vKort(nr){
    <dl class="a4-kv">${kv("Sag",h.nr+(s.parent?" · undersag "+s.nr:""))}${kv("Debitor",esc(s.kunde))}${kv("Skadesnr.",esc(s.skadesnr))}${kv("Beboer",esc(s.navn))}${kv("Tlf.",esc(get(s,"tlf")))}${kv("Sagsejer",esc(s.ejer))}${kv("Forventet aflevering",dk(get(h,"aflevering")))}${kv("Afleveret",dk(b.afl))}${b.modtaget?kv("Modtaget af",esc(b.modtaget)):""}</dl>
    <div class="a4-tal"><div><b>${p} %</b><small>færdig</small></div><div><b class="${f.over.length?"low":""}">${f.over.length}</b><small>overskredne frister</small></div><div><b>${f.haster.length}</b><small>frister inden 7 dage</small></div><div>${ah?`<span class="affbadge ${AFFC[ah]}">${ah}</span>`:"<b>–</b>"}<small>affald</small></div></div>
    <h3>Arbejde i lejligheden</h3>
-   <table><thead><tr><th>Rum og fag</th><th>Status</th><th>Frist</th><th>Udført</th><th>Udført af</th><th>Affald</th><th>Bemærkning</th></tr></thead><tbody>${fagOrden(b).map(n=>{const x=b.fag[n];return `<tr><td>${fagNavn(n,x)}</td><td><span class="st ${PSTC[x.st]||""}"><i></i>${x.st}</span></td><td>${dk(x.frist)}</td><td>${dk(x.udf)}</td><td>${esc(x.udfAf||"")||"–"}</td><td>${x.aff?`<span class="affbadge ${AFFC[x.aff]}">${x.aff}</span>`:"–"}</td><td>${esc(x.bem)||"–"}</td></tr>`}).join("")}
+   <table><thead><tr><th>Rum og fag</th><th>Status</th><th>Frist</th><th>Udført</th><th>Udført af</th><th>Affald</th><th>Bemærkning</th></tr></thead><tbody>${fagOrden(b).map(n=>{const x=b.fag[n];return `<tr><td>${fagNavn(n,x)}${x.tilt?`<br><small>${esc(x.tilt)}</small>`:""}</td><td><span class="st ${PSTC[x.st]||""}"><i></i>${x.st}</span></td><td>${dk(x.frist)}</td><td>${dk(x.udf)}</td><td>${esc(x.udfAf||"")||"–"}</td><td>${x.aff?`<span class="affbadge ${AFFC[x.aff]}">${x.aff}</span>`:"–"}</td><td>${esc(x.bem)||"–"}</td></tr>`}).join("")}
    <tr><td>VVS-tjek</td><td colspan="6">${b.vvs}</td></tr><tr><td>EL-tjek</td><td colspan="6">${b.el}</td></tr></tbody></table>
    <h3>Miljøfarlige stoffer</h3>
    ${m.svar==="Ja"?`<ul class="a4-l">${m.fund.map(x=>`<li><b class="miljo-ja">${esc(x.stof)}</b> · ${esc(fHvor(x))}${x.kdok||x.kilde?" · "+esc([x.kdok,x.kilde].filter(Boolean).join(", ")):""}${erRent(x)?" · rent "+dk(x.rens.dato):""}</li>`).join("")}</ul>`:`<p>${m.svar==="Nej"?"Intet fundet.":"Ikke undersøgt."}</p>`}
@@ -1526,7 +1549,11 @@ function bsBox(s){
   <div class="bs-top"><span class="pbar" style="max-width:340px"><span class="tbar"><i style="width:${p}%" class="${p===100?"done":""}"></i></span><span class="num"><b>${p} %</b> færdig</span></span>
    <span>${f.over.length?`<b class="low">${f.over.length} frist${f.over.length>1?"er":""} overskredet</b>`:"Ingen overskredne frister"}${f.haster.length?` · ${f.haster.length} inden 7 dage`:""}</span>
    <span>Affald: ${ah?`<span class="affbadge ${AFFC[ah]}">${ah}</span>`:"<b>Ikke angivet</b>"}</span></div>
-  <div class="tw"><table class="bs-fag"><thead><tr><th>Rum og fag</th><th>Status</th><th>Frist</th><th>Planlagt</th><th>Udført</th><th>Udført af</th><th>Affald</th><th>Bemærkning</th><th></th></tr></thead><tbody>${fagOrden(b).map(n=>{const x=b.fag[n],ov=x.frist&&aaben(x)&&dage(x.frist)<0,ha=!ov&&x.frist&&aaben(x)&&dage(x.frist)<=7;return `<tr class="${x.st==="Ingen tiltag"?"it":""}"><td><span class="st ${PSTC[x.st]||""}"><i></i>${fagNavn(n,x)}</span></td><td>${sel(n+".st",PST,x.st)}</td><td class="${ov?"f-over":ha?"f-hast":""}">${dt(n+".frist",x.frist)}</td><td>${dt(n+".plan",x.plan)}</td><td>${dt(n+".udf",x.udf)}</td><td><input data-bs="${esc(n)}.udfAf" value="${esc(x.udfAf||"")}" list="bs-folk" placeholder="–" aria-label="Udført af"></td><td>${sel(n+".aff",AFF,x.aff,AFFC[x.aff])}</td><td><input data-bs="${esc(n)}.bem" value="${esc(x.bem)}" placeholder="–"></td><td class="r"><button class="link" data-fagdel="${esc(n)}">${ui.fagDel===n?"Bekræft":"Fjern"}</button></td></tr>`}).join("")}</tbody></table></div>
+  <div class="tw"><table class="bs-fag"><thead><tr><th>Fag</th><th>Status</th><th>Frist</th><th>Planlagt</th><th>Udført</th><th>Udført af</th><th>Affald</th><th></th></tr></thead>${fagGrupper(s,b).map(([r,fl])=>{const luk=(ui.rumLuk||{})[r],ud=fl.filter(n=>!aaben(b.fag[n])).length,ov=fl.filter(n=>{const x=b.fag[n];return x.frist&&aaben(x)&&dage(x.frist)<0}).length;
+   return `<tbody class="rumg"><tr class="rumh"><td colspan="8"><button class="rumh-b" data-rumfold="${esc(r)}" aria-expanded="${!luk}"><span class="pil">${luk?"&#9656;":"&#9662;"}</span><b>${esc(r||"Hele lejligheden")}</b></button><span class="sub">${fl.length} fag · ${ud} færdige${ov?` · <b class="low">${ov} overskredet</b>`:""}</span>${r?`<button class="link" data-fagny="${esc(r)}">Tilføj fag</button>`:""}</td></tr>
+   ${luk?"":fl.map(n=>{const x=b.fag[n],ov=x.frist&&aaben(x)&&dage(x.frist)<0,ha=!ov&&x.frist&&aaben(x)&&dage(x.frist)<=7,it=x.st==="Ingen tiltag"?"it":"";return `<tr class="${it} fagr"><td><span class="st ${PSTC[x.st]||""}"><i></i>${esc(x.fag||n)}</span></td><td>${sel(n+".st",PST,x.st)}</td><td class="${ov?"f-over":ha?"f-hast":""}">${dt(n+".frist",x.frist)}</td><td>${dt(n+".plan",x.plan)}</td><td>${dt(n+".udf",x.udf)}</td><td><input data-bs="${esc(n)}.udfAf" value="${esc(x.udfAf||"")}" list="bs-folk" placeholder="–" aria-label="Udført af"></td><td>${sel(n+".aff",AFF,x.aff,AFFC[x.aff])}</td><td class="r"><button class="link" data-fagdel="${esc(n)}">${ui.fagDel===n?"Bekræft":"Fjern"}</button></td></tr>
+   ${it?"":`<tr class="tiltr"><td colspan="8"><div class="tilt-g"><label>Tiltag<textarea data-bs="${esc(n)}.tilt" rows="1" placeholder="Skriv hvad der skal gøres">${esc(x.tilt||"")}</textarea></label><label>Bemærkning<input data-bs="${esc(n)}.bem" value="${esc(x.bem)}" placeholder="–"></label></div></td></tr>`}`}).join("")}
+   ${!luk&&ui.fagNy===r&&r?`<tr class="fagnyr"><td colspan="8"><form class="fagny" data-fagnyform="${esc(r)}"><input list="fagliste" placeholder="Fag i ${esc(r)}, fx Væg" aria-label="Fag" autocomplete="off"><input placeholder="Tiltag (kan også skrives bagefter)" aria-label="Tiltag" autocomplete="off"><button class="btn sm" type="submit">Tilføj</button><button class="link" type="button" data-fagny="">Luk</button></form></td></tr>`:""}</tbody>`}).join("")}</table></div>
   <datalist id="bs-folk">${[...new Set([ME,...EJERE,...DRIFT.filter(x=>x!=="Ikke valgt")])].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
   <form class="addrum bs-add" id="fagform"><select id="fag-rum" aria-label="Rum"><option value="">Intet rum</option>${(D(s).rum||[]).filter(r=>r!=="Uden rum").map(r=>`<option ${ui.fagRum===r?"selected":""}>${esc(r)}</option>`).join("")}<option value="__ny">Nyt rum …</option></select><input id="fag-nyrum" class="skjul" list="std-rum" placeholder="Navn på rum, fx Stue" aria-label="Nyt rum"><datalist id="std-rum">${STD_RUM.filter(r=>!(D(s).rum||[]).includes(r)).map(r=>`<option value="${esc(r)}">`).join("")}</datalist><input id="fag-n" list="fagliste" placeholder="Fag, fx Væg" aria-label="Fag"><datalist id="fagliste">${[...new Set([...FAGL,...FAGFORSLAG])].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button class="btn sm" type="submit">Tilføj</button></form>
   <div class="bs-tjek"><label>VVS-tjek ${sel("vvs",["Ikke sat","Ja","Nej","Ingen tiltag"],b.vvs)}</label><label>EL-tjek ${sel("el",["Ikke sat","Ja","Nej","Ingen tiltag"],b.el)}</label><label>Afleveret ${dt("afl",b.afl)}</label><label>Modtaget af <input data-bs="modtaget" value="${esc(b.modtaget||"")}" placeholder="Fx beboer eller vicevært" maxlength="80"></label></div>
@@ -1858,6 +1885,8 @@ document.addEventListener("click",e=>{
   const eba=t.closest("[data-ekbadd]");if(eba){const v=eba.dataset.ekbadd,p=v.indexOf("~"),e=ekMig(BS(curSag()).ekstra[+v.slice(0,p)]),k=v.slice(p+1);if(!e.bill.includes(k))e.bill.push(k);const y=scrollY;rerender();scrollTo(0,y);return}
   const ebd=t.closest("[data-ekbdel]");if(ebd){const v=ebd.dataset.ekbdel,p=v.indexOf("~"),e=ekMig(BS(curSag()).ekstra[+v.slice(0,p)]),k=v.slice(p+1);e.bill=e.bill.filter(x=>x!==k);const y=scrollY;rerender();scrollTo(0,y);return}
   const ekp=t.closest("[data-ekpost]");if(ekp){const s=curSag(),n=postEkstra(s,BS(s).ekstra[+ekp.dataset.ekpost]);const y=scrollY;rerender();scrollTo(0,y);toast(n?n+" linje"+(n>1?"r er":" er")+" lagt i Sagsposter.":"Der var intet nyt at lægge i Sagsposter.");return}
+  const rf=t.closest("[data-rumfold]");if(rf){const r=rf.dataset.rumfold;ui.rumLuk=ui.rumLuk||{};ui.rumLuk[r]=!ui.rumLuk[r];const y=scrollY;rerender();scrollTo(0,y);return}
+  const fny=t.closest("[data-fagny]");if(fny){ui.fagNy=fny.dataset.fagny||null;if(ui.fagNy&&ui.rumLuk)ui.rumLuk[ui.fagNy]=false;const y=scrollY;rerender();scrollTo(0,y);const fi=document.querySelector(".fagny input");if(fi)fi.focus({preventScroll:true});return}
   const fgd=t.closest("[data-fagdel]");if(fgd){const n=fgd.dataset.fagdel;if(ui.fagDel!==n){ui.fagDel=n;fgd.textContent="Bekræft";return}const b=BS(curSag());delete b.fag[n];ui.fagDel=null;D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Fag fjernet: "+n});const y=scrollY;rerender();scrollTo(0,y);return}
   const rr=t.closest("[data-rumret]");if(rr){ui.rumEdit=rr.dataset.rumret;ui.rumDel=null;rerender();const i=document.querySelector("[data-rumform] input");if(i){i.focus();i.select()}return}
   if(t.closest("[data-rumcancel]")){ui.rumEdit=null;rerender();return}
@@ -1940,6 +1969,9 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     const kv=$("mi-kd").value,k=kv===""?null:kildeValg(s)[+kv],fu={stof:$("mi-s").value,hvad:h,rum:r,del,kilde:$("mi-k").value.trim()};if(k){fu.kdok=k.t;if(k.ref)fu.kref=k.ref}
     if(r&&!D(s).rum.includes(r))D(s).rum.push(r);
     b.miljo.fund.push(fu);ui.miljoNy=false;D(s).log.unshift({tid:NOW,af:ME,txt:"Miljøfarligt stof tilføjet: "+fu.stof+", "+fHvor(fu)});const y=scrollY;rerender();scrollTo(0,y);return}
+  if(f.hasAttribute("data-fagnyform")){const s=curSag(),d=D(s),b=BS(s),rum=f.dataset.fagnyform,[a,c]=f.querySelectorAll("input"),fag=a.value.trim();if(!fag){toast("Skriv et fag, fx Væg.");a.focus();return}
+    const n=rum+" – "+fag;if(b.fag[n]){toast(fag+" findes allerede i "+rum+".");return}
+    b.fag[n]={rum,fag,tilt:c.value.trim(),st:"Ikke sat",frist:"",plan:"",udf:"",udfAf:"",aff:"",bem:""};d.log.unshift({tid:NOW,af:ME,txt:"Fag tilføjet: "+n});d.ny=false;const y=scrollY;rerender();scrollTo(0,y);const fi=document.querySelector(".fagny input");if(fi)fi.focus({preventScroll:true});toast(fag+" er tilføjet i "+rum+".");return}
   if(f.id==="fagform"){const s=curSag(),d=D(s),b=BS(s),fag=$("fag-n").value.trim();let rum=$("fag-rum").value;if(rum==="__ny")rum=$("fag-nyrum").value.trim();
     if(!fag){toast("Skriv et fag, fx Væg.");$("fag-n").focus();return}if($("fag-rum").value==="__ny"&&!rum){toast("Skriv navnet på rummet.");$("fag-nyrum").focus();return}
     const n=rum?rum+" – "+fag:fag;if(b.fag[n]){toast(n+" findes allerede.");return}
