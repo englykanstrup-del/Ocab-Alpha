@@ -803,12 +803,13 @@ const RISIKO=[
  ["Biologiske påvirkninger",["Skimmelsvamp","Kloakvand / fækalier","Skadedyr / døde dyr","Kanyler og skarpe genstande"]],
  ["Efter brand",["Sod og brandrester","Ustabile konstruktioner / nedstyrtning","Røggasser"]],
  ["Fald på samme niveau",["Våde og glatte gulve","Kabler og slanger på gulvet"]],
- ["Bygning opført før 1990",["Asbest"]]
+ ["Bygning opført før 1990",["Asbest","PCB","Bly","Tungmetaller"]]
 ];
 /* Grupper fra før tre-valg (Ikke vurderet/Nej/Ja): her betød "uden flueben" Nej */
 const RISIKO_V1=["Klimaforhold","Arbejde i beholdere, brønde og lukkede rum","Ergonomiske påvirkninger","Psykisk arbejdsmiljø","Vagtudkald","Kemiske påvirkninger","Arbejde med sundhedsskadelig smitte","Arbejde i højden","Bygning opført før 1990"];
+const RISIKO_NYE=["PCB","Bly","Tungmetaller"];
 const VAERN=["P3-maske","Helmaske med filter","Handsker","Engangsdragt","Sikkerhedsfodtøj","Beskyttelsesbriller","Hjelm","Høreværn","Faldsele"];
-function riskNej(d){return d.risikoNej||(d.risikoAf?RISIKO.filter(([g])=>RISIKO_V1.includes(g)).flatMap(([,l])=>l).filter(x=>!(d.risiko||[]).includes(x)):[])}
+function riskNej(d){return d.risikoNej||(d.risikoAf?RISIKO.filter(([g])=>RISIKO_V1.includes(g)).flatMap(([,l])=>l).filter(x=>!RISIKO_NYE.includes(x)&&!(d.risiko||[]).includes(x)):[])}
 function riskTilst(d){const ja=new Set(d.risiko||[]),nej=new Set(riskNej(d));return x=>ja.has(x)?"ja":nej.has(x)?"nej":""}
 
 const BOXES={
