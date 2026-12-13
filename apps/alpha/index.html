@@ -1259,28 +1259,26 @@ function matSagHTML(s){
   const fl=under(s).length>0,stn=matSteder(s).map(x=>x.nr), paa=stn.flatMap(nr=>matPaa(nr)), ret=MRETUR.filter(r=>stn.includes(r.sag)), res=MAT.filter(x=>x.res&&stn.includes(x.res.sag));
   const sc=x=>fl?`<td>${esc(stedNavn(s,x))}</td>`:"",sh=fl?"<th>Sted</th>":"";
   let h=ui.nyUdl?udlForm(s.nr):"";
-  h+=paa.length?`<div class="tw"><table class="sl"><thead><tr><th>Nr.</th><th>Materiel</th>${sh}<th>Placering</th><th>Lånt af</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th></th></tr></thead><tbody>${paa.map(x=>{const n=arbDage(x.ud.dato,TODAY),k=lkey(x);return `<tr><td class="num"><button class="link" data-route="materiel~${encodeURIComponent(x.nr)}">${esc(x.nr)}</button></td><td>${esc(x.model)}${x.lid?`<small class="sm-blk">${x.antal} stk.</small>`:""}</td>${sc(x.ud.sag)}<td>${esc(x.ud.plac||"–")}</td><td>${esc(x.ud.af)}</td><td class="nw">${kort(x.ud.dato)}</td><td class="r num">${n}</td><td class="r"><button class="link" data-retur="${esc(k)}">${ui.retur===k?"Bekræft retur":"Leveret tilbage"}</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen${fl?" eller lejlighederne":""} lige nu.</p>`;
+  h+=paa.length?`<div class="tw"><table class="sl"><thead><tr><th>Nr.</th><th>Materiel</th>${sh}<th>Lånt af</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th></th></tr></thead><tbody>${paa.map(x=>{const n=arbDage(x.ud.dato,TODAY),k=lkey(x);return `<tr><td class="num"><button class="link" data-route="materiel~${encodeURIComponent(x.nr)}">${esc(x.nr)}</button></td><td>${esc(x.model)}${x.lid?`<small class="sm-blk">${x.antal} stk.</small>`:""}</td>${sc(x.ud.sag)}<td>${esc(x.ud.af)}</td><td class="nw">${kort(x.ud.dato)}</td><td class="r num">${n}</td><td class="r"><button class="link" data-retur="${esc(k)}">${ui.retur===k?"Bekræft retur":"Leveret tilbage"}</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen${fl?" eller lejlighederne":""} lige nu.</p>`;
   if(res.length)h+=`<p class="mres-s">Reserveret til sagen: ${res.map(x=>`<button class="link" data-route="materiel~${encodeURIComponent(x.nr)}">${esc(x.nr)}</button> ${esc(x.model)} fra ${kort(x.res.fra)}`).join(" · ")}</p>`;
   if(ret.length)h+=`<div class="tw"><table class="sl"><thead><tr><th>Nr.</th><th>Materiel</th>${sh}<th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th></tr></thead><tbody>${ret.map(r=>{const n=arbDage(r.ud,r.ind);return `<tr class="mret"><td class="num">${esc(r.nr)}</td><td>${esc(r.model)}${r.antal?`<small class="sm-blk">${r.antal} stk.</small>`:""}</td>${sc(r.sag)}<td>${esc(r.af)}</td><td class="nw">${kort(r.ud)}</td><td class="nw">${kort(r.ind)}${r.flyt?`<small class="sm-blk">flyttet til ${esc(r.flyt)}</small>`:retAfHTML(r)}</td><td class="r num">${n}</td></tr>`}).join("")}</tbody></table></div>`;
   return `<p class="dokst" id="matst"></p>`+h;
 }
 async function eksporterMateriel(){const s=curSag(),stn=matSteder(s).map(x=>x.nr),paa=stn.flatMap(nr=>matPaa(nr)),ret=MRETUR.filter(r=>stn.includes(r.sag)),sn=nr=>stedNavn(s,nr)||s.nr;
   const rows=[{cells:["Materiel på sag "+s.nr+", "+s.adr],fed:1},{cells:["Udskrevet "+NOW+" af "+ME]},{cells:[]},
-    {cells:["Nr.","Materiel","Antal","Sted","Placering","Lånt af","Udlånt","Leveret tilbage","Bekræftet af","Arbejdsdage","Status"],fed:1}];
-  paa.forEach(x=>rows.push({cells:[x.nr,x.model,x.antal||1,sn(x.ud.sag),x.ud.plac||"",x.ud.af,dk(x.ud.dato),"","",arbDage(x.ud.dato,TODAY),"Udlånt"]}));
-  ret.forEach(r=>rows.push({cells:[r.nr,r.model,r.antal||1,sn(r.sag),r.plac||"",r.af,dk(r.ud),dk(r.ind),r.retAf?r.retAf+(r.retTid?" "+r.retTid:""):"",arbDage(r.ud,r.ind),retTxt(r)]}));
+    {cells:["Nr.","Materiel","Antal","Sted","Lånt af","Udlånt","Leveret tilbage","Bekræftet af","Arbejdsdage","Status"],fed:1}];
+  paa.forEach(x=>rows.push({cells:[x.nr,x.model,x.antal||1,sn(x.ud.sag),x.ud.af,dk(x.ud.dato),"","",arbDage(x.ud.dato,TODAY),"Udlånt"]}));
+  ret.forEach(r=>rows.push({cells:[r.nr,r.model,r.antal||1,sn(r.sag),r.af,dk(r.ud),dk(r.ind),r.retAf?r.retAf+(r.retTid?" "+r.retTid:""):"",arbDage(r.ud,r.ind),retTxt(r)]}));
   if(!paa.length&&!ret.length)rows.push({cells:["Intet materiel på sagen."]});
   const st=$("matst");if(st)st.textContent="Laver Excel-fil …";
-  const msg=await gemFil("Materiel "+s.nr+".xlsx",lavXlsx(rows,"Materiel",[10,30,8,18,14,14,16,16,28,13,18]));if($("matst"))$("matst").textContent=msg}
+  const msg=await gemFil("Materiel "+s.nr+".xlsx",lavXlsx(rows,"Materiel",[10,30,8,18,14,16,16,28,13,18]));if($("matst"))$("matst").textContent=msg}
 function udlForm(fastSag){
   const ledig=MAT.filter(x=>ledigAntal(x)>0), aab=sager.filter(s=>s.status!=="afsluttet"), san=laanere();
   if(!ledig.length)return `<p class="empty">Der er intet materiel på lager. Tilføj det under "Nyt materiel" på siden Materiel.</p>`;
-  const rumL=nr=>{const s=find(nr);return [...new Set([...(s?D(s).rum:[]),...STD_RUM])].filter(r=>r&&r!=="Uden rum"&&r!=="Materiel")};
   return `<form class="kform udl udl2" id="udlform">
     <div class="udl-v"><span class="udl-lb">Materiel <small id="udl-n"></small></span><div class="udl-l">${mtyper().map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<div class="udl-g"><b>${esc(t)}</b>${l.map(x=>`<label class="udl-i"><input type="checkbox" value="${esc(x.nr)}" data-udlv ${x.nr===ui.udlNr?"checked":""}><span><span class="num">${esc(x.nr)}</span> · ${esc(x.model)}${x.res?`<small class="sm-blk">reserveret til ${esc(x.res.sag)} fra ${kort(x.res.fra)}</small>`:""}</span>${erStk(x)?`<input type="number" class="udl-a" data-udla="${esc(x.nr)}" min="1" max="${ledigAntal(x)}" value="1" aria-label="Antal ${esc(x.model)}"><small>af ${ledigAntal(x)}</small>`:""}</label>`).join("")}</div>`:""}).join("")}</div></div>
     <label>Lånt af<select id="u-afs">${san.length?"":'<option value="">Vælg</option>'}${san.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}<option value="__anden">Anden (skriv navn)</option></select><input id="u-af" placeholder="Navn" autocomplete="off" maxlength="60" ${san.length?"hidden":""}></label>
     ${fastSag?`<input type="hidden" id="u-sag" value="${fastSag}">`:`<label>Sag<select id="u-sag">${aab.map(s=>`<option value="${s.nr}">${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label>`}
-    <label>Placering på sagen<input id="u-plac" list="u-plac-l" placeholder="Fx Stue eller Kælder" maxlength="60" autocomplete="off"><datalist id="u-plac-l">${rumL(fastSag||(aab[0]||{}).nr).map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
     <label>Udlånt<input id="u-dato" type="date" value="${TODAY}" max="${TODAY}"></label>
     <label>Billede (valgfrit)<input id="u-fil" type="file" accept="image/*" multiple></label>
     <button class="btn pri sm" type="submit">Registrér udlån</button></form>`;
@@ -1289,7 +1287,7 @@ function matUdlaan(){
   const valgt=[...document.querySelectorAll("[data-udlv]:checked")].map(c=>MAT.find(m=>m.nr===c.value)).filter(Boolean); if(!valgt.length){toast("Vælg materiel.");return}
   const sag=$("u-sag").value; if(!sag){toast("Vælg en sag.");return}
   const vs=$("u-afs")?$("u-afs").value:"__anden",af=(vs==="__anden"||!vs?$("u-af").value:vs).trim(); if(!af){toast("Skriv hvem der låner.");$("u-af").hidden=false;$("u-af").focus();return}
-  const dato=$("u-dato").value||TODAY,plac=$("u-plac").value.trim(),fil=[...($("u-fil").files||[])];
+  const dato=$("u-dato").value||TODAY,plac="",fil=[...($("u-fil").files||[])];
   if(dato>TODAY){toast("Udlånsdatoen kan ikke ligge i fremtiden.");return}
   const res=valgt.filter(x=>x.res&&x.res.sag!==sag);if(res.length){toast(res.map(x=>x.nr).join(", ")+" er reserveret til sag "+res[0].res.sag+". Fjern reservationen først.");return}
   const ant={};for(const x of valgt){if(!erStk(x))continue;const i=document.querySelector(`[data-udla="${CSS.escape(x.nr)}"]`),n=Math.floor(+(i&&i.value));if(!(n>=1&&n<=ledigAntal(x))){toast("Skriv et antal mellem 1 og "+ledigAntal(x)+" for "+x.model+".");i&&i.focus();return}ant[x.nr]=n}
@@ -1297,9 +1295,9 @@ function matUdlaan(){
   valgt.forEach(x=>{const u={af,sag,dato,plac,bill:[]};
     if(erStk(x)){u.id=nyId();u.antal=ant[x.nr];(x.udl=x.udl||[]).push(u)}else x.ud=u;
     if(x.res&&x.res.sag===sag){x.res=null;matLog(x,"Reservation til sag "+sag+" er udleveret")}
-    matLog(x,"Udlånt til "+af+" på sag "+sag+(u.antal?" ("+u.antal+" stk.)":"")+(plac?", "+plac:""));nye.push(u)});
+    matLog(x,"Udlånt til "+af+" på sag "+sag+(u.antal?" ("+u.antal+" stk.)":""));nye.push(u)});
   const navne=valgt.map(x=>x.nr+(ant[x.nr]?" ("+ant[x.nr]+" stk.)":"")).join(", ");
-  if(find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel udlånt til "+af+": "+navne+(plac?" · "+plac:"")});
+  if(find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel udlånt til "+af+": "+navne});
   ui.nyUdl=false;ui.udlNr="";rerender();toast(navne+" er udlånt til "+af+".");
   if(fil.length&&find(sag))uploadBilleder(fil,"Materiel","Oversigt",{sag:find(sag),st:route()==="materiel"?"mexst":"matst",efter:ny=>{ny.forEach(b=>{b[2]=valgt.map(x=>x.nr).join(", ")+" ved udlån "+dk(dato)});const k=ny.map(b=>sag+"~"+bkey(b));nye.forEach(u=>u.bill.push(...k))}});
 }
@@ -1354,7 +1352,7 @@ function opdaterMat(){
   const l=matSorter(matFiltrer()), el=$("mliste"); if(!el)return;
   const fane=ui.mst||"ude", n=matRaekker(fane).length;
   $("mcount").textContent=l.length+" af "+n;
-  const sagTd=x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><small class="sm-blk">${esc(s.adr)}${x.ud.plac?" · "+esc(x.ud.plac):""}</small>`:"–"}</td>`};
+  const sagTd=x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><small class="sm-blk">${esc(s.adr)}</small>`:"–"}</td>`};
   const nrTd=x=>`<td class="num"><button class="link" data-mvis="${esc(x.nr)}" title="Åbn ${esc(x.nr)}">${esc(x.nr)}</button></td><td>${esc(x.model)}${x.lid?`<small class="sm-blk">${x.antal} stk.</small>`:x.model!==x.type?`<small class="sm-blk">${esc(x.type)}</small>`:""}${resHTML(x._p||x)}</td>`;
   const akt=x=>{const k=lkey(x);return `<td class="r">${x.ud?`<button class="link" data-retur="${esc(k)}">${ui.retur===k?"Bekræft retur":"Leveret tilbage"}</button>`:x.rep?`<button class="link" data-mrepslut="${esc(x.nr)}">Klar igen</button>`:ledigAntal(x)?`<button class="link" data-udl="${esc(x.nr)}">Lån ud</button>`:""}</td>`};
   let hd,row;
@@ -1376,7 +1374,7 @@ function matPanel(x){
   const nu=laanAf(x).map(u=>({cur:1,key:lkey(laanRk(x,u)),u,sag:u.sag,af:u.af,ud:u.dato,ind:"",antal:stk?u.antal:0,plac:u.plac,bill:u.bill}));
   const hist=[...nu,...MRETUR.filter(r=>r.nr===x.nr).map(r=>({r,sag:r.sag,af:r.af,ud:r.ud,ind:r.ind,antal:r.antal,plac:r.plac,bill:r.bill,flyt:r.flyt}))];
   const status=stk?`${x.stk} stk. i alt · ${ude} udlånt · ${ledigAntal(x)} på lager${x.rep?` · til reparation siden ${dk(x.rep.dato)}${x.rep.note?": "+esc(x.rep.note):""}`:""}.`
-    :x.ud?`Udlånt til <b>${esc(x.ud.af)}</b> på sag ${sagLink(x.ud.sag)}${x.ud.plac?" · "+esc(x.ud.plac):""} siden ${dk(x.ud.dato)} (${arbDage(x.ud.dato,TODAY)} arbejdsdage).`
+    :x.ud?`Udlånt til <b>${esc(x.ud.af)}</b> på sag ${sagLink(x.ud.sag)} siden ${dk(x.ud.dato)} (${arbDage(x.ud.dato,TODAY)} arbejdsdage).`
     :x.rep?`Til reparation siden ${dk(x.rep.dato)}${x.rep.note?": "+esc(x.rep.note):""}. Kan ikke lånes ud.`:"På lager og klar til udlån.";
   const fk=ui.mflyt&&findLaan(ui.mflyt)&&findLaan(ui.mflyt).x===x?ui.mflyt:null, fu=fk?findLaan(fk).u:null;
   return `<section class="box mpanel" id="b-mvis"><div class="box-h"><h2>${esc(x.nr)} · ${esc(x.model)}</h2><span class="sub" style="margin-right:auto">${matStatusHTML(x)}</span><button class="link" data-act="mluk">Luk</button></div>
@@ -1393,7 +1391,7 @@ function matPanel(x){
     </div>
     ${ui.mrep&&!ude&&!x.rep?`<form class="kform udl" id="mrepform" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) auto"><label>Hvad er der galt?<input id="mr-note" placeholder="Fx punkteret hjul, mangler fod" maxlength="200" autocomplete="off"></label><label>Siden<input id="mr-dato" type="date" value="${TODAY}"></label><button class="btn pri sm">Sæt til reparation</button></form>`:""}
     ${ui.mres&&!stk&&!x.res&&!x.rep?`<form class="kform udl" id="mresform" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) auto"><label>Sag<select id="ms-sag">${aab.map(s=>`<option value="${s.nr}">${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label><label>Fra<input id="ms-fra" type="date" value="${isoPlus(TODAY,1)}" min="${TODAY}"></label><label>Bemærkning<input id="ms-note" placeholder="Valgfri" maxlength="120" autocomplete="off"></label><button class="btn pri sm">Reservér</button></form>`:""}
-    ${fu?`<form class="kform udl" id="mflytform" data-key="${esc(fk)}" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto"><label>Til sag<select id="mfl-sag">${aab.filter(s=>s.nr!==fu.sag).map(s=>`<option value="${s.nr}" ${x.res&&x.res.sag===s.nr?"selected":""}>${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label><label>Fra dato<input id="mfl-dato" type="date" value="${TODAY}" max="${TODAY}"></label><label>Lånt af<input id="mfl-af" list="u-af-l3" value="${esc(fu.af)}" maxlength="60" autocomplete="off"><datalist id="u-af-l3">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><label>Placering<input id="mfl-plac" placeholder="Fx Stue" maxlength="60" autocomplete="off"></label><button class="btn pri sm">Flyt</button><p class="mflyt-h">Sag ${esc(fu.sag)} har materiellet til og med dagen før. Den nye sag har det fra flyttedagen.</p></form>`:""}
+    ${fu?`<form class="kform udl" id="mflytform" data-key="${esc(fk)}" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) auto"><label>Til sag<select id="mfl-sag">${aab.filter(s=>s.nr!==fu.sag).map(s=>`<option value="${s.nr}" ${x.res&&x.res.sag===s.nr?"selected":""}>${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label><label>Fra dato<input id="mfl-dato" type="date" value="${TODAY}" max="${TODAY}"></label><label>Lånt af<input id="mfl-af" list="u-af-l3" value="${esc(fu.af)}" maxlength="60" autocomplete="off"><datalist id="u-af-l3">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><button class="btn pri sm">Flyt</button><p class="mflyt-h">Sag ${esc(fu.sag)} har materiellet til og med dagen før. Den nye sag har det fra flyttedagen.</p></form>`:""}
     <form class="kform udl" id="mretform" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.5fr) ${stk?"minmax(0,.6fr) ":""}minmax(0,.9fr) minmax(0,.9fr) auto">
       <label>Nr.<input id="mf-nr" value="${esc(x.nr)}" required maxlength="20" autocomplete="off"></label>
       <label>Type<input id="mf-type" list="m-type-l2" value="${esc(x.type)}" required maxlength="60" autocomplete="off"><datalist id="m-type-l2">${mtyper().map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>
@@ -1403,10 +1401,10 @@ function matPanel(x){
       <label>Salgspris pr. dag${stk?" pr. stk.":""}<input id="mf-salg" inputmode="decimal" value="${tal(x.salg)}" placeholder="Tom = intet salg" autocomplete="off"></label>
       <button class="btn pri sm">Gem</button>
       ${sammeType>1?`<label class="mchk"><input type="checkbox" id="mf-alle"> Brug priserne på alle ${sammeType} ${esc(x.type.toLowerCase())}</label>`:""}
-      ${!stk&&x.ud?`<label>Lånt af<input id="mf-af" list="u-af-l2" value="${esc(x.ud.af)}" maxlength="60" autocomplete="off"><datalist id="u-af-l2">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><label>Placering<input id="mf-plac" value="${esc(x.ud.plac||"")}" maxlength="60" autocomplete="off"></label><label>Udlånt dato<input id="mf-dato" type="date" value="${esc(x.ud.dato)}" max="${TODAY}"></label>`:""}
+      ${!stk&&x.ud?`<label>Lånt af<input id="mf-af" list="u-af-l2" value="${esc(x.ud.af)}" maxlength="60" autocomplete="off"><datalist id="u-af-l2">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><label>Udlånt dato<input id="mf-dato" type="date" value="${esc(x.ud.dato)}" max="${TODAY}"></label>`:""}
     </form>
     <div class="box-h" style="border-top:1px solid var(--line)"><h2 style="font-size:15px">${stk?"Udlån og historik":"Historik"}</h2><span class="sub">${hist.length} udlån · billeder gemmes på sagen under rummet Materiel</span></div>
-    ${hist.length?`<div class="tw"><table class="sl"><thead><tr><th>Sag</th><th>Lånt af</th>${stk?'<th class="r">Antal</th>':""}<th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th><th>Billeder</th>${stk?"<th></th>":""}</tr></thead><tbody>${hist.map(h=>{const hs=h.sag?find(h.sag):null,fid=h.cur?"u~"+h.key:"r~"+MRETUR.indexOf(h.r);return `<tr><td>${h.sag?`<button class="link" data-sag="${esc(h.sag)}">${esc(h.sag)}</button>${hs?`<small class="sm-blk">${esc(hs.adr)}${h.plac?" · "+esc(h.plac):""}</small>`:""}`:"–"}</td><td>${esc(h.af)}</td>${stk?`<td class="r num">${h.antal||"–"}</td>`:""}<td class="num nw">${dk(h.ud)}</td><td class="nw">${h.cur?"Ude nu":`<span class="num">${dk(h.ind)}</span>${h.flyt?`<small class="sm-blk">flyttet til ${esc(h.flyt)}</small>`:""}`}</td><td class="r num">${arbDage(h.ud,h.ind||TODAY)}</td><td><span class="mths">${matBillHTML(h.bill)}${hs?`<label class="link mfoto" title="${h.cur?"Billede ved udlån":"Billede ved retur"}">+ Billede<input type="file" accept="image/*" multiple hidden data-mfoto="${esc(fid)}"></label>`:""}</span></td>${stk?`<td class="r nw">${h.cur?`<button class="link" data-retur="${esc(h.key)}">${ui.retur===h.key?"Bekræft retur":"Leveret tilbage"}</button> &nbsp; <button class="link" data-mflyt="${esc(h.key)}">${fk===h.key?"Annullér":"Flyt"}</button>`:""}</td>`:""}</tr>`}).join("")}</tbody></table></div><p class="dokst" id="mfotost"></p>`:`<p class="empty">${esc(x.nr)} har ikke været lånt ud endnu.</p>`}
+    ${hist.length?`<div class="tw"><table class="sl"><thead><tr><th>Sag</th><th>Lånt af</th>${stk?'<th class="r">Antal</th>':""}<th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th><th>Billeder</th>${stk?"<th></th>":""}</tr></thead><tbody>${hist.map(h=>{const hs=h.sag?find(h.sag):null,fid=h.cur?"u~"+h.key:"r~"+MRETUR.indexOf(h.r);return `<tr><td>${h.sag?`<button class="link" data-sag="${esc(h.sag)}">${esc(h.sag)}</button>${hs?`<small class="sm-blk">${esc(hs.adr)}</small>`:""}`:"–"}</td><td>${esc(h.af)}</td>${stk?`<td class="r num">${h.antal||"–"}</td>`:""}<td class="num nw">${dk(h.ud)}</td><td class="nw">${h.cur?"Ude nu":`<span class="num">${dk(h.ind)}</span>${h.flyt?`<small class="sm-blk">flyttet til ${esc(h.flyt)}</small>`:""}`}</td><td class="r num">${arbDage(h.ud,h.ind||TODAY)}</td><td><span class="mths">${matBillHTML(h.bill)}${hs?`<label class="link mfoto" title="${h.cur?"Billede ved udlån":"Billede ved retur"}">+ Billede<input type="file" accept="image/*" multiple hidden data-mfoto="${esc(fid)}"></label>`:""}</span></td>${stk?`<td class="r nw">${h.cur?`<button class="link" data-retur="${esc(h.key)}">${ui.retur===h.key?"Bekræft retur":"Leveret tilbage"}</button> &nbsp; <button class="link" data-mflyt="${esc(h.key)}">${fk===h.key?"Annullér":"Flyt"}</button>`:""}</td>`:""}</tr>`}).join("")}</tbody></table></div><p class="dokst" id="mfotost"></p>`:`<p class="empty">${esc(x.nr)} har ikke været lånt ud endnu.</p>`}
     ${(x.log||[]).length?`<details class="mlog"><summary>Ændringer (${x.log.length})</summary><ul>${x.log.map(l=>`<li><span class="num">${esc(l.tid)}</span> · ${esc(l.af)} · ${esc(l.txt)}</li>`).join("")}</ul></details>`:""}
   </section>`;
 }
@@ -1425,10 +1423,9 @@ function matGem(){
   if(kost!==x.kost||salg!==x.salg){ae.push("priser");x.kost=kost;x.salg=salg}
   let flere=0;
   if($("mf-alle")&&$("mf-alle").checked)MAT.forEach(m=>{if(m!==x&&m.type===x.type&&erStk(m)===erStk(x)&&(m.kost!==kost||m.salg!==salg)){m.kost=kost;m.salg=salg;matLog(m,"Priser sat fra "+x.nr);flere++}});
-  if(x.ud&&$("mf-dato")){const d=$("mf-dato").value,af=$("mf-af").value.trim(),pl=$("mf-plac").value.trim();
+  if(x.ud&&$("mf-dato")){const d=$("mf-dato").value,af=$("mf-af").value.trim();
     if(d&&d!==x.ud.dato){if(d>TODAY){toast("Udlånsdatoen kan ikke ligge i fremtiden.");return}ae.push("udlånt dato "+dk(x.ud.dato)+" → "+dk(d));x.ud.dato=d}
-    if(af&&af!==x.ud.af){ae.push("lånt af "+x.ud.af+" → "+af);x.ud.af=af}
-    if(pl!==(x.ud.plac||"")){ae.push("placering "+(pl||"fjernet"));x.ud.plac=pl}}
+    if(af&&af!==x.ud.af){ae.push("lånt af "+x.ud.af+" → "+af);x.ud.af=af}}
   if(!ae.length&&!flere){toast("Ingen ændringer.");return}
   if(ae.length)matLog(x,"Rettet: "+ae.join(", "));
   const om=ae.filter(a=>/udlånt dato|lånt af|placering/.test(a));
@@ -1437,14 +1434,14 @@ function matGem(){
 }
 function matEksport(){
   const rows=[{cells:["Materiel – register"],fed:1},{cells:["Udskrevet "+NOW+" af "+ME]},{cells:[]},
-    {cells:["Nr.","Type","Model","Antal","Status","Lånt af","Sag","Adresse","Placering","Udlånt","Arbejdsdage","Kostpris pr. dag","Salgspris pr. dag","Reserveret til","Bemærkning"],fed:1}];
+    {cells:["Nr.","Type","Model","Antal","Status","Lånt af","Sag","Adresse","Udlånt","Arbejdsdage","Kostpris pr. dag","Salgspris pr. dag","Reserveret til","Bemærkning"],fed:1}];
   MAT.slice().sort((a,b)=>a.nr.localeCompare(b.nr,"da")).forEach(x=>{const st={ude:"Udlånt",rep:"Til reparation",lager:"På lager"}[matStatus(x)],res=x.res?x.res.sag+" fra "+dk(x.res.fra):"",pr=[x.kost===""?"":+x.kost,x.salg===""?"":+x.salg];
-    if(erStk(x)){rows.push({cells:[x.nr,x.type,x.model,+x.stk,udAntal(x)+" af "+x.stk+" udlånt","","","","","","",...pr,res,x.rep?x.rep.note||"Til reparation":""]});
-      (x.udl||[]).forEach(u=>{const s=find(u.sag);rows.push({cells:["",x.type,x.model,+u.antal,"Udlånt",u.af,u.sag,s?s.adr:"",u.plac||"",dk(u.dato),arbDage(u.dato,TODAY),"","","",""]})});return}
+    if(erStk(x)){rows.push({cells:[x.nr,x.type,x.model,+x.stk,udAntal(x)+" af "+x.stk+" udlånt","","","","","",...pr,res,x.rep?x.rep.note||"Til reparation":""]});
+      (x.udl||[]).forEach(u=>{const s=find(u.sag);rows.push({cells:["",x.type,x.model,+u.antal,"Udlånt",u.af,u.sag,s?s.adr:"",dk(u.dato),arbDage(u.dato,TODAY),"","","",""]})});return}
     const s=x.ud&&x.ud.sag?find(x.ud.sag):null;
-    rows.push({cells:[x.nr,x.type,x.model,1,st,x.ud?x.ud.af:"",x.ud?x.ud.sag:"",s?s.adr:"",x.ud?x.ud.plac||"":"",x.ud?dk(x.ud.dato):x.rep?dk(x.rep.dato):"",x.ud?arbDage(x.ud.dato,TODAY):"",...pr,res,x.rep?x.rep.note||"":""]})});
+    rows.push({cells:[x.nr,x.type,x.model,1,st,x.ud?x.ud.af:"",x.ud?x.ud.sag:"",s?s.adr:"",x.ud?dk(x.ud.dato):x.rep?dk(x.rep.dato):"",x.ud?arbDage(x.ud.dato,TODAY):"",...pr,res,x.rep?x.rep.note||"":""]})});
   const st=$("mexst");if(st)st.textContent="Laver Excel-fil …";
-  gemFil("Materiel "+TODAY+".xlsx",lavXlsx(rows,"Materiel",[10,18,30,8,16,16,12,30,14,12,12,14,14,22,30])).then(m=>{const e=$("mexst");if(e)e.textContent=m});
+  gemFil("Materiel "+TODAY+".xlsx",lavXlsx(rows,"Materiel",[10,18,30,8,16,16,12,30,12,12,14,14,22,30])).then(m=>{const e=$("mexst");if(e)e.textContent=m});
 }
 /* Import af materiel fra CSV (fx gemt fra Excel). Semikolon eller komma; UTF-8 eller Windows-1252 */
 const IMP_KOL={nr:/^(nr|nummer|materielnr|id)\.?$/,type:/^type$/,model:/^(model|beskrivelse|model \/ beskrivelse|navn)$/,stk:/^(antal|antal stk|stk|antal i alt)\.?$/,kost:/^kost(pris)?( pr\.? dag)?/,salg:/^salg(spris)?( pr\.? dag)?/};
@@ -1648,7 +1645,6 @@ async function uploadBilleder(filer,rum,kat,o={}){
 }
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="mimpfil"){const fl=t.files[0];t.value="";if(fl)matImportLaes(fl);return}
-  if(t.id==="u-sag"&&t.tagName==="SELECT"){const s=find(t.value),dl=$("u-plac-l");if(dl)dl.innerHTML=[...new Set([...(s?D(s).rum:[]),...STD_RUM])].filter(r=>r&&r!=="Uden rum"&&r!=="Materiel").map(r=>`<option value="${esc(r)}">`).join("");return}
   if(t.dataset&&t.dataset.mfoto){const fl=[...t.files];t.value="";if(!fl.length)return;const [k,v]=t.dataset.mfoto.split(/~(.*)/s);let o,cur;
     if(k==="u"){const f=findLaan(v);if(!f)return;o=f.u;cur=true}else{o=MRETUR[+v];cur=false}if(!o||!find(o.sag))return;
     const sag=o.sag,nr=(k==="u"?findLaan(v).x.nr:o.nr);
@@ -2568,7 +2564,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});(ui.friOpen=ui.friOpen||{})[ui.scrOpen+"."+(sc.fri.length-1)]=true;D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
   if(f.id==="udlform"){matUdlaan();return}
   if(f.id==="mretform"){matGem();return}
-  if(f.id==="mflytform"){const k=f.dataset.key;if(matFlyt(k,$("mfl-sag").value,$("mfl-dato").value||TODAY,$("mfl-af").value.trim(),$("mfl-plac").value.trim())){const nr=$("mfl-sag").value;ui.mflyt=null;rerender();toast("Flyttet til sag "+nr+".")}return}
+  if(f.id==="mflytform"){const k=f.dataset.key;if(matFlyt(k,$("mfl-sag").value,$("mfl-dato").value||TODAY,$("mfl-af").value.trim(),"")){const nr=$("mfl-sag").value;ui.mflyt=null;rerender();toast("Flyttet til sag "+nr+".")}return}
   if(f.id==="mresform"){const x=MAT.find(m=>m.nr===ui.mvis);if(!x||erStk(x))return;const sag=$("ms-sag").value,fra=$("ms-fra").value||TODAY;if(!sag){toast("Vælg en sag.");return}if(fra<TODAY){toast("Datoen kan ikke ligge før i dag.");return}
     x.res={sag,fra,af:ME,tid:NOW,note:$("ms-note").value.trim()};matLog(x,"Reserveret til sag "+sag+" fra "+dk(fra));if(find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel reserveret: "+x.nr+" ("+x.model+") fra "+dk(fra)});ui.mres=false;rerender();toast(x.nr+" er reserveret til sag "+sag+".");return}
   if(f.id==="mrepform"){const x=MAT.find(m=>m.nr===ui.mvis);if(!x||udAntal(x))return;x.rep={dato:$("mr-dato").value||TODAY,note:$("mr-note").value.trim(),af:ME};matLog(x,"Sat til reparation"+(x.rep.note?": "+x.rep.note:""));ui.mrep=false;rerender();toast(x.nr+" er sat til reparation.");return}
