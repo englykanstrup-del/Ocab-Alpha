@@ -347,6 +347,7 @@ td small{color:var(--muted);font-size:13px}
 .oko-bar{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .oko-rk .sub{margin:0;font-size:13.5px;color:var(--muted)}
 #b-okonomi dd.ja{color:var(--warn)}
+.oko-fdg{display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-width:180px}.oko-fdg b{font-size:18px}.oko-fdg b.ja{color:var(--warn)}.oko-fdg small{color:var(--muted)}
 .oko-pct{width:56px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:3px 6px;font:inherit}
 .scr-body{border-bottom:1px solid var(--line2);border-left:3px solid #d3e2ee}
 .scr-body .scr-open{border-bottom:0}
@@ -1361,15 +1362,15 @@ function okonomiBox(s){
   const burde=PTABS.reduce((a,t)=>a+d.poster[t].reduce((x,p)=>x+p[3]*(+p[5]||0),0),0);
   const maal=d.maalDg??30, under=b.salg&&dgr<maal;
   const fv=+d.forvOmk||0, brugt=fv?b.udg/fv*100:0, over=fv&&b.udg>fv;
-  const forskel=b.salg-burde;
+  const forskel=b.salg-burde, fdg=fv&&b.salg?pct(b.salg-fv,b.salg):null;
   return `<section class="box" id="b-okonomi"><div class="box-h"><h2>Økonomi</h2></div>
     <div class="scr-sum">
-      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${under?"ja":""}">${b.salg?dgr+" %":"–"}</dd><dt>Forventet dækningsgrad</dt><dd><input id="oko-maal" class="oko-pct" inputmode="decimal" value="${String(maal).replace(".",",")}" aria-label="Forventet dækningsgrad i procent"> %</dd>${under?`<dt class="oko-adv">Under forventet med</dt><dd class="ja">${maal-dgr} %-point</dd>`:""}</dl>
+      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${under?"ja":""}">${b.salg?dgr+" %":"–"}</dd><dt>Mål for dækningsgrad</dt><dd><input id="oko-maal" class="oko-pct" inputmode="decimal" value="${String(maal).replace(".",",")}" aria-label="Mål for dækningsgrad i procent"> %</dd>${under?`<dt class="oko-adv">Under målet med</dt><dd class="ja">${maal-dgr} %-point</dd>`:""}</dl>
       <dl>${fordelt.length?fordelt.map(([t,v])=>`<dt>${t}</dt><dd>${kr(v)}</dd>`).join(""):`<dt>Ingen udgifter endnu</dt><dd>–</dd>`}</dl>
     </div>
     <div class="oko-rk">
       <label class="oko-forv">Forventede omkostninger<input id="oko-forv" inputmode="decimal" value="${fv?fv.toLocaleString("da-DK"):""}" placeholder="0" aria-label="Forventede omkostninger"></label>
-      ${fv?`<div class="oko-bar"><span class="tbar"><i class="${over?"over":""}" style="width:${Math.min(100,brugt)}%"></i></span><span class="num ${over?"ja":""}">${kr(b.udg)} af ${kr(fv)} brugt · ${Math.round(brugt)} %${over?" · "+kr(b.udg-fv)+" over":""}</span></div>`:`<p class="sub">Skriv hvad sagen forventes at koste, så kan du følge de reelle udgifter mod det.</p>`}
+      ${fdg!=null?`<div class="oko-fdg"><span>Forventet dækningsgrad</span><b class="num ${fdg<maal?"ja":""}">${fdg} %</b><small>${kr(b.salg)} − ${kr(fv)} = ${kr(b.salg-fv)}</small></div>`:""}${fv?`<div class="oko-bar"><span class="tbar"><i class="${over?"over":""}" style="width:${Math.min(100,brugt)}%"></i></span><span class="num ${over?"ja":""}">${kr(b.udg)} af ${kr(fv)} brugt · ${Math.round(brugt)} %${over?" · "+kr(b.udg-fv)+" over":""}</span></div>`:`<p class="sub">Skriv hvad sagen forventes at koste, så kan du følge de reelle udgifter mod det.</p>`}
     </div>
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
       <dl><dt>Burde sælges for (standardpriser × reelt forbrug)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
