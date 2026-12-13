@@ -249,7 +249,8 @@ td small{color:var(--muted);font-size:13px}
   .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
   .kv{grid-template-columns:110px minmax(0,1fr)}
 }
-.mfilt{display:none}
+.mfilt{display:inline-block;align-self:end;padding:8px 2px;white-space:nowrap}
+.filters:not(.vis) label.ekstra{display:none}
 .kun-mobil{display:none}
 @media (max-width:1024px),(pointer:coarse){.kun-pc{display:none}.kun-mobil{display:inline}}
 /* Menu: på PC i venstre side, på telefon/tablet foldes den ud øverst til højre */
@@ -272,7 +273,7 @@ td small{color:var(--muted);font-size:13px}
 }
 
 /* Runde 2: filtre, sortering, redigering, screening, faner */
-.filters{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(7,minmax(0,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
+.filters{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) auto;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
 .filters input,.filters select{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);font-size:14.5px;min-width:0}
 .filters select.set{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
@@ -564,6 +565,20 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .ek-p{margin:8px 0 0}
 @media (max-width:760px){.ek-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ek-tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:460px){.ek-g{grid-template-columns:minmax(0,1fr)}}
+/* Gennemgang 2026-12-13 */
+.strip-b{all:unset;cursor:pointer;display:block}
+.strip-b:hover b{text-decoration:underline}
+.strip-b:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.stam-bar{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:13px;color:var(--muted)}
+.stam-kv{padding:6px 16px 12px}
+.stam-kort{margin-bottom:16px}
+.box.tom{min-height:0}
+.box.tom .box-h{border-bottom:0}
+.nw{white-space:nowrap}
+.st-v select{field-sizing:content;appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;color:inherit;padding:0 2px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.st-pil{font-size:11px;margin-left:-4px}
+.st-v select:focus-visible{outline:2px solid var(--navy)}
+.rk-top{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line2);font-size:14px;color:var(--muted)}
 /* Billedrapport */
 .br-in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .br-l{font-size:13px;color:var(--muted);width:86px}
@@ -1073,13 +1088,14 @@ function vOversigt(){
   const salg=m.reduce((a,s)=>a+s.salg,0), udg=m.reduce((a,s)=>a+s.udg,0), db=salg-udg;
   const lav=m.filter(s=>s.salg&&pct(s.salg-s.udg,s.salg)<25).length;
   const list=opd.filter(o=>ui.feed==="alle"||o.ny);
-  return `
+  const mh=m.filter(s=>!s.parent),seneste=mh.slice().sort((a,b)=>opdKey(a)-opdKey(b)||b.nr.localeCompare(a.nr)).slice(0,10);
+  const html=`
   <div class="head"><h1>Sagsoversigt</h1><p>${SERVER?(d=>d.charAt(0).toUpperCase()+d.slice(1))(new Date().toLocaleDateString("da-DK",{weekday:"long",day:"numeric",month:"long"})):"Lørdag 14. november"} · dine egne sager</p></div>
   <section class="strip" aria-label="Nøgletal">
-    <div><b>${m.length}</b><small>mine sager i alt</small></div>
+    <div><b>${mh.length}</b><small>mine sager i alt${m.length>mh.length?` · ${m.length-mh.length} lejligheder`:""}</small></div>
     <div><b>${m.filter(nySag).length}</b><small>nye sager</small></div>
     <div><b>${ul}</b><small>ulæste opdateringer</small></div>
-    <div><b>${pct(db,salg)} %</b><small>dækningsgrad, alle sager</small></div>
+    <div><button type="button" class="strip-b" data-jump="b-venter"><b>%%VENTER%%</b><small>venter på dig</small></button></div>
   </section>
   <div class="grid">
     <div class="col">
@@ -1099,7 +1115,7 @@ function vOversigt(){
         <div class="bar" aria-hidden="true"><i class="u" style="width:${pct(udg,salg)}%"></i><i class="d" style="width:${pct(db,salg)}%"></i></div>
         <div class="legend"><span class="lu">Udgifter</span><span class="ld">Dækning</span></div>
         ${lav?`<p class="note">${lav} sag${lav>1?"er":""} har dækning under 25 %. De er markeret med orange i listen nedenfor.</p>`:""}</div></section>
-      <section class="box"><div class="box-h"><h2>Venter på dig</h2></div><ul class="todo">
+      <section class="box" id="b-venter"><div class="box-h"><h2>Venter på dig</h2></div><ul class="todo">
         ${m.filter(s=>get(s,"tilbage")==="Nej"&&(s.indMin||0)>=120).map(s=>`<li><span class="low">Skadelidte ikke ringet tilbage<small>${s.nr} · ${esc(s.adr)} · kom ind for ${Math.floor(s.indMin/60)} timer siden</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`).join("")}
         ${m.filter(s=>s.parent).flatMap(s=>frister(BS(s)).over.map(([f,p])=>`<li><span class="low">Frist overskredet: ${esc(f)}<small>${s.nr} · ${esc(s.adr)} · frist ${dk(p.frist)}</small></span><button class="link" data-sag="${s.nr}">Åbn</button></li>`)).join("")}
         ${m.flatMap(s=>(((detaljer[s.nr]||{}).diverse||{}).opgaver||[]).filter(o=>!o[3]&&erIso(o[2])&&o[2]<=TODAY&&(!o[1]||o[1]===ME)).map(o=>`<li><span class="${o[2]<TODAY?"low":""}">${o[2]<TODAY?"Opgave overskredet":"Opgave i dag"}: ${esc(o[0])}<small>${s.nr} · ${esc(s.adr)} · frist ${dk(o[2])}</small></span><button class="link" data-opgsag="${s.nr}">Åbn</button></li>`)).join("")}
@@ -1113,10 +1129,15 @@ function vOversigt(){
       </ul></section>
     </div>
   </div>
-  <section class="box"><div class="box-h"><h2>Mine sager</h2><span class="sub">${MAT.filter(x=>x.ud&&m.some(s=>s.nr===x.ud.sag)).length} stk. materiel udlånt · ${m.filter(s=>s.stale).length} sager uden nyt i over en uge</span></div>
-    ${tabel(m,true)}</section>
+  <section class="box"><div class="box-h"><h2>Senest opdaterede sager</h2><span class="sub">${MAT.filter(x=>x.ud&&m.some(s=>s.nr===x.ud.sag)).length} stk. materiel udlånt · ${mh.filter(s=>s.stale).length} sager uden nyt i over en uge</span></div>
+    ${tabel(seneste,true)}${mh.length>seneste.length||1?`<button class="more" data-route="sager">Se alle ${mh.length} sager ›</button>`:""}</section>
   ${SERVER?"":`<p class="foot">Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige.</p>`}`;
+  const n=((html.split('<ul class="todo">')[1]||"").split("</ul>")[0].match(/<li>/g)||[]).length;
+  return html.replace("%%VENTER%%",n);
 }
+/* Sortering efter "sidst opdateret" (tekst som "I dag", "I går", "For 3 dage siden"); en hovedsag tæller sine lejligheder med */
+function opdDage(t){t=String(t||"");if(/^(Lige nu|I dag)/.test(t))return 0;if(/^I går/.test(t))return 1;const m=t.match(/(\d+)\s*dag/);if(m)return +m[1];const u=t.match(/(\d+)\s*uge/);if(u)return 7*u[1];return 99}
+function opdKey(s){return Math.min(opdDage(s.opd),...under(s).map(x=>opdDage(x.opd)))}
 
 /* ---------- Materiel (udlån og retur fra lageret) ---------- */
 const SANITORER=["Mads H.","Sara K.","Ali R.","Jonas P.","Emil T."];
@@ -1232,7 +1253,7 @@ function opdaterMat(){
 }
 function vMateriel(){
   const ude=MAT.filter(x=>x.ud), mineNr=new Set(mine().map(s=>s.nr));
-  const sel=(id,label,val,opts,first)=>`<label>${label}<select id="${id}" class="${val?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const sel=(id,label,val,opts,first,cls="")=>`<label class="${cls}">${label}<select id="${id}" class="${val?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
   return `
   <div class="head"><div><h1>Materiel</h1><p class="lead">Arbejdsmateriel som sanitørerne låner fra lageret, fx rullestillads og turboværn. Alt skal leveres tilbage.</p></div>
     <div class="actions"><button class="btn" data-act="nymat">${ui.nyMat?"Luk":"Nyt materiel"}</button><button class="btn pri" data-act="nyudl">${ui.nyUdl?"Luk":"Registrér udlån"}</button></div></div>
@@ -1270,19 +1291,24 @@ function vMateriel(){
 /* Miljø og udlånt materiel pr. sag (hovedsag tæller undersager med) */
 function sagMiljo(s){let ja=false,alleRene=true;[s,...under(s)].forEach(x=>{const mi=BS(x).miljo;if(mi&&mi.svar==="Ja"){ja=true;if(!mi.fund.length||!mi.fund.every(erRent))alleRene=false}});return ja?(alleRene?"rent":"ja"):""}
 const sagMat=s=>[s,...under(s)].reduce((a,x)=>a+matPaa(x.nr).length,0);
-const SORTS={nr:s=>s.nr,kunde:s=>s.kunde,navn:s=>s.adr,skade:s=>s.skade,ejer:s=>s.ejer,status:s=>["ny","aktiv","faktura","afventer","afsluttet"].indexOf(s.status),ao:s=>s.ao||0,salg:s=>s.salg,dg:s=>s.salg?(s.salg-s.udg)/s.salg:-1,opd:s=>s.nr,miljo:s=>({ja:2,rent:1}[sagMiljo(s)]||0),mat:s=>sagMat(s),us:s=>under(s).length};
+const SORTS={nr:s=>s.nr,kunde:s=>s.kunde,navn:s=>s.adr,skade:s=>s.skade,ejer:s=>s.ejer,status:s=>["ny","aktiv","faktura","afventer","afsluttet"].indexOf(s.status),ao:s=>s.ao||0,salg:s=>s.salg,dg:s=>s.salg?(s.salg-s.udg)/s.salg:-1,opd:s=>-opdKey(s),frist:s=>{const f=naesteFrist(s);return f?f.d:"9999"},miljo:s=>({ja:2,rent:1}[sagMiljo(s)]||0),mat:s=>sagMat(s),us:s=>under(s).length};
 function th(key,label,r){
   const on=ui.sort===key;
   return `<th class="${r?"r":""}"><button class="sort ${on?"on":""}" data-sort="${key}" aria-label="Sortér efter ${label}">${label}<span>${on?(ui.dir>0?"▲":"▼"):"⇅"}</span></button></th>`;
 }
 function sorter(l){const f=SORTS[ui.sort]||SORTS.nr;return l.slice().sort((a,b)=>{const x=f(a),y=f(b);return (x>y?1:x<y?-1:0)*ui.dir})}
+function fristDato(d){return kort(d)}
+/* Næste frist: åbne opgaver med dato og fagfrister, også fra lejlighederne */
+function naesteFrist(s){const l=[];[s,...under(s)].forEach(x=>{const dd=detaljer[x.nr];if(!dd)return;((dd.diverse||{}).opgaver||[]).filter(o=>!o[3]&&erIso(o[2])).forEach(o=>l.push({d:o[2],t:(x.parent&&x!==s?lejl(x)+": ":"")+o[0]}));
+  if(x.parent){const b=BS(x);if(b&&b.fag)Object.keys(b.fag).forEach(f=>{const p=b.fag[f];if(p.frist&&aaben(p))l.push({d:p.frist,t:(x!==s?lejl(x)+": ":"")+f})})}});
+  return l.sort((a,b)=>a.d.localeCompare(b.d))[0]||null}
 /* Ny sag = status Ny og kommet ind de sidste 2 døgn */
 function nySag(s){if(s.status!=="ny")return false;if(s.indMin!=null)return s.indMin<2880;if(s.ind==="Lige nu")return true;const g=new Date(TODAY+"T12:00:00");g.setDate(g.getDate()-1);return s.oprettet===IDAG()||s.oprettet===kort(g.toISOString().slice(0,10))}
 function tabel(list,kort){
   if(!list.length)return `<p class="empty">Ingen sager passer på dine filtre.</p>`;
   list=sorter(list);
-  return `<div class="tw"><table class="sl"><thead><tr>${th("nr","Sag")}${th("kunde","Debitor")}${th("navn","Skadelidte og adresse")}${th("skade","Skade")}${kort?"":th("us","Undersager",1)+th("ejer","Sagsejer")+(AO_AKTIV?th("ao","Ordrer",1):"")}${kort?"":th("miljo","Miljø")+th("mat","Udlånt",1)}${th("status","Status")}${th("salg","Salg",1)}${th("dg","Dækning",1)}${kort?th("opd","Sidst opdateret"):th("opd","Oprettet")}</tr></thead><tbody>
-  ${list.map(s=>{const d=s.salg?pct(s.salg-s.udg,s.salg):null;return `<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</td><td>${esc(s.kunde)}<br><small>${esc(s.skadesnr)}</small></td><td>${esc(s.navn)}<br><small>${esc(s.adr)}${s.parent?" · undersag til "+s.parent:""}</small></td><td>${esc(s.skade)}<br><small>${esc(s.aarsag)}</small></td>${kort?"":`<td class="r num">${under(s).length||"–"}</td><td>${esc(s.ejer)}</td>${AO_AKTIV?`<td class="r num">${s.ao||"–"}</td>`:""}`}${kort?"":(()=>{const m=sagMiljo(s),n=sagMat(s);return `<td>${m==="ja"?'<span class="mi-ja">Ja</span>':m==="rent"?'<span class="mi-rent">Ja – Rent</span>':'<span class="mi-nej">–</span>'}</td><td class="r num" title="${n?n+" stk. materiel udlånt":"Intet materiel udlånt"}">${n||"–"}</td>`})()}<td>${st(s.status,ST[s.status])}</td><td class="r num">${s.salg?kr(s.salg):"–"}</td><td class="r num ${d!==null&&d<25?"low":""}">${d===null?"–":d+" %"}</td><td class="${kort&&s.stale?"stale":""}">${kort?s.opd:s.oprettet}</td></tr>`}).join("")}
+  return `<div class="tw"><table class="sl"><thead><tr>${th("nr","Sag")}${th("kunde","Debitor")}${th("navn","Skadelidte og adresse")}${th("skade","Skade")}${kort?"":th("us","Undersager",1)+(ui.fe===ME?"":th("ejer","Sagsejer"))+(AO_AKTIV?th("ao","Ordrer",1):"")}${kort?"":th("miljo","Miljø")+th("mat","Udlånt",1)}${th("status","Status")}${kort?"":th("frist","Næste frist")}${th("salg","Salg",1)}${th("dg","Dækning",1)}${kort?th("opd","Sidst opdateret"):th("opd","Oprettet")}</tr></thead><tbody>
+  ${list.map(s=>{const d=s.salg?pct(s.salg-s.udg,s.salg):null;return `<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}${kort&&under(s).length?`<small class="sm-blk">${under(s).length} lejlighed${under(s).length===1?"":"er"}</small>`:""}</td><td>${esc(s.kunde)}<br><small>${esc(s.skadesnr)}</small></td><td>${esc(s.navn)}<br><small>${esc(s.adr)}${s.parent?" · undersag til "+s.parent:""}</small></td><td>${esc(s.skade)}<br><small>${esc(s.aarsag)}</small></td>${kort?"":`<td class="r num">${under(s).length||"–"}</td>${ui.fe===ME?"":`<td>${esc(s.ejer)}</td>`}${AO_AKTIV?`<td class="r num">${s.ao||"–"}</td>`:""}`}${kort?"":(()=>{const m=sagMiljo(s),n=sagMat(s);return `<td>${m==="ja"?'<span class="mi-ja">Ja</span>':m==="rent"?'<span class="mi-rent">Ja – Rent</span>':'<span class="mi-nej">–</span>'}</td><td class="r num" title="${n?n+" stk. materiel udlånt":"Intet materiel udlånt"}">${n||"–"}</td>`})()}<td>${st(s.status,ST[s.status])}</td>${kort?"":(()=>{const f=naesteFrist(s);return f?`<td class="${f.d<TODAY?"low":""}"><span class="num nw">${fristDato(f.d)}</span><small class="sm-blk">${esc(f.t)}</small></td>`:"<td><span class=\"mi-nej\">–</span></td>"})()}<td class="r num">${s.salg?kr(s.salg):"–"}</td><td class="r num ${d!==null&&d<25?"low":""}">${d===null?"–":d+" %"}</td><td class="${kort&&s.stale?"stale":""}">${kort?s.opd:s.oprettet}</td></tr>`}).join("")}
   </tbody></table></div>`;
 }
 
@@ -1305,7 +1331,7 @@ function filtrer(){
 }
 const erStd=()=>!ui.q&&!ui.fk&&ui.fe===ME&&!ui.fs&&ui.fst==="aabne"&&!ui.fmi&&!ui.fmat&&!ui.fus;
 function vSager(){
-  const sel=(id,label,val,opts,first)=>`<label>${label}<select id="${id}" class="${val!==(id==="f-e"?ME:id==="f-st"?"aabne":"")?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const sel=(id,label,val,opts,first,cls="")=>`<label class="${cls}">${label}<select id="${id}" class="${val!==(id==="f-e"?ME:id==="f-st"?"aabne":"")?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
   return `
   <div class="head"><div><h1>Sager</h1><p class="lead">Uden filtre ser du alle dine åbne sager.</p></div>
     <div class="actions"><button class="btn" data-later>Eksportér til Excel</button><button class="btn pri" data-route="ny-sag">Opret sag</button></div></div>
@@ -1315,11 +1341,11 @@ function vSager(){
       ${sel("f-k","Debitor",ui.fk,KUNDER.map(k=>[k,k]),'<option value="">Alle debitorer</option>')}
       ${sel("f-e","Sagsejer",ui.fe,EJERE.map(k=>[k,k===ME?"Mig ("+ME+")":k]),'<option value="">Alle sagsejere</option>')}
       ${sel("f-s","Skadetype",ui.fs,SKADER.map(k=>[k,k]),'<option value="">Alle skadetyper</option>')}
-      <button type="button" class="link mfilt" data-act="mfilt">${ui.mf?"Skjul filtre":"Flere filtre"}</button>
       ${sel("f-st","Status",ui.fst,[["aabne","Alle åbne"],["ny","Ny"],["venter","Afventer forsikringen/skadelidte"],["aktiv","Igangværende"],["faktura","Klar til faktura"],["afventer","Afventer lukning"],["afsluttet","Afsluttet"]],'<option value="">Alle, også afsluttede</option>')}
-      ${sel("f-mi","Miljø",ui.fmi||"",[["ja","Ja, miljø på sagen"],["ikkerent","Ja, ikke rent endnu"],["nej","Nej"]],'<option value="">Alle</option>')}
-      ${sel("f-us","Undersager",ui.fus||"",[["ja","Med undersager"],["nej","Uden undersager"]],'<option value="">Alle</option>')}
-      ${sel("f-mat","Materiel",ui.fmat||"",[["ja","Materiel udlånt"],["nej","Intet udlånt"]],'<option value="">Alle</option>')}
+      <button type="button" class="link mfilt" data-act="mfilt" aria-expanded="${!!ui.mf}">${ui.mf?"Færre filtre":"Flere filtre"}${!ui.mf&&[ui.fmi,ui.fus,ui.fmat].filter(Boolean).length?" ("+[ui.fmi,ui.fus,ui.fmat].filter(Boolean).length+" valgt)":""}</button>
+      ${sel("f-mi","Miljø",ui.fmi||"",[["ja","Ja, miljø på sagen"],["ikkerent","Ja, ikke rent endnu"],["nej","Nej"]],'<option value="">Alle</option>',"ekstra")}
+      ${sel("f-us","Undersager",ui.fus||"",[["ja","Med undersager"],["nej","Uden undersager"]],'<option value="">Alle</option>',"ekstra")}
+      ${sel("f-mat","Materiel",ui.fmat||"",[["ja","Materiel udlånt"],["nej","Intet udlånt"]],'<option value="">Alle</option>',"ekstra")}
     </div>
     <div class="fline" id="fline"></div>
     <div id="sagliste"></div>
@@ -1429,6 +1455,7 @@ function kvBox(s,key,extraCls="",extra=""){
       <div class="btns"><button type="button" class="btn sm" data-cancel>Annullér</button><button type="submit" class="btn pri sm">Gem</button></div></form>${extra}</section>`;
   }
   if(key==="vigtig"){const v=get(s,"vigtig"),h=s.parent?find(s.parent):null,hv=h?get(h,"vigtig"):"";return `<section class="box vig-box" id="b-vigtig"><div class="box-h"><h2>${b.t}</h2><span class="sub">${s.parent?"For denne lejlighed":b.sub} · <button class="link" data-edit="vigtig">Redigér</button></span></div>${hv?`<div class="vig-h"><small>Fra hovedsagen ${h.nr}</small><p class="vig-txt">${esc(hv)}</p></div>`:""}${v?`<p class="vig-txt">${esc(v)}</p>`:`<p class="empty">Ingen vigtig information${s.parent?" for lejligheden":""}. Skriv fx om hund, nøgle eller adgang.</p>`}</section>`}
+  if(!extra&&b.f.every(([k])=>{const v=get(s,k);return v===""||v==null||v==="–"})){return `<section class="box tom ${extraCls}" id="b-${key}"><div class="box-h"><h2>${b.t}</h2><span class="sub">Ikke udfyldt · <button class="link" data-edit="${key}">Tilføj</button></span></div></section>`}
   return `<section class="box ${extraCls}" id="b-${key}">${head}<dl class="kv">${b.f.map(([k,l,t])=>{let v=get(s,k);if(k==="status")v=ST[v];return `<dt>${l}</dt><dd class="${t==="jn"&&v==="Ja"&&k!=="tilbage"?"ja":(k==="tilbage"&&v==="Nej"?"ja":"")}">${v?esc(v).replace(/\n/g,"<br>"):'<span class="none">–</span>'}</dd>`}).join("")}</dl>${extra}</section>`;
 }
 const lejl=x=>{const t=x.adr.split(", ").slice(1).join(", ")||x.adr;return t.charAt(0).toUpperCase()+t.slice(1)};
@@ -1460,17 +1487,17 @@ function vSag(nr){
   <button class="back" data-route="sager">‹ Sager</button>
   <div class="sag-top">
     <div class="t"><h1>${esc(s.adr)}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</h1>${stofAdv(s)}
-      <div class="sag-meta"><span class="num">Sag ${s.nr}</span>${s.parent?`<span>Undersag til <button class="link" data-sag="${s.parent}">${s.parent}</button></span>`:""}<span>${esc(s.kunde)}</span><span>${esc(s.skade)}</span>${st(s.status,ST[s.status])}<span>Sagsejer: ${esc(s.ejer)}</span></div></div>
+      <div class="sag-meta"><span class="num">Sag ${s.nr}</span>${s.parent?`<span>Undersag til <button class="link" data-sag="${s.parent}">${s.parent}</button></span>`:""}<span>${esc(s.kunde)}</span><span>${esc(s.skade)}</span>${statusVaelg(s)}<span>Sagsejer: ${esc(s.ejer)}</span></div></div>
     <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn ${ui.rapMenu?"on":""}" data-act="rapmenu">Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
   </div>
   ${ui.rapMenu?rapMenu(s,d):""}
   ${(ui.afslut||d.godk==="afventer")&&s.status!=="afsluttet"?afslutBox(s,d):""}
   <nav class="jump" aria-label="Gå til">Gå til: ${jumps.map(([id,t])=>`<button class="link" data-jump="${id}">${t}</button>`).join("")}</nav>
 
-  ${s.parent?`<div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}<div class="col">${kvBox(s,"ustatus")}${kvBox(s,"vigtig")}</div>${noeglerBox(d)}</div>
+  ${stamLuk()&&!STAM_KEYS.includes(ui.edit)?stamKort(s,d):`<div class="stam-bar"><span>Stamdata</span><button class="link" data-act="stamfold">Fold sammen</button></div>${s.parent?`<div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}<div class="col">${kvBox(s,"ustatus")}${kvBox(s,"vigtig")}</div>${noeglerBox(d)}</div>
   ${arvHTML(s)}`:`<div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}${kvBox(s,"debitor")}${kvBox(s,"ft")}</div>
   <div class="cols3">${kvBox(s,"skaden")}${kvBox(s,"ocab")}${kvBox(s,"visit")}</div>
-  <div class="cols2">${kvBox(s,"raad")}<div class="col">${kvBox(s,"vigtig")}${noeglerBox(d)}</div></div>`}
+  <div class="cols2">${kvBox(s,"raad")}<div class="col">${kvBox(s,"vigtig")}${noeglerBox(d)}</div></div>`}`}
 
   ${!s.parent&&(under(s).length||ui.nyU)?undersagBox(s):""}
   ${s.parent?bsBox(s):""}
@@ -1491,6 +1518,21 @@ function vSag(nr){
   ${risikoBox(s)}
   <p class="foot">${SERVER?"":"Eksempeldata. Ingen af sagerne, navnene eller beløbene er rigtige. "}Priserne er fra prislisten MASTER OCAB 2026.</p>`;
 }
+/* Stamdata kan foldes sammen; valget huskes på enheden */
+const STAM_KEYS=["skadelidte","debitor","ft","skaden","ocab","visit","raad","ustatus"];
+function stamLuk(){if(ui.stamLuk==null){try{ui.stamLuk=localStorage.getItem("ocab.stamLuk")==="1"}catch(e){ui.stamLuk=false}}return ui.stamLuk}
+function stamSaet(v){ui.stamLuk=v;try{localStorage.setItem("ocab.stamLuk",v?"1":"0")}catch(e){}}
+function stamKort(s,d){const h=s.parent?find(s.parent):s,g=k=>get(s,k)||get(h,k),linje=(l,v)=>v.filter(Boolean).length?`<dt>${l}</dt><dd>${v.filter(Boolean).map(esc).join(" · ")}</dd>`:"";
+  const kk=d.kontakter||[];
+  return `<section class="box stam-kort" id="b-skadelidte"><div class="box-h"><h2>Stamdata</h2><button class="link" data-act="stamfold">Vis alle stamdata</button></div>
+    <dl class="kv stam-kv">${linje("Skadelidte",[get(s,"navn")||s.navn,get(s,"tlf"),get(s,"mail"),get(s,"genhus")==="Ja"?"Genhuset":""])}${kk.length?linje("Skadeskontakter",kk.map(k=>k[0]+(k[1]?" ("+k[1]+")":"")+(k[2]?" "+k[2]:""))):""}
+    ${linje("Debitor",[h.kunde,s.skadesnr&&s.skadesnr!=="–"?"Skadesnr. "+s.skadesnr:"",get(h,"selvrisiko")?"Selvrisiko "+get(h,"selvrisiko"):""])}
+    ${linje("Skaden",[h.skade,get(h,"skadesdato")?(erIso(get(h,"skadesdato"))?dk(get(h,"skadesdato")):get(h,"skadesdato")):"",s.aarsag&&s.aarsag!=="–"?s.aarsag:""])}
+    ${linje("Ocab",[h.ejer,g("afdeling"),g("drift")&&g("drift")!=="Ikke valgt"?"Driftsupporter "+g("drift"):""])}
+    ${linje("Rekvirent",[g("rekvirent"),g("rektlf")])}</dl></section>
+  <div class="cols2">${kvBox(s,"vigtig")}${noeglerBox(d)}</div>`}
+function statusVaelg(s){const v=s.status,o=Object.keys(ST).filter(k=>k!=="afsluttet"||v==="afsluttet");
+  return `<span class="st ${v} st-v"><i></i><select data-sagstatus aria-label="Status på sagen" title="Skift status">${o.map(k=>`<option value="${k}" ${k===v?"selected":""}>${esc(ST[k])}</option>`).join("")}</select><span class="st-pil" aria-hidden="true">▾</span></span>`}
 function rumTools(r){return ui.rumEdit===r?`<form class="rumform" data-rumform="${esc(r)}"><input value="${esc(r)}" aria-label="Nyt navn til ${esc(r)}"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-rumcancel>Annullér</button></form>`:`<span class="rumact"><button class="link" data-rumret="${esc(r)}">Ret</button><button class="link" data-rumslet="${esc(r)}">${ui.rumDel===r?"Bekræft sletning":"Slet"}</button></span>`}
 function billedBox(s){
   const d=D(s);
@@ -1806,7 +1848,8 @@ function risikoBox(s){
     ${editing?`<form data-box="risiko"><div class="risk rk-e">${RISIKO.map(([g,l],gi)=>`<div><h3>${g}</h3><ul>${l.map((x,i)=>{const n="rk-"+gi+"-"+i;const e=E(x);return `<li><span class="rk-n">${esc(x)}${!st(x)&&e.k?`<small class="sm-blk rk-k">${esc(e.k)}: ${e.v==="ja"?"Ja":"Nej"}</small>`:""}</span><span class="rk-v">${radio(x,n,"","–",s.parent?"Samme som hovedsagen":"Ikke vurderet")}${radio(x,n,"nej","Nej","Nej")}${radio(x,n,"ja","Ja","Ja")}</span><input class="rk-t ${st(x)==="ja"?"":"skjul"}" data-rkt="${esc(x)}" value="${esc(T[x]||"")}" maxlength="300" placeholder="Tiltag: hvad gør vi ved det" aria-label="Tiltag for ${esc(x)}"></li>`}).join("")}</ul></div>`).join("")}</div>
       <div class="rk-vaern"><h3>Værnemidler</h3><div class="rk-vl">${VAERN.map(v=>`<label><input type="checkbox" data-vaern="${esc(v)}" ${V.includes(v)?"checked":""}> ${esc(v)}</label>`).join("")}</div><label class="rk-va">Andet<input id="rk-vandet" value="${esc(d.vaernAndet||"")}" maxlength="200" placeholder="Fx kemihandsker, åndedrætsværn med friskluft"></label></div>
       <div class="pad actions" style="justify-content:flex-end;border-top:1px solid var(--line2)"><button type="button" class="btn sm" data-cancel>Annullér</button><button type="submit" class="btn pri sm">Gem</button></div></form>`
-    :`<div class="risk">${RISIKO.map(([g,l])=>`<div><h3>${g}</h3><ul>${l.map(x=>{const e=E(x),v=e.v;return `<li><span>${esc(x)}${v==="ja"&&e.t?`<small class="sm-blk">Tiltag: ${esc(e.t)}</small>`:""}${e.k?`<small class="sm-blk rk-k">${esc(e.k)}</small>`:""}</span><b class="${v==="ja"?"ja":v===""?"ik":""}">${v==="ja"?"Ja":v==="nej"?"Nej":"–"}</b></li>`}).join("")}</ul></div>`).join("")}</div>
+    :`${(()=>{const alle=RISIKO.flatMap(([,l])=>l),ja=alle.filter(x=>E(x).v==="ja").length,vu=alle.filter(x=>E(x).v).length;return `<div class="rk-top"><span>${ja?`${ja} punkt${ja===1?"":"er"} med Ja`:"Ingen punkter med Ja"} · ${vu} af ${alle.length} vurderet</span><button class="link" data-act="riskalle">${ui.riskAlle?"Vis kun Ja":"Vis alle punkter"}</button></div>`})()}
+      <div class="risk">${RISIKO.filter(([,l])=>ui.riskAlle||l.some(x=>E(x).v==="ja")).map(([g,l])=>`<div><h3>${g}</h3><ul>${l.filter(x=>ui.riskAlle||E(x).v==="ja").map(x=>{const e=E(x),v=e.v;return `<li><span>${esc(x)}${v==="ja"&&e.t?`<small class="sm-blk">Tiltag: ${esc(e.t)}</small>`:""}${e.k?`<small class="sm-blk rk-k">${esc(e.k)}</small>`:""}</span><b class="${v==="ja"?"ja":v===""?"ik":""}">${v==="ja"?"Ja":v==="nej"?"Nej":"–"}</b></li>`}).join("")}</ul></div>`).join("")}</div>
       <p class="rk-vv"><b>Værnemidler:</b> ${esc([...V,d.vaernAndet].filter(Boolean).join(", ")||(HV.length?"":"Ingen valgt"))}${HV.length?`${V.length||d.vaernAndet?" · ":""}<span class="rk-k">Fra hovedsagen: ${esc(HV.join(", "))}</span>`:""}</p>
       ${riskLejl(s)}`}
   </section>`;
@@ -2141,6 +2184,8 @@ document.addEventListener("click",e=>{
   const fkd=t.closest("[data-frikdel]"); if(fkd){const k=+fkd.dataset.frikdel;if(ui.frikDel!==k){ui.frikDel=k;fkd.textContent="Bekræft sletning";return}const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri.splice(k,1);ui.frikDel=null;ui.friOpen={};const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const ac=t.closest("[data-act]"); if(ac){const a=ac.dataset.act;
     if(a==="mfilt"){ui.mf=!ui.mf;rerender();return}
+    if(a==="stamfold"){stamSaet(!stamLuk());const y=scrollY;rerender();scrollTo(0,y);return}
+    if(a==="riskalle"){ui.riskAlle=!ui.riskAlle;const y=scrollY;rerender();scrollTo(0,y);return}
     if(a==="matxlsx"){eksporterMateriel();return}
     if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
     if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
@@ -2564,6 +2609,9 @@ function besData(R){
 
 
 
+/* Status skiftes i toppen af sagen */
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-sagstatus]"))return;const s=curSag();if(!s)return;const gl=s.status,v=t.value;if(v===gl)return;
+  put(s,"status",v);const d=D(s);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Status ændret fra "+ST[gl]+" til "+ST[v]});rerender();toast("Status: "+ST[v])});
 /* Billedrapport: valg */
 document.addEventListener("toggle",e=>{const d=e.target;if(ui.brap&&d.classList&&d.classList.contains("br-vl"))ui.brap.vopen=d.open},true);
 document.addEventListener("click",e=>{const R=ui.brap;if(!R)return;const t=e.target;if(!t.closest||!t.closest("#brpanel"))return;const keep=()=>{const y=scrollY;rerender();scrollTo(0,y)};
