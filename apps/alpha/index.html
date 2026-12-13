@@ -75,6 +75,8 @@ h1{font-family:var(--head);font-weight:600;font-size:26px;margin:0;letter-spacin
 .strip small{color:var(--muted);font-size:13.5px}
 
 .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+.arv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;padding:14px 16px}.arv h3{margin:0 0 6px;font-size:14px;font-weight:600}.arv dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:3px 12px;margin:0;font-size:13.5px}.arv dt{color:var(--muted)}.arv dd{margin:0;overflow-wrap:anywhere}.arv .empty{margin:0;padding:0}
+@media (max-width:1100px){.arv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media (max-width:700px){.arv{grid-template-columns:minmax(0,1fr)}}
 .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .col{display:flex;flex-direction:column;gap:22px;min-width:0}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:4px;min-width:0;scroll-margin-top:16px}
@@ -827,6 +829,7 @@ const BOXES={
  ft:{t:"Forsikringstager",f:[["ftnavn","Forsikringstager"],["ftadr","Adresse"],["ftby","Postnr. og by"],["fttlf","Tlf."],["ftmail","Mail"],["policenr","Policenr."],["skadesnr","Skadesnr."],["cvr","CVR-nr."],["selvrisiko","Selvrisiko"],["kundetype","Kundetype","sel",["Privat","Erhverv","Offentlig"]]]},
  skaden:{t:"Skaden",f:[["skade","Skadetype","sel",SKADER],["kategori","Skadekategori","sel",["Bygning","Løsøre","Bygning og løsøre"]],["aarsag","Skadeårsag"],["skadesdato","Skadesdato"],["beskrivelse","Skadebeskrivelse","area"],["rekvirent","Rekvirent"],["rektlf","Rekvirenttelefon"],["rekmail","Rekvirentmail"],["rekrel","Rekvirentrelation"]]},
  raad:{t:"Rådgiver og henviser",f:[["rnavn","Rådgiver"],["rfirma","Firma"],["rtlf","Tlf."],["rmail","Mail"],["hnavn","Henviser"],["hfirma","Firma"],["htlf","Tlf."],["hmail","Mail"]]},
+ ustatus:{t:"Undersag",f:[["status","Status","sel",Object.keys(ST)]]},
  vigtig:{t:"Vigtig information",sub:AO_AKTIV?"Vises på alle arbejdsordrer":"Det vigtigste at vide om sagen",f:[["vigtig","Vigtig information","area"]]},
  ocab:{t:"Ocab information",f:[["ejer","Sagsejer","sel",EJERE],["status","Status","sel",Object.keys(ST)],["afdeling","Afdeling","sel",AFD],["drift","Driftsupporter","sel",DRIFT],["arbafsl","Arbejde afsluttet","jn"]]},
  visit:{t:"Visitation",f:[["tilbage","Skadelidte tilbageringet","jn"],["tilbagetid","Tilbageringet hvornår"],["akut","Akut","jn"],["behovfugt","Behov for fugtrapport","sel",["Ikke angivet","Ja","Nej"]],["prioritet","Prioritering","sel",["Normal","Høj","Lav"]],["afventer","Afventer","jn"],["regres","Regresmulighed","sel",["Ikke afklaret","Ja","Nej"]]]}
@@ -922,6 +925,14 @@ function std(s){return {maalDg:30,f:{genhus:"Nej",genhussted:"",kategori:"Bygnin
 function D(s){return detaljer[s.nr]||(detaljer[s.nr]=std(s))}
 function get(s,k){const v=k in s?s[k]:(D(s).f[k]??"");return k==="regres"&&v==="Ved ikke"?"Ikke afklaret":v}
 function put(s,k,v){if(k in s)s[k]=v;else D(s).f[k]=v}
+/* Undersager arver stamdata fra hovedsagen; kun skadelidte, vigtig info, nøgler og status er undersagens egne */
+const ARV_BOKSE=["debitor","ft","skaden","ocab","visit","raad"];
+const arvFelter=()=>ARV_BOKSE.flatMap(k=>BOXES[k].f.map(f=>f[0])).filter(k=>k!=="status");
+function arvFraHoved(u){const h=find(u.parent);if(!h)return;arvFelter().forEach(k=>{const v=get(h,k);if(String(get(u,k))!==String(v))put(u,k,v)})}
+function arvHTML(s){const h=find(s.parent);if(!h)return "";
+  const kol=ARV_BOKSE.map(k=>{const b=BOXES[k],r=b.f.filter(([f])=>f!=="status").map(([f,l])=>[l,get(h,f)]).filter(([,v])=>v!==""&&v!=null&&v!=="Ikke valgt");
+    return `<div><h3>${b.t}</h3>${r.length?`<dl>${r.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(String(v))}</dd>`).join("")}</dl>`:`<p class="empty">Ikke udfyldt</p>`}</div>`}).join("");
+  return `<section class="box" id="b-arv"><div class="box-h"><h2>Fra hovedsagen</h2><span class="sub">Rettes på hovedsagen · <button class="link" data-sag="${h.nr}">Åbn ${h.nr}</button></span></div><div class="arv">${kol}</div></section>`}
 const rabat=sc=>1;
 /* Enhedspris for en ydelse: % pr. ydelse (PCT) eller egen pris (FT) */
 function aendr(sc,k,p){const v=(sc.pris||{})[k];if(v===undefined||v===""||isNaN(+v)||!p)return "–";const x=(+v-p)/p*100;return (x>0?"+":"")+x.toLocaleString("da-DK",{maximumFractionDigits:1})+" %"}
@@ -1049,6 +1060,7 @@ const MAT=[];const MRETUR=[];
  MRETUR.unshift({nr:"GE-01",model:"Generator 5 kVA",af:"Jonas P.",sag:"2026-0131",ud:"2026-11-01",ind:"2026-11-10",retAf:"Mr. Kanstrup",retTid:"10-11-2026 15:20"});
 })();
 sager.forEach(sync);
+if(!SERVER)sager.filter(x=>x.parent).forEach(arvFraHoved);
 const matPaa=nr=>MAT.filter(x=>x.ud&&x.ud.sag===nr);
 function matSagHTML(s){
   const paa=matPaa(s.nr), ret=MRETUR.filter(r=>r.sag===s.nr);
@@ -1285,7 +1297,7 @@ function kvBox(s,key,extraCls="",extra=""){
   if(editing){
     return `<section class="box ${extraCls}" id="b-${key}">${head}<form class="edit" data-box="${key}">
       ${b.f.map(([k,l,t,o])=>{const v=get(s,k);const id="e-"+k;
-        if(t==="sel")return `<label for="${id}">${l}</label><select id="${id}">${(v&&!o.includes(v)?[v,...o]:o).map(x=>`<option value="${esc(x)}" ${v===x?"selected":""}>${esc(key==="ocab"&&k==="status"?ST[x]:x)}</option>`).join("")}</select>`;
+        if(t==="sel")return `<label for="${id}">${l}</label><select id="${id}">${(v&&!o.includes(v)?[v,...o]:o).map(x=>`<option value="${esc(x)}" ${v===x?"selected":""}>${esc(k==="status"?ST[x]:x)}</option>`).join("")}</select>`;
         if(t==="jn")return `<label for="${id}">${l}</label><select id="${id}">${["Nej","Ja"].map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select>`;
         if(t==="area")return `<label for="${id}" class="${b.f.length===1?"full":""}" ${b.f.length===1?"hidden":""}>${l}</label><textarea id="${id}" class="${b.f.length===1?"full":""}">${esc(v)}</textarea>`;
         return `<label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" autocomplete="off">`;}).join("")}
@@ -1313,9 +1325,10 @@ function vSag(nr){
   ${(ui.afslut||d.godk==="afventer")&&s.status!=="afsluttet"?afslutBox(s,d):""}
   <nav class="jump" aria-label="Gå til">Gå til: ${jumps.map(([id,t])=>`<button class="link" data-jump="${id}">${t}</button>`).join("")}</nav>
 
-  <div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}${kvBox(s,"debitor")}${kvBox(s,"ft")}</div>
+  ${s.parent?`<div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}<div class="col">${kvBox(s,"ustatus")}${kvBox(s,"vigtig")}</div>${noeglerBox(d)}</div>
+  ${arvHTML(s)}`:`<div class="cols3">${kvBox(s,"skadelidte","",kontakterHTML(d))}${kvBox(s,"debitor")}${kvBox(s,"ft")}</div>
   <div class="cols3">${kvBox(s,"skaden")}${kvBox(s,"ocab")}${kvBox(s,"visit")}</div>
-  <div class="cols2">${kvBox(s,"raad")}<div class="col">${kvBox(s,"vigtig")}${noeglerBox(d)}</div></div>
+  <div class="cols2">${kvBox(s,"raad")}<div class="col">${kvBox(s,"vigtig")}${noeglerBox(d)}</div></div>`}
 
   ${!s.parent&&(under(s).length||ui.nyU)?undersagBox(s):""}
   ${s.parent?bsBox(s):""}
@@ -1750,6 +1763,7 @@ function gemBoks(form){
     b.f.forEach(([k,l])=>{const el=$("e-"+k);if(!el)return;const nyV=el.value.trim(),gl=get(s,k);if(nyV!==String(gl)){put(s,k,nyV);ændr.push(l)}});
     if(key==="debitor"&&ændr.includes("Debitor"))fyldDebitor(s,d.f,false);
     if(ændr.length)d.log.unshift({tid:NOW,af:ME,txt:b.t+": "+ændr.join(", ")+" ændret"});
+    if(ændr.length&&!s.parent&&ARV_BOKSE.includes(key))under(s).forEach(u=>{arvFraHoved(u);D(u).ny=false});
   }
   ui.edit=null; rerender(); toast("Gemt.");
 }
@@ -1878,7 +1892,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.id==="uform"){const p=curSag(),adr=$("u-adr").value.trim(),navn=$("u-navn").value.trim();if(!adr||!navn){toast("Skriv lejlighed og skadelidte.");return}
     const n=under(p).length+1,nr=p.nr+"-"+String(n).padStart(2,"0");
     const s={nr,parent:p.nr,kunde:p.kunde,skadesnr:p.skadesnr,navn,adr:p.adr.split(",")[0]+", "+adr,by:p.by,skade:p.skade,aarsag:p.aarsag,status:"ny",ejer:p.ejer,oprettet:IDAG(),af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
-    const i=sager.findIndex(x=>x.nr===p.nr);sager.splice(i+1+under(p).length,0,s);const d=D(s);d.f.tlf=$("u-tlf").value.trim();d.f.afdeling=get(p,"afdeling");d.bs=nyBs();d.ny=false;
+    const i=sager.findIndex(x=>x.nr===p.nr);sager.splice(i+1+under(p).length,0,s);const d=D(s);d.f.tlf=$("u-tlf").value.trim();arvFraHoved(s);d.bs=nyBs();d.ny=false;
     D(p).log.unshift({tid:NOW,af:ME,txt:"Undersag oprettet: "+nr+" ("+adr+")"});ui.nyU=false;rerender();toast("Undersag "+nr+" er oprettet.");return}
   if(f.id==="nyform"){opret(e);return}
   if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});(ui.friOpen=ui.friOpen||{})[ui.scrOpen+"."+(sc.fri.length-1)]=true;D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
