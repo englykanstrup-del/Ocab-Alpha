@@ -110,6 +110,9 @@ export function alphaApi(app: FastifyInstance, db: pg.Pool, kraevLogin: (req: Fa
         driftleder: { type: "object", maxProperties: 50, additionalProperties: { type: "string", maxLength: 120 } },
         materialer: { type: "array", maxItems: 500, items: { type: "object", additionalProperties: false, required: ["navn"], properties: {
           navn: { type: "string", minLength: 1, maxLength: 80 }, enhed: { type: "string", maxLength: 20 }, kost: { type: "number", minimum: 0, maximum: 1000000 }, salg: { type: "number", minimum: 0, maximum: 1000000 } } } },
+        kost: { type: "object", additionalProperties: false, properties: {
+          timelon: { type: "object", maxProperties: 20, additionalProperties: { type: "number", minimum: 0, maximum: 100000 } },
+          ot50: { type: "number", minimum: 1, maximum: 5 }, ot100: { type: "number", minimum: 1, maximum: 5 }, km: { type: "number", minimum: 0, maximum: 1000 } } },
         tillaeg: { type: "array", maxItems: 100, items: { type: "object", additionalProperties: false, required: ["navn"], properties: {
           navn: { type: "string", minLength: 1, maxLength: 80 }, kost: { type: "number", minimum: 0, maximum: 100000 }, salg: { type: "number", minimum: 0, maximum: 100000 } } } },
       } } } } },

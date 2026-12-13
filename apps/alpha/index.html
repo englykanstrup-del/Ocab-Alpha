@@ -2163,6 +2163,12 @@ function vProfil(){
   <section class="box span2"><div class="box-h"><h2>Materialer</h2><span class="sub">Vælges under Sagsposter – Materiale. Pris pr. enhed.</span></div>
     <ul class="lst till-l">${MATERIALER.map((x,i)=>`<li><span>${esc(x.navn)}${x.enhed?`<small>pr. ${esc(x.enhed)}</small>`:""}</span><span class="till-p"><label>Kost<input data-matlpris="${i}~kost" inputmode="decimal" value="${fmtN(x.kost)}" aria-label="Kostpris for ${esc(x.navn)}"></label><label>Salg<input data-matlpris="${i}~salg" inputmode="decimal" value="${fmtN(x.salg)}" aria-label="Salgspris for ${esc(x.navn)}"></label><button class="link" data-matlslet="${i}">${ui.mlDel===i?"Bekræft":"Fjern"}</button></span></li>`).join("")||'<li class="empty">Ingen endnu.</li>'}</ul>
     <form class="addl matl-ny" id="matlny"><input name="navn" placeholder="Nyt materiale, fx plastfolie" aria-label="Nyt materiale" maxlength="80" autocomplete="off"><input name="enhed" placeholder="Enhed, fx stk." aria-label="Enhed" maxlength="20" autocomplete="off"><button class="btn sm">Tilføj</button></form></section>
+  <section class="box"><div class="box-h"><h2>Kostpriser</h2><span class="sub">Bruges som forslag i Sagsposter. Kan rettes på den enkelte post.</span></div>
+    <ul class="lst till-l">${PFAG.map(([k,n])=>`<li><span>${esc(n)}<small>pr. time</small></span><span class="till-p"><label>Kost<input data-kostpris="tl~${k}" inputmode="decimal" value="${fmtN(TIMELON[k])}" aria-label="Kostpris pr. time for ${esc(n)}"></label></span></li>`).join("")}
+    <li><span>Overtid 50 %<small>× timeløn</small></span><span class="till-p"><label>Faktor<input data-kostpris="ot~1" inputmode="decimal" value="${fmtN(OT[1][1])}" aria-label="Faktor for overtid 50 %"></label></span></li>
+    <li><span>Overtid 100 %<small>× timeløn</small></span><span class="till-p"><label>Faktor<input data-kostpris="ot~2" inputmode="decimal" value="${fmtN(OT[2][1])}" aria-label="Faktor for overtid 100 %"></label></span></li>
+    <li><span>Kørsel<small>pr. km</small></span><span class="till-p"><label>Kost<input data-kostpris="km~" inputmode="decimal" value="${fmtN(KM_KOST)}" aria-label="Kostpris pr. km"></label></span></li></ul>
+    <p class="sub" style="padding:0 16px 12px;margin:0">Kostpriser for materialer og tillæg rettes i deres egne kasser. Materiellets kostpris pr. dag rettes under Materiel.</p></section>
   <section class="box"><div class="box-h"><h2>Særlige tillæg</h2><span class="sub">Vælges under Sagsposter – Personale. Pris pr. time.</span></div>
     <ul class="lst till-l">${TILLAEG.map((x,i)=>`<li><span>${esc(x.navn)}</span><span class="till-p"><label>Kost<input data-tillpris="${i}~kost" inputmode="decimal" value="${fmtN(x.kost)}" aria-label="Kostpris pr. time for ${esc(x.navn)}"></label><label>Salg<input data-tillpris="${i}~salg" inputmode="decimal" value="${fmtN(x.salg)}" aria-label="Salgspris pr. time for ${esc(x.navn)}"></label><button class="link" data-tillslet="${i}">${ui.tDel===i?"Bekræft":"Fjern"}</button></span></li>`).join("")||'<li class="empty">Ingen endnu.</li>'}</ul>
     <form class="addl" id="tillny"><input placeholder="Nyt tillæg, fx weekendtillæg" aria-label="Nyt tillæg" maxlength="80" autocomplete="off"><button class="btn sm">Tilføj</button></form></section>
@@ -2196,8 +2202,9 @@ document.addEventListener("submit",e=>{const f=e.target;
     l.push(v);rerender();toast(v+" er tilføjet til "+t.toLowerCase()+".");const ni=document.querySelector(`[data-listeny="${n}"] input`);ni&&ni.focus();return}
   if(f.id==="dlform"){e.preventDefault();AFD.forEach((a,i)=>DRIFTLEDER[a]=$("dl-"+i).value.trim());rerender();toast("Driftledere er gemt.");return}
 },true);
-const listerData=()=>({fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
+const listerData=()=>({kost:{timelon:{...TIMELON},ot50:OT[1][1],ot100:OT[2][1],km:KM_KOST},fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
 function brugLister(d){const sæt=(a,b)=>{if(Array.isArray(b)){a.length=0;a.push(...b)}};
+  if(d.kost&&typeof d.kost==="object"){const k=d.kost;if(k.timelon)Object.keys(TIMELON).forEach(f=>{if(typeof k.timelon[f]==="number")TIMELON[f]=k.timelon[f]});if(typeof k.ot50==="number")OT[1][1]=k.ot50;if(typeof k.ot100==="number")OT[2][1]=k.ot100;if(typeof k.km==="number")KM_KOST=k.km}
   sæt(TILLAEG,d.tillaeg);sæt(FAGL,d.fagl);sæt(MATERIALER,d.materialer);sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(STD_RUM,d.rum);
   if(!EJERE.includes(ME))EJERE.unshift(ME);if(!DRIFT.includes("Ikke valgt"))DRIFT.unshift("Ikke valgt");
   Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});Object.assign(MIG,d.mig||{});}
@@ -2906,7 +2913,7 @@ const TILLAEG=[{navn:"Særligt forurenet tillæg",kost:0,salg:0},{navn:"Asbest",
 const MATERIALER=SERVER?[]:[{navn:"Plastfolie 4×25 m",enhed:"rulle",kost:185,salg:295},{navn:"Malertape 50 mm",enhed:"rulle",kost:28,salg:49}];
 const TIMELON={san:310,fugt:310,skim:310,ssl:550,pl:425};
 const OT=[["Normal",1],["Overtid 50 %",1.5],["Overtid 100 %",2]];
-const KM_KOST=3.5;
+let KM_KOST=3.5;
 const PFAG=[["san","Sanitør"],["fugt","Fugttekniker"],["skim","Skimmeltekniker"],["ssl","Storskadeleder"],["pl","Projektledelse"]];
 const PLISTE={Materiale:["MATERIALER","KEMI"],Maskiner:["MASKINER"],Affald:["AFFALD OG KØRSEL"],Vikar:["TIMER"]};
 const PNAVN={Materiale:"Vare",Vikar:"Vikar eller bureau",Underleverandører:"Firma",Maskiner:"Maskine eller nr.",Køretøjsomkostninger:"Køretøj",Lageromkostninger:"Navn",Affald:"Affald eller modtager"};
@@ -3058,6 +3065,8 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="matlny")retur
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-matlpris]");if(!t)return;const [i,k]=t.dataset.matlpris.split("~"),x=MATERIALER[+i];if(!x)return;x[k]=Math.max(0,pNum(t.value)||0);t.value=fmtN(x[k]);toast("Prisen er gemt.")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-matlslet]");if(!b)return;const i=+b.dataset.matlslet;if(ui.mlDel!==i){ui.mlDel=i;rerender();return}ui.mlDel=null;const x=MATERIALER.splice(i,1)[0];rerender();if(x)toast(x.navn+" er fjernet. Poster der allerede bruger det, beholder det.")});
 document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="tillny")return;e.preventDefault();e.stopImmediatePropagation();const i=f.querySelector("input"),v=i.value.trim();if(!v)return;if(TILLAEG.some(x=>x.navn.toLowerCase()===v.toLowerCase())){toast(v+" findes allerede.");return}TILLAEG.push({navn:v,kost:0,salg:0});rerender();toast(v+" er tilføjet. Skriv kost- og salgspris.");const n=document.querySelector(`[data-tillpris="${TILLAEG.length-1}~kost"]`);if(n){n.focus();n.select()}},true);
+document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-kostpris]");if(!t)return;const [a,k]=t.dataset.kostpris.split("~"),n=pNum(t.value);
+  if(a==="tl"){TIMELON[k]=Math.max(0,n||0);t.value=fmtN(TIMELON[k])}else if(a==="ot"){OT[+k][1]=Math.min(5,Math.max(1,n||1));t.value=fmtN(OT[+k][1])}else{KM_KOST=Math.max(0,n||0);t.value=fmtN(KM_KOST)}toast("Kostprisen er gemt. Den bruges på nye poster.")});
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-tillpris]");if(!t)return;const [i,k]=t.dataset.tillpris.split("~"),x=TILLAEG[+i];if(!x)return;x[k]=Math.max(0,pNum(t.value)||0);t.value=fmtN(x[k]);toast("Prisen er gemt.")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tillslet]");if(!b)return;const i=+b.dataset.tillslet;if(ui.tDel!==i){ui.tDel=i;rerender();return}ui.tDel=null;const x=TILLAEG.splice(i,1)[0];rerender();if(x)toast(x.navn+" er fjernet. Poster der allerede bruger det, beholder det.")});
 document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="postform")return;e.preventDefault();e.stopImmediatePropagation();gemPost(f)},true);

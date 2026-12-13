@@ -273,6 +273,8 @@ test("sager og materiel gemmes i databasen, kun efter login", async () => {
   assert.equal((await api("PUT", "/api/lister", { version: 0, data: lister })).statusCode, 409);
   assert.equal((await api("PUT", "/api/lister", { version: 1, data: { kunder: ["x".repeat(500)] } })).statusCode, 400, "for lange navne afvises");
   assert.equal((await api("PUT", "/api/lister", { version: 1, data: { tillaeg: [{ navn: "Asbest", kost: -5 }] } })).statusCode, 400, "negativ pris på tillæg afvises");
+  assert.equal((await api("PUT", "/api/lister", { version: 1, data: { kost: { ot50: 9 } } })).statusCode, 400, "urimelig overtidsfaktor afvises");
+  assert.equal((await api("PUT", "/api/lister", { version: 1, data: { kost: { timelon: { san: -1 } } } })).statusCode, 400, "negativ timeløn afvises");
   assert.equal((await api("PUT", "/api/lister", { version: 1, data: { materialer: [{ navn: "Plast", enhed: "x".repeat(21) }] } })).statusCode, 400, "for lang enhed på materiale afvises");
 
   const data = (await api("GET", "/api/data")).json();
