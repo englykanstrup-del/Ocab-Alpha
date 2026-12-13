@@ -698,7 +698,7 @@ const BOXES={
  raad:{t:"Rådgiver og henviser",f:[["rnavn","Rådgiver"],["rfirma","Firma"],["rtlf","Tlf."],["rmail","Mail"],["hnavn","Henviser"],["hfirma","Firma"],["htlf","Tlf."],["hmail","Mail"]]},
  vigtig:{t:"Vigtig information",sub:AO_AKTIV?"Vises på alle arbejdsordrer":"Det vigtigste at vide om sagen",f:[["vigtig","Vigtig information","area"]]},
  ocab:{t:"Ocab information",f:[["ejer","Sagsejer","sel",EJERE],["status","Status","sel",Object.keys(ST)],["afdeling","Afdeling","sel",AFD],["drift","Driftsupporter","sel",DRIFT],["arbafsl","Arbejde afsluttet","jn"]]},
- visit:{t:"Visitation",f:[["tilbage","Skadelidte tilbageringet","jn"],["tilbagetid","Tilbageringet hvornår"],["akut","Akut","jn"],["behovfugt","Behov for fugtrapport","sel",["Ikke angivet","Ja","Nej"]],["prioritet","Prioritering","sel",["Normal","Høj","Lav"]],["afventer","Afventer","jn"],["regres","Regresmulighed","sel",["Ved ikke","Ja","Nej"]]]}
+ visit:{t:"Visitation",f:[["tilbage","Skadelidte tilbageringet","jn"],["tilbagetid","Tilbageringet hvornår"],["akut","Akut","jn"],["behovfugt","Behov for fugtrapport","sel",["Ikke angivet","Ja","Nej"]],["prioritet","Prioritering","sel",["Normal","Høj","Lav"]],["afventer","Afventer","jn"],["regres","Regresmulighed","sel",["Ikke afklaret","Ja","Nej"]]]}
 };
 
 const detaljer={"2026-0139":{
@@ -708,7 +708,7 @@ const detaljer={"2026-0139":{
   rekvirent:"TopDanmark, Louise Kragh",rektlf:"70 12 12 31",rekmail:"lkr@eksempel-topdanmark.dk",rekrel:"Taksator",
   rnavn:"",rfirma:"",rtlf:"",rmail:"",hnavn:"",hfirma:"",htlf:"",hmail:"",
   vigtig:"Hund i huset. Ring til Niels 15 min. før ankomst.\nNøgle hos naboen i nr. 14 (Inger).",
-  afdeling:"Storskade",drift:"Line Berg",genhus:"Ja",genhussted:"Hos datteren, Vigerslev Allé 30, 2500 Valby",tilbage:"Ja",tilbagetid:"07-11-2026 17:20",arbafsl:"Nej",klarfakt:"Nej",behovfugt:"Ja",prioritet:"Normal",afventer:"Nej",regres:"Ved ikke"},
+  afdeling:"Storskade",drift:"Line Berg",genhus:"Ja",genhussted:"Hos datteren, Vigerslev Allé 30, 2500 Valby",tilbage:"Ja",tilbagetid:"07-11-2026 17:20",arbafsl:"Nej",klarfakt:"Nej",behovfugt:"Ja",prioritet:"Normal",afventer:"Nej",regres:"Ikke afklaret"},
  kontakter:[["Inger Paulsen","Nabo, har nøgle","31 22 08 77",""],["Peter Lund","VVS, Frederiksberg VVS","40 18 22 60","pl@eksempel-vvs.dk"]],
  aftaler:[
   {kat:"Årsag",af:"Mads H.",tid:"08-11-2026 10:12",txt:"Utæt samling på vandrør under køkkenvask. Lukket for vandet ved ankomst."},
@@ -787,9 +787,9 @@ const st=(cls,t)=>`<span class="st ${cls}"><i></i>${t}</span>`;
 const ui={feed:"ulaest",q:"",fk:"",fe:ME,fs:"",fst:"aabne",sort:"nr",dir:-1,kat:"Alle",nyAft:false,rum:"Alle",bkat:"Alle",edit:null,log:false,dtab:"mails",ptab:"Materiale",nyK:false,blk:{}};
 
 /* ---------- Data pr. sag ---------- */
-function std(s){return {f:{genhus:"Nej",genhussted:"",kategori:"Bygning",skadesdato:s.oprettet,beskrivelse:s.aarsag,kundetype:"Privat",arbafsl:"Nej",klarfakt:"Nej",tilbage:s.status==="ny"?"Nej":"Ja",tilbagetid:"",drift:"Ikke valgt",behovfugt:"Ikke angivet",prioritet:"Normal",afventer:"Nej",regres:"Ved ikke",afdeling:"Storskade"},kontakter:[],aftaler:[],ao:[],rum:["Facade"],billeder:[],screeninger:[],poster:Object.fromEntries(PTABS.map(t=>[t,[]])),diverse:{mails:[],dok:[],rapporter:[],maskiner:[],rekv:[],opgaver:[]},noegler:[],fugt:[],fugtDatoer:[],godk:null,risiko:[],risikoAf:"",log:[],ny:true}}
+function std(s){return {f:{genhus:"Nej",genhussted:"",kategori:"Bygning",skadesdato:s.oprettet,beskrivelse:s.aarsag,kundetype:"Privat",arbafsl:"Nej",klarfakt:"Nej",tilbage:s.status==="ny"?"Nej":"Ja",tilbagetid:"",drift:"Ikke valgt",behovfugt:"Ikke angivet",prioritet:"Normal",afventer:"Nej",regres:"Ikke afklaret",afdeling:"Storskade"},kontakter:[],aftaler:[],ao:[],rum:["Facade"],billeder:[],screeninger:[],poster:Object.fromEntries(PTABS.map(t=>[t,[]])),diverse:{mails:[],dok:[],rapporter:[],maskiner:[],rekv:[],opgaver:[]},noegler:[],fugt:[],fugtDatoer:[],godk:null,risiko:[],risikoAf:"",log:[],ny:true}}
 function D(s){return detaljer[s.nr]||(detaljer[s.nr]=std(s))}
-function get(s,k){return k in s?s[k]:(D(s).f[k]??"")}
+function get(s,k){const v=k in s?s[k]:(D(s).f[k]??"");return k==="regres"&&v==="Ved ikke"?"Ikke afklaret":v}
 function put(s,k,v){if(k in s)s[k]=v;else D(s).f[k]=v}
 const rabat=sc=>sc.model==="Ocab standard −10 %"?0.9:1;
 function beregnScr(sc){
