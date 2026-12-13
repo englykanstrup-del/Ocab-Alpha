@@ -249,7 +249,7 @@ td small{color:var(--muted);font-size:13px}
 }
 
 /* Runde 2: filtre, sortering, redigering, screening, faner */
-.filters{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(6,minmax(0,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
+.filters{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(7,minmax(0,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);align-items:end}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
 .filters input,.filters select{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);font-size:14.5px;min-width:0}
 .filters select.set{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
@@ -318,7 +318,7 @@ td small{color:var(--muted);font-size:13px}
 .risk li b{font-weight:500;color:var(--muted)}
 .risk li b.ja{color:var(--warn);font-weight:600}
 .risk li b.ik{color:var(--line)}
-.mi-ja{color:var(--warn);font-weight:600}.mi-rent{color:#24683a;font-weight:500}.mi-nej{color:var(--muted)}
+.mi-ja{color:var(--warn);font-weight:600}.mi-rent{color:#24683a;font-weight:500}.mi-nej{color:var(--muted)}.us-n{color:var(--muted);font-family:inherit}
 .rk-e{gap:12px 26px}.rk-e ul{gap:0}
 .rk-e li{flex-wrap:wrap;align-items:center;gap:2px 8px;padding:3px 0;border-bottom:1px solid var(--line2)}.rk-e li:last-child{border-bottom:0}
 .rk-n{flex:1 1 0;min-width:0;font-size:13.5px;line-height:1.3}
@@ -1153,7 +1153,7 @@ function tabel(list,kort){
   if(!list.length)return `<p class="empty">Ingen sager passer på dine filtre.</p>`;
   list=sorter(list);
   return `<div class="tw"><table><thead><tr>${th("nr","Sag")}${th("kunde","Debitor")}${th("navn","Skadelidte og adresse")}${th("skade","Skade")}${kort?"":th("ejer","Sagsejer")+(AO_AKTIV?th("ao","Ordrer",1):"")}${kort?"":th("miljo","Miljø")+th("mat","Udlånt",1)}${th("status","Status")}${th("salg","Salg",1)}${th("dg","Dækning",1)}${kort?th("opd","Sidst opdateret"):th("opd","Oprettet")}</tr></thead><tbody>
-  ${list.map(s=>{const d=s.salg?pct(s.salg-s.udg,s.salg):null;return `<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</td><td>${esc(s.kunde)}<br><small>${esc(s.skadesnr)}</small></td><td>${esc(s.navn)}<br><small>${esc(s.adr)}${s.parent?" · undersag til "+s.parent:""}${under(s).length?" · "+under(s).length+" undersager":""}</small></td><td>${esc(s.skade)}<br><small>${esc(s.aarsag)}</small></td>${kort?"":`<td>${esc(s.ejer)}</td>${AO_AKTIV?`<td class="r num">${s.ao||"–"}</td>`:""}`}${kort?"":(()=>{const m=sagMiljo(s),n=sagMat(s);return `<td>${m==="ja"?'<span class="mi-ja">Ja</span>':m==="rent"?'<span class="mi-rent">Ja – Rent</span>':'<span class="mi-nej">–</span>'}</td><td class="r num" title="${n?n+" stk. materiel udlånt":"Intet materiel udlånt"}">${n||"–"}</td>`})()}<td>${st(s.status,ST[s.status])}</td><td class="r num">${s.salg?kr(s.salg):"–"}</td><td class="r num ${d!==null&&d<25?"low":""}">${d===null?"–":d+" %"}</td><td class="${kort&&s.stale?"stale":""}">${kort?s.opd:s.oprettet}</td></tr>`}).join("")}
+  ${list.map(s=>{const d=s.salg?pct(s.salg-s.udg,s.salg):null;return `<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}${under(s).length?`<br><small class="us-n">${under(s).length} undersager</small>`:""}</td><td>${esc(s.kunde)}<br><small>${esc(s.skadesnr)}</small></td><td>${esc(s.navn)}<br><small>${esc(s.adr)}${s.parent?" · undersag til "+s.parent:""}</small></td><td>${esc(s.skade)}<br><small>${esc(s.aarsag)}</small></td>${kort?"":`<td>${esc(s.ejer)}</td>${AO_AKTIV?`<td class="r num">${s.ao||"–"}</td>`:""}`}${kort?"":(()=>{const m=sagMiljo(s),n=sagMat(s);return `<td>${m==="ja"?'<span class="mi-ja">Ja</span>':m==="rent"?'<span class="mi-rent">Ja – Rent</span>':'<span class="mi-nej">–</span>'}</td><td class="r num" title="${n?n+" stk. materiel udlånt":"Intet materiel udlånt"}">${n||"–"}</td>`})()}<td>${st(s.status,ST[s.status])}</td><td class="r num">${s.salg?kr(s.salg):"–"}</td><td class="r num ${d!==null&&d<25?"low":""}">${d===null?"–":d+" %"}</td><td class="${kort&&s.stale?"stale":""}">${kort?s.opd:s.oprettet}</td></tr>`}).join("")}
   </tbody></table></div>`;
 }
 
@@ -1169,11 +1169,12 @@ function filtrer(){
     if(ui.fst==="aabne"&&s.status==="afsluttet")return false;
     if(ui.fst&&ui.fst!=="aabne"&&s.status!==ui.fst)return false;
     if(ui.fmi){const m=sagMiljo(s);if(ui.fmi==="ja"&&!m)return false;if(ui.fmi==="ikkerent"&&m!=="ja")return false;if(ui.fmi==="nej"&&m)return false}
+    if(ui.fus){const n=under(s).length;if(ui.fus==="ja"&&!n)return false;if(ui.fus==="nej"&&n)return false}
     if(ui.fmat){const n=sagMat(s);if(ui.fmat==="ja"&&!n)return false;if(ui.fmat==="nej"&&n)return false}
     return true;
   });
 }
-const erStd=()=>!ui.q&&!ui.fk&&ui.fe===ME&&!ui.fs&&ui.fst==="aabne"&&!ui.fmi&&!ui.fmat;
+const erStd=()=>!ui.q&&!ui.fk&&ui.fe===ME&&!ui.fs&&ui.fst==="aabne"&&!ui.fmi&&!ui.fmat&&!ui.fus;
 function vSager(){
   const sel=(id,label,val,opts,first)=>`<label>${label}<select id="${id}" class="${val!==(id==="f-e"?ME:id==="f-st"?"aabne":"")?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
   return `
@@ -1188,6 +1189,7 @@ function vSager(){
       <button type="button" class="link mfilt" data-act="mfilt">${ui.mf?"Skjul filtre":"Flere filtre"}</button>
       ${sel("f-st","Status",ui.fst,[["aabne","Alle åbne"],["ny","Ny"],["venter","Afventer forsikringen/skadelidte"],["aktiv","Igangværende"],["faktura","Klar til faktura"],["afventer","Afventer lukning"],["afsluttet","Afsluttet"]],'<option value="">Alle, også afsluttede</option>')}
       ${sel("f-mi","Miljø",ui.fmi||"",[["ja","Ja, miljø på sagen"],["ikkerent","Ja, ikke rent endnu"],["nej","Nej"]],'<option value="">Alle</option>')}
+      ${sel("f-us","Undersager",ui.fus||"",[["ja","Med undersager"],["nej","Uden undersager"]],'<option value="">Alle</option>')}
       ${sel("f-mat","Materiel",ui.fmat||"",[["ja","Materiel udlånt"],["nej","Intet udlånt"]],'<option value="">Alle</option>')}
     </div>
     <div class="fline" id="fline"></div>
@@ -1199,7 +1201,7 @@ function opdaterListe(){
   const l=filtrer();
   $("sagliste").innerHTML=tabel(l,false);
   $("fline").innerHTML=`<span>${l.length} sag${l.length===1?"":"er"}${erStd()?" · dine åbne sager":""}</span>${erStd()?"":`<button class="link" data-act="nulstil">Nulstil filtre</button>`}`;
-  [["f-k","fk",""],["f-e","fe",ME],["f-s","fs",""],["f-st","fst","aabne"],["f-mi","fmi",""],["f-mat","fmat",""]].forEach(([id,k,def])=>$(id).classList.toggle("set",(ui[k]||"")!==def));
+  [["f-k","fk",""],["f-e","fe",ME],["f-s","fs",""],["f-st","fst","aabne"],["f-mi","fmi",""],["f-mat","fmat",""],["f-us","fus",""]].forEach(([id,k,def])=>$(id).classList.toggle("set",(ui[k]||"")!==def));
 }
 
 /* ---------- Én sag ---------- */
@@ -1696,7 +1698,7 @@ function render(keepScroll){
   document.querySelectorAll(".nav button").forEach(b=>{const on=b.dataset.route===nav;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   if(r==="sager"){opdaterListe();
     $("q").oninput=e=>{ui.q=e.target.value;opdaterListe()};
-    [["f-k","fk"],["f-e","fe"],["f-s","fs"],["f-st","fst"],["f-mi","fmi"],["f-mat","fmat"]].forEach(([id,k])=>$(id).onchange=e=>{ui[k]=e.target.value;opdaterListe()});}
+    [["f-k","fk"],["f-e","fe"],["f-s","fs"],["f-st","fst"],["f-mi","fmi"],["f-mat","fmat"],["f-us","fus"]].forEach(([id,k])=>$(id).onchange=e=>{ui[k]=e.target.value;opdaterListe()});}
   if(r==="materiel"){opdaterMat();
     $("mq").oninput=e=>{ui.mq=e.target.value;opdaterMat()};
     [["m-st","mst"],["m-ty","mty"],["m-af","maf"]].forEach(([id,k])=>$(id).onchange=e=>{ui[k]=e.target.value;e.target.classList.toggle("set",!!e.target.value);opdaterMat()});}
@@ -1790,7 +1792,7 @@ document.addEventListener("click",e=>{
     if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
     if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
-    if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne",fmi:"",fmat:""});render()}
+    if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne",fmi:"",fmat:"",fus:""});render()}
     if(a==="nyaft"){ui.nyAft=!ui.nyAft;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
     if(a==="nyk"){ui.nyK=!ui.nyK;rerender();const k=$("k-navn");k&&k.focus({preventScroll:true})}
     if(a==="log"){ui.log=!ui.log;rerender()}
