@@ -365,7 +365,7 @@ td small{color:var(--muted);font-size:13px}
 .valgt li span:nth-child(2){color:var(--muted)}
 .valgt li span:last-child{text-align:right}
 @media (max-width:560px){.valgt li{grid-template-columns:minmax(0,1fr) auto;}.valgt li span:last-child{grid-column:2}}
-.st.faktura i{background:var(--blue)}
+.st.faktura i{background:var(--blue)}.st.venter i{background:#8a97a3}
 /* Runde 7 */
 #b-under tfoot td{border-top:1px solid var(--line);padding-top:9px}
 .el{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line2);font-size:14.5px}
@@ -593,7 +593,7 @@ const KINFO={}; /* debitoroplysninger pr. kunde: debnr, dadr, dby, dtlf, dmail *
 const FRI="Fri screening (egne beløb)";
 const MODELLER=["Ocab standard (MASTER 2026)","Ocab standard −10 %",FRI];
 const friSum=k=>k.linjer.reduce((a,l)=>a+(+l.belob||0),0);
-const ST={ny:"Ny",aktiv:"Igangværende",faktura:"Klar til faktura",afventer:"Afventer lukning",afsluttet:"Afsluttet"};
+const ST={ny:"Ny",venter:"Afventer forsikringen/skadelidte",aktiv:"Igangværende",faktura:"Klar til faktura",afventer:"Afventer lukning",afsluttet:"Afsluttet"};
 const NOW=DAG_ISO.split("-").reverse().join("-")+" "+new Date().toTimeString().slice(0,5);
 
 const sager=[
@@ -1007,7 +1007,7 @@ function vSager(){
       ${sel("f-e","Sagsejer",ui.fe,EJERE.map(k=>[k,k===ME?"Mig ("+ME+")":k]),'<option value="">Alle sagsejere</option>')}
       ${sel("f-s","Skadetype",ui.fs,SKADER.map(k=>[k,k]),'<option value="">Alle skadetyper</option>')}
       <button type="button" class="link mfilt" data-act="mfilt">${ui.mf?"Skjul filtre":"Flere filtre"}</button>
-      ${sel("f-st","Status",ui.fst,[["aabne","Alle åbne"],["ny","Ny"],["aktiv","Igangværende"],["faktura","Klar til faktura"],["afventer","Afventer lukning"],["afsluttet","Afsluttet"]],'<option value="">Alle, også afsluttede</option>')}
+      ${sel("f-st","Status",ui.fst,[["aabne","Alle åbne"],["ny","Ny"],["venter","Afventer forsikringen/skadelidte"],["aktiv","Igangværende"],["faktura","Klar til faktura"],["afventer","Afventer lukning"],["afsluttet","Afsluttet"]],'<option value="">Alle, også afsluttede</option>')}
     </div>
     <div class="fline" id="fline"></div>
     <div id="sagliste"></div>

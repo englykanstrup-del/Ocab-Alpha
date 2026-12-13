@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
 
 const NR = "^[0-9]{4}-[0-9]{4}(-[0-9]{2})?$";
-const STATUS = ["ny", "aktiv", "faktura", "afventer", "afsluttet", "faktureret"];
+const STATUS = ["ny", "venter", "aktiv", "faktura", "afventer", "afsluttet", "faktureret"];
 
 const sagBody = {
   type: "object",
