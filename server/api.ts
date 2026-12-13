@@ -108,6 +108,8 @@ export function alphaApi(app: FastifyInstance, db: pg.Pool, kraevLogin: (req: Fa
         mig: { type: "object", additionalProperties: false, properties: { titel: { type: "string", maxLength: 120 }, tlf: { type: "string", maxLength: 60 }, mail: { type: "string", maxLength: 200 } } },
         kinfo: { type: "object", maxProperties: 2000, additionalProperties: { type: "object", additionalProperties: { type: "string", maxLength: 200 } } },
         driftleder: { type: "object", maxProperties: 50, additionalProperties: { type: "string", maxLength: 120 } },
+        materialer: { type: "array", maxItems: 500, items: { type: "object", additionalProperties: false, required: ["navn"], properties: {
+          navn: { type: "string", minLength: 1, maxLength: 80 }, enhed: { type: "string", maxLength: 20 }, kost: { type: "number", minimum: 0, maximum: 1000000 }, salg: { type: "number", minimum: 0, maximum: 1000000 } } } },
         tillaeg: { type: "array", maxItems: 100, items: { type: "object", additionalProperties: false, required: ["navn"], properties: {
           navn: { type: "string", minLength: 1, maxLength: 80 }, kost: { type: "number", minimum: 0, maximum: 100000 }, salg: { type: "number", minimum: 0, maximum: 100000 } } } },
       } } } } },
