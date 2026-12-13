@@ -347,6 +347,7 @@ td small{color:var(--muted);font-size:13px}
 .oko-bar{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .oko-rk .sub{margin:0;font-size:13.5px;color:var(--muted)}
 #b-okonomi dd.ja{color:var(--warn)}
+.oko-pct{width:56px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:3px 6px;font:inherit}
 .scr-body{border-bottom:1px solid var(--line2);border-left:3px solid #d3e2ee}
 .scr-body .scr-open{border-bottom:0}
 .scr-pil{border:0;background:none;padding:0 6px 0 0;font:inherit;color:var(--muted);cursor:pointer}
@@ -808,7 +809,7 @@ const st=(cls,t)=>`<span class="st ${cls}"><i></i>${t}</span>`;
 const ui={feed:"ulaest",q:"",fk:"",fe:ME,fs:"",fst:"aabne",sort:"nr",dir:-1,kat:"Alle",nyAft:false,rum:"Alle",bkat:"Alle",edit:null,log:false,dtab:"mails",ptab:"Materiale",nyK:false,blk:{}};
 
 /* ---------- Data pr. sag ---------- */
-function std(s){return {f:{genhus:"Nej",genhussted:"",kategori:"Bygning",skadesdato:s.oprettet,beskrivelse:s.aarsag,kundetype:"Privat",arbafsl:"Nej",klarfakt:"Nej",tilbage:s.status==="ny"?"Nej":"Ja",tilbagetid:"",drift:"Ikke valgt",behovfugt:"Ikke angivet",prioritet:"Normal",afventer:"Nej",regres:"Ikke afklaret",afdeling:"Storskade"},kontakter:[],aftaler:[],ao:[],rum:["Facade"],billeder:[],screeninger:[],poster:Object.fromEntries(PTABS.map(t=>[t,[]])),diverse:{mails:[],dok:[],rapporter:[],maskiner:[],rekv:[],opgaver:[]},noegler:[],fugt:[],fugtDatoer:[],godk:null,risiko:[],risikoAf:"",log:[],ny:true}}
+function std(s){return {maalDg:30,f:{genhus:"Nej",genhussted:"",kategori:"Bygning",skadesdato:s.oprettet,beskrivelse:s.aarsag,kundetype:"Privat",arbafsl:"Nej",klarfakt:"Nej",tilbage:s.status==="ny"?"Nej":"Ja",tilbagetid:"",drift:"Ikke valgt",behovfugt:"Ikke angivet",prioritet:"Normal",afventer:"Nej",regres:"Ikke afklaret",afdeling:"Storskade"},kontakter:[],aftaler:[],ao:[],rum:["Facade"],billeder:[],screeninger:[],poster:Object.fromEntries(PTABS.map(t=>[t,[]])),diverse:{mails:[],dok:[],rapporter:[],maskiner:[],rekv:[],opgaver:[]},noegler:[],fugt:[],fugtDatoer:[],godk:null,risiko:[],risikoAf:"",log:[],ny:true}}
 function D(s){return detaljer[s.nr]||(detaljer[s.nr]=std(s))}
 function get(s,k){const v=k in s?s[k]:(D(s).f[k]??"");return k==="regres"&&v==="Ved ikke"?"Ikke afklaret":v}
 function put(s,k,v){if(k in s)s[k]=v;else D(s).f[k]=v}
@@ -1358,11 +1359,12 @@ function okonomiBox(s){
   const d=D(s),b=beregn(s),db=b.salg-b.udg,dgr=pct(db,b.salg);
   const fordelt=PTABS.map(t=>[t,d.poster[t].reduce((a,p)=>a+p[3]*p[4],0)]).filter(x=>x[1]);
   const burde=PTABS.reduce((a,t)=>a+d.poster[t].reduce((x,p)=>x+p[3]*(+p[5]||0),0),0);
+  const maal=d.maalDg??30, under=b.salg&&dgr<maal;
   const fv=+d.forvOmk||0, brugt=fv?b.udg/fv*100:0, over=fv&&b.udg>fv;
   const forskel=b.salg-burde;
   return `<section class="box" id="b-okonomi"><div class="box-h"><h2>Økonomi</h2></div>
     <div class="scr-sum">
-      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${b.salg&&dgr<25?"ja":""}">${b.salg?dgr+" %":"–"}</dd></dl>
+      <dl><dt>Salg (fra master)</dt><dd>${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd>${kr(b.udg)}</dd><dt class="tot">Dækningsbidrag</dt><dd class="tot ${b.salg&&db<0?"ja":""}">${b.salg?kr(db):"–"}</dd><dt class="tot">Dækningsgrad</dt><dd class="tot ${under?"ja":""}">${b.salg?dgr+" %":"–"}</dd><dt>Forventet dækningsgrad</dt><dd><input id="oko-maal" class="oko-pct" inputmode="decimal" value="${String(maal).replace(".",",")}" aria-label="Forventet dækningsgrad i procent"> %</dd>${under?`<dt class="oko-adv">Under forventet med</dt><dd class="ja">${maal-dgr} %-point</dd>`:""}</dl>
       <dl>${fordelt.length?fordelt.map(([t,v])=>`<dt>${t}</dt><dd>${kr(v)}</dd>`).join(""):`<dt>Ingen udgifter endnu</dt><dd>–</dd>`}</dl>
     </div>
     <div class="oko-rk">
@@ -1607,12 +1609,13 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-opgl]"))ui.opgl=d.open;if(d.matches&&d.matches("details[data-blk]"))ui.blk[d.dataset.blk]=d.open},true);
 document.addEventListener("input",e=>{const q=e.target.closest("[data-scr]");if(q){const v=q.value.replace(",",".");const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const n=parseFloat(v);if(v===""||isNaN(n))delete sc.scr[q.dataset.scr];else sc.scr[q.dataset.scr]=n;q.classList.toggle("has",!!sc.scr[q.dataset.scr]);opdaterScreening();return}
-  if(e.target.id==="oko-forv")return;
+  if(e.target.id==="oko-forv"||e.target.id==="oko-maal")return;
   const pq=e.target.closest("[data-scrpct],[data-scrpris]");if(pq){const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const f=pq.dataset.scrpct?"pct":"pris",k=pq.dataset.scrpct||pq.dataset.scrpris;const v=f==="pct"?pq.value.replace(",","."):pq.value.replace(/\./g,"").replace(",",".");const n=parseFloat(v);sc[f]=sc[f]||{};if(v===""||isNaN(n))delete sc[f][k];else sc[f][k]=f==="pct"?Math.max(0,Math.min(100,n)):n;pq.classList.toggle("has",sc[f][k]!==undefined&&(f==="pris"||!!sc[f][k]));opdaterScreening()}});
 function syncFri(){const s=curSag();sync(s);const y=scrollY;rerender();scrollTo(0,y)}
 document.addEventListener("change",e=>{const t=e.target;
   const fi=t.closest("[data-fri]");if(fi){const [k,l,f]=fi.dataset.fri.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];const L=sc.fri[+k].linjer[+l];if(f==="belob"){const n=parseFloat(fi.value.replace(/\./g,"").replace(",","."));L.belob=isNaN(n)?"":n}else L.tekst=fi.value;if(f==="belob")syncFri();return}
   const fk=t.closest("[data-frik]");if(fk){const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+fk.dataset.frik].navn=fk.value.trim()||"Punkt";syncFri();return}
+  if(t.id==="oko-maal"){const s=curSag(),d=D(s),n=parseFloat(t.value.replace(",","."));d.maalDg=isNaN(n)?30:Math.max(0,Math.min(100,n));d.ny=false;const ok=$("b-okonomi");if(ok)ok.outerHTML=okonomiBox(s);return}
   if(t.id==="oko-forv"){const s=curSag(),d=D(s),v=t.value.replace(/\./g,"").replace(",",".").trim(),n=parseFloat(v);if(v===""||isNaN(n))delete d.forvOmk;else d.forvOmk=n;d.ny=false;const ok=$("b-okonomi");if(ok)ok.outerHTML=okonomiBox(s);return}
   if(t.id==="scr-ret-navn"||t.id==="scr-ret-model"){const s=curSag(),sc=D(s).screeninger[ui.scrOpen];if(!sc)return;
     if(t.id==="scr-ret-navn"){const n=t.value.trim();if(!n){t.value=sc.navn;return}if(n!==sc.navn){D(s).log.unshift({tid:NOW,af:ME,txt:"Master omdøbt: "+sc.navn+" → "+n});sc.navn=n}}
