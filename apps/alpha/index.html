@@ -1002,7 +1002,7 @@ function beregnScr(sc){fixModel(sc);
 }
 function beregn(s){
   const d=D(s);
-  const scrTot=d.screeninger.reduce((a,sc)=>a+beregnScr(sc).total,0);
+  const scrTot=s.parent?0:d.screeninger.reduce((a,sc)=>a+beregnScr(sc).total,0); /* undersager har ingen Master */
   const ueBilag=d.poster.Underleverandører.reduce((a,p)=>a+p[3]*p[4],0);
   const ue=0; /* UE-gebyr lægges ikke længere automatisk på; tastes i masteren */
   const salg=scrTot+ue;
@@ -1116,6 +1116,7 @@ const MAT=[];const MRETUR=[];
 })();
 sager.forEach(sync);
 if(!SERVER)sager.filter(x=>x.parent).forEach(arvFraHoved);
+sager.forEach(x=>{if(x.parent)x.salg=0}); /* undersager har ingen Master; salg ligger på hovedsagen */
 const matPaa=nr=>MAT.filter(x=>x.ud&&x.ud.sag===nr);
 function matSagHTML(s){
   const paa=matPaa(s.nr), ret=MRETUR.filter(r=>r.sag===s.nr);
@@ -1328,7 +1329,7 @@ function thumbColor(i){const c=["#b7c3cb","#c9c2b4","#a9b8b1","#c4c9cf","#bdb3a8
 function afslutTjek(d,s){const u=under(s),egne=[s,...u],afv=egne.reduce((a,x)=>a+BS(x).ekstra.filter(e=>e.st==="Afventer godkendelse").length,0),ikkeAfl=u.filter(x=>!BS(x).afl),ikkeU=egne.filter(x=>BS(x).miljo.svar==="Ikke undersøgt"),paa=matPaa(s.nr);return [
   ["Materiel leveret tilbage",paa.length===0,paa.length+" stk. materiel er ikke leveret tilbage: "+paa.map(x=>x.nr).join(", ")],
   ["Rapporter sendt",d.diverse.rapporter.every(r=>r[4]==="Sendt")&&(d.besig||[]).every(r=>r.status==="Sendt"),[...d.diverse.rapporter.filter(r=>r[4]!=="Sendt").map(r=>r[0]),...(d.besig||[]).filter(r=>r.status!=="Sendt").map(()=>"Besigtigelsesrapport")].join(", ")+" er ikke sendt"],
-  ["Master lavet",d.screeninger.length>0,"Der er ingen master på sagen"],
+  ...(s.parent?[]:[["Master lavet",d.screeninger.length>0,"Der er ingen master på sagen"]]),
   ...(AO_AKTIV?[["Arbejdsordrer afsluttet",d.ao.every(a=>a[4]==="Afsluttet"),d.ao.filter(a=>a[4]!=="Afsluttet").length+" arbejdsordre(r) er ikke afsluttet"]]:[]),
   ["Miljøfarlige stoffer afklaret",ikkeU.length===0,u.length?ikkeU.length+" sted(er) står som \"Ikke undersøgt\": "+ikkeU.map(x=>x.nr).join(", "):"Står som \"Ikke undersøgt\". Vælg Ja eller Nej"],
   (r=>["Miljøfund er rene",r.length===0,r.length+" fund er ikke dokumenteret rent: "+r.join(", ")])(egne.flatMap(x=>BS(x).miljo.svar==="Ja"?BS(x).miljo.fund.filter(f=>!erRent(f)).map(f=>f.stof+(fHvor(f)?" ("+fHvor(f)+")":"")):[])),
@@ -1394,7 +1395,7 @@ function vSag(nr){
   const d=D(s), b=beregn(s);
   /* Private aftaler kan kun ses af sagsejer og driftsupporter (håndhæves også på serveren, når der kommer flere brugere) */
   const maaSePrivat=s.ejer===ME||get(s,"drift")===ME;
-  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]].filter(([id])=>!(s.parent&&id==="b-okonomi"));
+  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]].filter(([id])=>!(s.parent&&(id==="b-okonomi"||id==="b-screening")));
   const dg=b.salg?pct(b.salg-b.udg,b.salg):null;
   return `
   <button class="back" data-route="sager">‹ Sager</button>
@@ -1424,7 +1425,7 @@ function vSag(nr){
   ${miljoBox(s)}
   ${harFugtAO(d)?fugtBox(d):""}
   ${billedBox(s)}
-  ${screeningBox(s,b,dg)}
+  ${s.parent?"":screeningBox(s,b,dg)}
   ${s.parent?"":okonomiBox(s)}
   ${diverseBox(s)}
   ${posterBox(s)}
@@ -1626,15 +1627,15 @@ function fugtBox(d){
   <form class="kform" id="fdatoform" style="grid-template-columns:minmax(0,220px) auto;justify-content:start"><input id="fu-d" placeholder="Dato, fx 16. nov." value="16. nov." aria-label="Dato for ny måling"><button class="btn sm" type="submit">Tilføj måledag</button></form>`:""}
   </section>`;
 }
-function timerHTML(d){
+function timerHTML(d,s){
   if(!d.screeninger.length)return "";
   const scr={},brugt={};
   d.screeninger.forEach(sc=>FAG.forEach(([k])=>{scr[k]=(scr[k]||0)+(+sc.scr[k]||0)}));
-  d.poster.Personale.forEach(p=>{if(p[6]&&p[6].tillaeg)return;const k=fagAf(p);brugt[k]=(brugt[k]||0)+p[3]});
+  [d,...(s?under(s).map(D):[])].forEach(x=>x.poster.Personale.forEach(p=>{if(p[6]&&p[6].tillaeg)return;const k=fagAf(p);brugt[k]=(brugt[k]||0)+p[3]}));
   const rows=FAG.filter(([k])=>scr[k]||brugt[k]);
   if(!rows.length)return "";
   const tal=n=>String(Math.round(n*10)/10).replace(".",",");
-  return `<div class="timer"><h3>Timer brugt mod timer i masteren</h3><ul>${rows.map(([k,l])=>{const s=scr[k]||0,b=brugt[k]||0,over=b>s,w=s?Math.min(100,b/s*100):100;return `<li><span>${l}</span><span class="tbar"><i class="${over?"over":""}" style="width:${w}%"></i></span><span class="num ${over?"ja":""}">${tal(b)} af ${tal(s)} timer${over?(s?` · ${tal(b-s)} over`:" · ikke i master"):""}</span></li>`}).join("")}</ul></div>`;
+  return `<div class="timer"><h3>Timer brugt mod timer i masteren${s&&under(s).length?" (inkl. lejlighederne)":""}</h3><ul>${rows.map(([k,l])=>{const s=scr[k]||0,b=brugt[k]||0,over=b>s,w=s?Math.min(100,b/s*100):100;return `<li><span>${l}</span><span class="tbar"><i class="${over?"over":""}" style="width:${w}%"></i></span><span class="num ${over?"ja":""}">${tal(b)} af ${tal(s)} timer${over?(s?` · ${tal(b-s)} over`:" · ikke i master"):""}</span></li>`}).join("")}</ul></div>`;
 }
 function friHTML(sc){
   const r=beregnScr(sc), fri=sc.fri||(sc.fri=[]);
@@ -1663,7 +1664,7 @@ function screeningBox(s,b,dg){
   return `<section class="box" id="b-screening"><div class="box-h"><h2>Master</h2><button class="link" data-act="nyscr">${ui.nyScr?"Luk":"Ny master"}</button></div>
     ${ui.nyScr?`<form class="newaft" id="scrform" style="flex-direction:row;flex-wrap:wrap;align-items:end"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 200px">Navn<input id="scr-navn" value="Master ${d.screeninger.length+1}" style="border:1px solid var(--line);border-radius:4px;padding:7px 10px"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 220px">Vælg model<select id="scr-model">${MODELLER.map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn pri sm" type="submit">Opret master</button></form>`:""}
     ${d.screeninger.length?`<ul class="scr-list">${list}</ul>`:`<p class="empty">Ingen master endnu. Tryk "Ny master" og vælg, hvilken model du vil bruge.</p>`}
-    ${d.screeninger.length&&d.screeninger.every(sc=>sc.model===FRI)?"":timerHTML(d)}
+    ${d.screeninger.length&&d.screeninger.every(sc=>sc.model===FRI)?"":timerHTML(d,s)}
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
       <dl><dt class="tot">Salgspris i alt</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl><div></div>
     </div>
@@ -1679,7 +1680,7 @@ function acontoHTML(s,b){const d=D(s),A=d.aconto||[],sum=A.reduce((a,x)=>a+(+x.b
     <div class="scr-sum"><dl><dt>Salg${u.length?" (hele sagen inkl. undersager)":""}</dt><dd>${kr(salgAlt)}</dd><dt>Faktureret aconto</dt><dd>${kr2(sum)}</dd><dt class="tot">Mangler at blive faktureret</dt><dd class="tot ${rest<0?"ja":""}">${kr2(rest)}</dd></dl><div></div></div></div>`}
 /* Hovedsag: økonomi samlet for hovedsag og undersager */
 function okoUnder(s){const u=under(s);if(!u.length)return "";
-  const r=[s,...u].map(x=>[x,+x.salg||0,+x.udg||0]),ts=r.reduce((a,x)=>a+x[1],0),tu=r.reduce((a,x)=>a+x[2],0);
+  const r=[s,...u].map(x=>[x,x.parent?0:+x.salg||0,+x.udg||0]),ts=r.reduce((a,x)=>a+x[1],0),tu=r.reduce((a,x)=>a+x[2],0);
   const nv=x=>x.nr===s.nr?"Hovedsagen":esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(x.adr.split(", ").slice(1).join(", ")||x.adr));
   return `<div class="oko-us"><h3>Hele sagen inkl. ${u.length} undersager</h3><div class="tw"><table><thead><tr><th>Sag</th><th class="r">Salg</th><th class="r">Udgifter</th><th class="r">Dækningsbidrag</th><th class="r">Dækningsgrad</th></tr></thead><tbody>
     ${r.map(([x,sa,ud])=>`<tr class="${x.nr===s.nr?"":"go"}" ${x.nr===s.nr?"":`data-sag="${x.nr}"`}><td>${nv(x)}<small class="sm-blk num">${x.nr}</small></td><td class="r num">${sa?kr(sa):"–"}</td><td class="r num">${ud?kr(ud):"–"}</td><td class="r num">${sa?kr(sa-ud):"–"}</td><td class="r num">${sa?pct(sa-ud,sa)+" %":"–"}</td></tr>`).join("")}
