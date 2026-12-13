@@ -553,6 +553,9 @@ svg.skitse{display:block;width:100%;height:auto;background:#fff;touch-action:non
 tr.mret td{color:var(--muted)}
 @media (max-width:900px){.kform.udl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .frik{border-bottom:1px solid var(--line2)}
+.frik-pil{background:none;border:0;cursor:pointer;color:var(--muted);font-size:14px;padding:4px 2px;width:20px}
+.frik:not(.aab) .frik-h{border-bottom:0}
+.frik-ant{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.frik-ant:hover{color:var(--blue)}
 .frik-h{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--hover);border-bottom:1px solid var(--line2)}
 .frik-n{flex:1;font-weight:600;font-size:14.5px;border:1px solid transparent;border-radius:4px;padding:5px 8px;background:transparent;color:var(--fg);min-width:0}
 .frik-n:hover,.frik-n:focus{border-color:var(--line);background:var(--surface)}
@@ -1308,9 +1311,9 @@ function friHTML(sc){
   const fmt=v=>v===""||v==null?"":(+v).toLocaleString("da-DK",{maximumFractionDigits:2});
   return `<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><label class="scr-ret">Navn<input id="scr-ret-navn" value="${esc(sc.navn)}"></label>${sc.model===FRI?`<span class="sub">Model: ${esc(sc.model)}</span>`:`<label class="scr-ret">Model<select id="scr-ret-model">${MODELLER.filter(m=>m!==FRI).map(m=>`<option ${m===sc.model?"selected":""}>${esc(m)}</option>`).join("")}</select></label>`}</div>
     <p class="obs">Opret dine egne kasser, fx "Nedrivning" eller "Udtørring", og skriv beløbene ind selv. Beløb er ekskl. moms.</p>
-    ${fri.map((k,ki)=>`<div class="frik"><div class="frik-h"><input class="frik-n" data-frik="${ki}" value="${esc(k.navn)}" aria-label="Navn på kasse"><span class="num">${kr(friSum(k))}</span><button class="link" data-frikdel="${ki}">${ui.frikDel===ki?"Bekræft sletning":"Slet kasse"}</button></div>
-      <div class="tw"><table><thead><tr><th>Beskrivelse</th><th class="r">Beløb</th><th></th></tr></thead><tbody>${k.linjer.map((l,li)=>`<tr><td><input class="fri-t" data-fri="${ki}.${li}.tekst" value="${esc(l.tekst)}" placeholder="Hvad dækker beløbet" aria-label="Beskrivelse"></td><td class="r"><input class="qty fri-b ${l.belob!==""?"has":""}" inputmode="decimal" data-fri="${ki}.${li}.belob" value="${fmt(l.belob)}" placeholder="0" aria-label="Beløb"></td><td class="r"><button class="link" data-fridel="${ki}.${li}">Fjern</button></td></tr>`).join("")}</tbody></table></div>
-      <div class="pad" style="padding-top:6px;padding-bottom:10px"><button class="link" data-frilinje="${ki}">Tilføj linje</button></div></div>`).join("")}
+    ${fri.map((k,ki)=>{const ab=!!(ui.friOpen||{})[ui.scrOpen+"."+ki];return `<div class="frik${ab?" aab":""}"><div class="frik-h"><button type="button" class="frik-pil" data-friktog="${ki}" aria-expanded="${ab}" aria-label="${ab?"Fold kassen sammen":"Fold kassen ud"}">${ab?"▾":"▸"}</button><input class="frik-n" data-frik="${ki}" value="${esc(k.navn)}" aria-label="Navn på kasse">${ab?"":`<button type="button" class="frik-ant" data-friktog="${ki}">${k.linjer.filter(l=>l.tekst||l.belob!=="").length} linjer</button>`}<span class="num">${kr(friSum(k))}</span><button class="link" data-frikdel="${ki}">${ui.frikDel===ki?"Bekræft sletning":"Slet kasse"}</button></div>
+      ${ab?`<div class="tw"><table><thead><tr><th>Beskrivelse</th><th class="r">Beløb</th><th></th></tr></thead><tbody>${k.linjer.map((l,li)=>`<tr><td><input class="fri-t" data-fri="${ki}.${li}.tekst" value="${esc(l.tekst)}" placeholder="Hvad dækker beløbet" aria-label="Beskrivelse"></td><td class="r"><input class="qty fri-b ${l.belob!==""?"has":""}" inputmode="decimal" data-fri="${ki}.${li}.belob" value="${fmt(l.belob)}" placeholder="0" aria-label="Beløb"></td><td class="r"><button class="link" data-fridel="${ki}.${li}">Fjern</button></td></tr>`).join("")}</tbody></table></div>
+      <div class="pad" style="padding-top:6px;padding-bottom:10px"><button class="link" data-frilinje="${ki}">Tilføj linje</button></div>`:""}</div>`}).join("")}
     ${fri.length?"":`<p class="empty">Ingen kasser endnu. Tilføj den første herunder.</p>`}
     <form class="kform" id="frikform" style="grid-template-columns:minmax(0,1fr) auto"><input id="frik-n" placeholder="Navn på ny kasse, fx Nedrivning" aria-label="Navn på ny kasse"><button class="btn pri sm" type="submit">Tilføj kasse</button></form>
     <div class="scr-sum"><dl><dt>Kasser i alt</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div><span id="ss-s" hidden></span></div>`;
@@ -1477,7 +1480,7 @@ document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
-  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")){ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.nyUdl=false;ui.udlNr="";ui.retur=null}
+  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")){ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
@@ -1546,9 +1549,10 @@ document.addEventListener("click",e=>{
   const bk=t.closest("[data-bkat]"); if(bk){ui.bkat=bk.dataset.bkat;rerender();return}
   const mr=t.closest("[data-retur]"); if(mr){const nr=mr.dataset.retur;if(ui.retur!==nr){ui.retur=nr;mr.textContent="Bekræft retur";return}matRetur(nr);return}
   const ml=t.closest("[data-udl]"); if(ml){ui.nyUdl=true;ui.udlNr=ml.dataset.udl;rerender();const f=$("udlform");f&&f.scrollIntoView({block:"nearest"});return}
+  const ftg=t.closest("[data-friktog]"); if(ftg){const k=ui.scrOpen+"."+ftg.dataset.friktog;ui.friOpen=ui.friOpen||{};ui.friOpen[k]=!ui.friOpen[k];const y=scrollY;rerender();scrollTo(0,y);return}
   const fl=t.closest("[data-frilinje]"); if(fl){const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+fl.dataset.frilinje].linjer.push({tekst:"",belob:""});const y=scrollY;rerender();scrollTo(0,y);return}
   const fdl=t.closest("[data-fridel]"); if(fdl){const [k,l]=fdl.dataset.fridel.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+k].linjer.splice(+l,1);const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
-  const fkd=t.closest("[data-frikdel]"); if(fkd){const k=+fkd.dataset.frikdel;if(ui.frikDel!==k){ui.frikDel=k;fkd.textContent="Bekræft sletning";return}const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri.splice(k,1);ui.frikDel=null;const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
+  const fkd=t.closest("[data-frikdel]"); if(fkd){const k=+fkd.dataset.frikdel;if(ui.frikDel!==k){ui.frikDel=k;fkd.textContent="Bekræft sletning";return}const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri.splice(k,1);ui.frikDel=null;ui.friOpen={};const y=scrollY;rerender();scrollTo(0,y);syncFri();return}
   const ac=t.closest("[data-act]"); if(ac){const a=ac.dataset.act;
     if(a==="mfilt"){ui.mf=!ui.mf;rerender();return}
     if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
@@ -1621,7 +1625,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     const i=sager.findIndex(x=>x.nr===p.nr);sager.splice(i+1+under(p).length,0,s);const d=D(s);d.f.tlf=$("u-tlf").value.trim();d.f.afdeling=get(p,"afdeling");d.bs=nyBs();d.ny=false;
     D(p).log.unshift({tid:NOW,af:ME,txt:"Undersag oprettet: "+nr+" ("+adr+")"});ui.nyU=false;rerender();toast("Undersag "+nr+" er oprettet.");return}
   if(f.id==="nyform"){opret(e);return}
-  if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
+  if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});(ui.friOpen=ui.friOpen||{})[ui.scrOpen+"."+(sc.fri.length-1)]=true;D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
   if(f.id==="udlform"){matUdlaan();return}
   if(f.id==="matform"){const nr=$("m-nr").value.trim().toUpperCase(),type=$("m-type").value.trim(),model=$("m-model").value.trim()||type;
     if(!nr||!type){toast("Skriv nr. og type.");return}if(MAT.some(x=>x.nr===nr)){toast(nr+" findes allerede.");return}
