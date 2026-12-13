@@ -575,7 +575,7 @@ svg.skitse{display:block;width:100%;height:auto;background:#fff;touch-action:non
 /* Runde 14 */
 .stofadv{display:inline-block;margin-top:6px;padding:4px 10px;border:1px solid #dc9a91;background:#f8dfdb;color:#962c22;border-radius:4px;font-size:13.5px;text-align:left;cursor:pointer;font-family:inherit}
 .stofadv b{font-weight:600}
-.stofadv.ingen{border-color:#9cc9a8;background:#e1f1e5;color:#24683a}
+.stofadv .adv-rent{color:#24683a}.stofadv.rent{border-color:#9cc9a8;background:#e1f1e5;color:#24683a}.stofadv.ingen{border-color:#9cc9a8;background:#e1f1e5;color:#24683a}
 /* Runde 15: fugt redigering */
 .fugt-t input{border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--surface);font-size:13.5px;min-width:0;width:100%}
 .fugt-t input.fp{min-width:170px}
@@ -1351,8 +1351,9 @@ function rensHTML(s,f,i){const r=f.rens||{},docs=r.dok||[],kv=D(s).diverse.dok.f
       <label class="link">Upload ny fil fra computer eller telefon<input type="file" data-rensup="${i}" accept="${DOK_ACCEPT}" hidden></label><small id="rens-st-${i}"></small>
       <span class="rens-l">Eller vælg fra Diverse – Dokumenter</span>${kv.length?`<ul>${kv.map(x=>`<li><span>${esc(x[0])}</span><small>${esc(x[1]||"")}${x[3]?" · "+esc(x[3]):""}</small><button class="link" data-rensdok="${i}" data-id="${esc(x[4]||"")}" data-navn="${esc(x[0])}">Vælg</button></li>`).join("")}</ul>`:`<p class="sub">Der er ingen dokumenter under Diverse – Dokumenter endnu.</p>`}</div>`:`<div class="rens-add"><button class="link" data-rensved="${i}">Vedhæft fil</button></div>`}</div>
   <div class="rens-b">${erRent(f)?`<p><b>Rent</b> · bekræftet af ${esc(r.af)} ${esc(r.tid||dk(r.dato))}</p><button class="link" data-rensfortryd="${i}">Fortryd</button>`:`<button class="btn pri sm" data-rensok="${i}" ${docs.length?"":"disabled"}>Bekræft at stedet er rent</button>${docs.length?"":`<small class="sub">Vedhæft dokumentation først.</small>`}`}</div></div>`}
-function stofAdv(s){const m=new Map();[s,...under(s)].forEach(x=>{const mi=BS(x).miljo;if(mi.svar==="Ja")(mi.fund.length?mi.fund:[{stof:"Miljøfarlige stoffer",hvor:""}]).forEach(f=>{if(!m.has(f.stof))m.set(f.stof,[]);const hv=(x.nr!==s.nr?x.adr.split(", ").slice(1).join(", ")+": ":"")+fHvor(f);m.get(f.stof).push(erRent(f)?(hv?hv+" – rent":"rent"):hv)})});
-  return m.size?`<button class="stofadv" data-jump="b-miljo"><b>Miljøfarlige stoffer:</b> ${[...m.entries()].map(([k,v])=>`${esc(k)}${v.filter(Boolean).length?" ("+esc(v.filter(Boolean).join("; "))+")":""}`).join(" · ")}</button>`
+function stofAdv(s){const m=new Map();[s,...under(s)].forEach(x=>{const mi=BS(x).miljo;if(mi.svar==="Ja")(mi.fund.length?mi.fund:[{stof:"Miljøfarlige stoffer",hvor:""}]).forEach(f=>{const r=erRent(f),key=f.stof+"|"+r;if(!m.has(key))m.set(key,{stof:f.stof,rent:r,l:[]});m.get(key).l.push((x.nr!==s.nr?x.adr.split(", ").slice(1).join(", ")+": ":"")+fHvor(f))})});
+  const g=[...m.values()].sort((a,b)=>a.rent-b.rent),alle=g.length&&g.every(x=>x.rent);
+  return m.size?`<button class="stofadv ${alle?"rent":""}" data-jump="b-miljo"><b>Miljøfarlige stoffer:</b> ${g.map(x=>`<span class="${x.rent?"adv-rent":""}">${esc(x.stof)}${x.l.filter(Boolean).length?" ("+esc(x.l.filter(Boolean).join("; "))+")":""}${x.rent?" – Rent":""}</span>`).join(" · ")}</button>`
     :[s,...under(s)].every(x=>BS(x).miljo.svar==="Nej")?`<button class="stofadv ingen" data-jump="b-miljo"><b>Ingen miljøfarlige stoffer</b></button>`:""}
 function miljoTxt(b){const m=b.miljo||{svar:"Ikke undersøgt",fund:[]};return m.svar==="Ja"?`<span class="miljo-ja">${[...new Set(m.fund.map(f=>f.stof))].join(", ")||"Ja"}</span>`:m.svar==="Nej"?"Intet fundet":`<span class="muted">Ikke undersøgt</span>`}
 function opgListe(u){
