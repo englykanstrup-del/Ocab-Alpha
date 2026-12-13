@@ -168,6 +168,13 @@ td small{color:var(--muted);font-size:13px}
 .newaft{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line2);background:var(--hover)}
 .newaft select,.newaft textarea{border:1px solid var(--line);border-radius:4px;padding:7px 10px;background:var(--surface)}
 .newaft textarea{min-height:70px;resize:vertical}
+.aft-fr{display:flex;gap:8px;flex-wrap:wrap}.aft-fr select{flex:0 1 220px}
+.aft .aft-k{font-size:13px;color:var(--muted);margin-top:2px}
+.aft li.aft-ret{padding:0}.aft li.aft-ret .newaft{border-bottom:0}
+.aft-fra{border-bottom:1px solid var(--line2);background:var(--hover)}
+.aft-fra summary{padding:8px 16px;font-size:13px;color:var(--muted);cursor:pointer}
+.aft-fra .aft{max-height:220px}.aft-fra .aft li{padding:8px 16px}.aft-fra .aft p{color:var(--muted);font-size:14px}
+.aft-egne{padding:8px 16px 0;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .sumline{display:flex;gap:6px 24px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line2);font-size:14.5px}
 .sumline b{font-variant-numeric:tabular-nums}
 .pics{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer}
@@ -691,7 +698,7 @@ const AO_AKTIV=false;
 const KUNDER=["Tryg","TopDanmark","Alm. Brand","Codan","Frederiksberg Kommune","Boligselskabet AKB","Privat"];
 const SKADER=["Vandskade","Brandskade","Stormskade","Kloakskade","Skimmel","Oversvømmelse","Andet"];
 const EJERE=SERVER?[ME]:[ME,"Mette Bach","Lars Krog"];
-const KATS=["Årsag","Omfang","Udført arbejde","Tiltag","Andet","Privat"];
+const KATS=["Årsag","Omfang","Udført arbejde","Tiltag","Beboer","Andet","Privat"];
 const BKATS=["Oversigt","Skade","Årsag","Udført arbejde"];
 /* Faner der ikke vises mere; gamle poster beholdes og vises kun hvis der er nogen */
 const PSKJULT=["Køretøjsomkostninger","Lageromkostninger"];
@@ -1349,12 +1356,29 @@ function kvBox(s,key,extraCls="",extra=""){
   if(key==="vigtig"){const v=get(s,"vigtig"),h=s.parent?find(s.parent):null,hv=h?get(h,"vigtig"):"";return `<section class="box vig-box" id="b-vigtig"><div class="box-h"><h2>${b.t}</h2><span class="sub">${s.parent?"For denne lejlighed":b.sub} · <button class="link" data-edit="vigtig">Redigér</button></span></div>${hv?`<div class="vig-h"><small>Fra hovedsagen ${h.nr}</small><p class="vig-txt">${esc(hv)}</p></div>`:""}${v?`<p class="vig-txt">${esc(v)}</p>`:`<p class="empty">Ingen vigtig information${s.parent?" for lejligheden":""}. Skriv fx om hund, nøgle eller adgang.</p>`}</section>`}
   return `<section class="box ${extraCls}" id="b-${key}">${head}<dl class="kv">${b.f.map(([k,l,t])=>{let v=get(s,k);if(k==="status")v=ST[v];return `<dt>${l}</dt><dd class="${t==="jn"&&v==="Ja"&&k!=="tilbage"?"ja":(k==="tilbage"&&v==="Nej"?"ja":"")}">${v?esc(v).replace(/\n/g,"<br>"):'<span class="none">–</span>'}</dd>`}).join("")}</dl>${extra}</section>`;
 }
+const lejl=x=>{const t=x.adr.split(", ").slice(1).join(", ")||x.adr;return t.charAt(0).toUpperCase()+t.slice(1)};
+function aftLi(a,o={}){return `<li><div class="h"><span><b>${esc(a.kat)}</b>${a.rum?" · "+esc(a.rum):""} · af ${esc(a.af)}${o.fra?` · <button class="link" data-sag="${o.fra.nr}">${esc(lejl(o.fra))}</button>`:""}</span><span class="num">${a.tid}${a.ret?` · rettet ${a.ret.tid}`:""}</span></div><p>${esc(a.txt)}</p>${a.kat==="Privat"?'<span class="priv">Kun synlig for sagsejer og driftsupporter</span>':""}${o.i!=null&&a.af===ME?`<span class="aft-k"><button class="link" data-aftret="${o.i}">Ret</button> · <button class="link" data-aftdel="${o.i}">${ui.aftDel===o.i?"Bekræft sletning":"Slet"}</button></span>`:""}</li>`}
+function aftForm(d,a,i){const k=a?a.kat:(KATS.includes(ui.kat)?ui.kat:KATS[0]),rl=[...new Set([...(d.rum||[]).filter(r=>r!=="Uden rum"),a&&a.rum].filter(Boolean))];
+  return `<form class="newaft" id="aftform" ${i!=null?`data-i="${i}"`:""}><div class="aft-fr"><select id="aft-kat" aria-label="Kategori">${KATS.map(x=>`<option ${x===k?"selected":""}>${x}</option>`).join("")}</select><select id="aft-rum" aria-label="Rum"><option value="">Intet rum</option>${rl.map(r=>`<option ${a&&a.rum===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div><textarea id="aft-txt" placeholder="Skriv aftalen …" aria-label="Tekst">${a?esc(a.txt):""}</textarea><div class="actions"><button class="btn pri sm" type="submit">${a?"Gem ændring":"Gem aftale"}</button>${a?'<button class="link" type="button" data-aftret="">Annullér</button>':""}</div></form>`}
+function aftBox(s,d,maaSe){const ok=a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSe);
+  const us=s.parent?[]:under(s),katF=["Alle",...(us.length?["Undersager"]:[]),...KATS];if(!katF.includes(ui.kat))ui.kat="Alle";
+  let liste;
+  if(ui.kat==="Undersager"){const alle=us.flatMap(x=>D(x).aftaler.filter(a=>a.kat!=="Privat"||maaSe).map(a=>[a,x])).sort((p,q)=>String(q[0].tid).localeCompare(String(p[0].tid)));
+    liste=alle.length?`<ul class="aft">${alle.map(([a,x])=>aftLi(a,{fra:x})).join("")}</ul>`:`<p class="empty">Ingen aftaler på undersagerne endnu.</p>`}
+  else{const egne=d.aftaler.map((a,i)=>[a,i]).filter(([a])=>ok(a)).reverse();
+    liste=egne.length?`<ul class="aft">${egne.map(([a,i])=>ui.aftRet===i?`<li class="aft-ret">${aftForm(d,a,i)}</li>`:aftLi(a,{i})).join("")}</ul>`:`<p class="empty">Ingen aftaler${ui.kat==="Alle"?"":" under "+ui.kat}${s.parent?" på denne lejlighed":""} endnu.</p>`}
+  const p=s.parent&&find(s.parent),fra=p?D(p).aftaler.filter(ok).slice().reverse():[];
+  return `<section class="box" id="b-aftaler"><div class="box-h"><h2>Sagsaftaler</h2><button class="link" data-act="nyaft">${ui.nyAft?"Luk":"Ny aftale"}</button></div>
+      <div class="cats"><div class="seg" role="group" aria-label="Kategori">${katF.map(k=>`<button data-kat="${k}" class="${ui.kat===k?"on":""}">${k}</button>`).join("")}</div></div>
+      ${ui.nyAft&&ui.kat!=="Undersager"?aftForm(d):""}
+      ${p&&fra.length?`<details class="aft-fra" ${ui.aftFraLuk?"":"open"}><summary>Fra hovedsagen <button class="link" data-sag="${p.nr}">${p.nr}</button> · ${fra.length}</summary><ul class="aft">${fra.map(a=>aftLi(a)).join("")}</ul></details><div class="aft-egne">For denne lejlighed</div>`:""}
+      ${liste}
+    </section>`}
 function vSag(nr){
   const s=find(nr); if(!s) return `<p>Sagen findes ikke.</p>`;
   const d=D(s), b=beregn(s);
   /* Private aftaler kan kun ses af sagsejer og driftsupporter (håndhæves også på serveren, når der kommer flere brugere) */
   const maaSePrivat=s.ejer===ME||get(s,"drift")===ME;
-  const aft=d.aftaler.filter(a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSePrivat)).slice().reverse();
   const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]].filter(([id])=>!(s.parent&&id==="b-okonomi"));
   const dg=b.salg?pct(b.salg-b.udg,b.salg):null;
   return `
@@ -1376,11 +1400,7 @@ function vSag(nr){
   ${!s.parent&&(under(s).length||ui.nyU)?undersagBox(s):""}
   ${s.parent?bsBox(s):""}
   <div class="${AO_AKTIV?"cols2":""}">
-    <section class="box" id="b-aftaler"><div class="box-h"><h2>Sagsaftaler</h2><button class="link" data-act="nyaft">${ui.nyAft?"Luk":"Ny aftale"}</button></div>
-      <div class="cats"><div class="seg" role="group" aria-label="Kategori">${["Alle",...KATS].map(k=>`<button data-kat="${k}" class="${ui.kat===k?"on":""}">${k}</button>`).join("")}</div></div>
-      ${ui.nyAft?`<form class="newaft" id="aftform"><select id="aft-kat" aria-label="Kategori">${KATS.map(k=>`<option ${ui.kat===k?"selected":""}>${k}</option>`).join("")}</select><textarea id="aft-txt" placeholder="Skriv aftalen …" aria-label="Tekst"></textarea><div class="actions"><button class="btn pri sm" type="submit">Gem aftale</button></div></form>`:""}
-      ${aft.length?`<ul class="aft">${aft.map(a=>`<li><div class="h"><span><b>${a.kat}</b> · af ${esc(a.af)}</span><span class="num">${a.tid}</span></div><p>${esc(a.txt)}</p>${a.kat==="Privat"?'<span class="priv">Kun synlig for sagsejer og driftsupporter</span>':""}</li>`).join("")}</ul>`:`<p class="empty">Ingen aftaler${ui.kat==="Alle"?"":" under "+ui.kat} endnu.</p>`}
-    </section>
+    ${aftBox(s,d,maaSePrivat)}
     ${AO_AKTIV?`<section class="box" id="b-ao"><div class="box-h"><h2>Arbejdsordrer</h2><button class="link" data-later>Ny arbejdsordre</button></div>
       ${d.ao.length?`<ul class="aft">${d.ao.slice().reverse().map(a=>`<li><div class="h"><span><b class="num">${a[0]}</b> · ${a[1]}</span>${st(a[5],a[4])}</div><p>${a[2]==="–"?"Ingen medarbejder endnu":a[2]} · ${a[3]}</p></li>`).join("")}</ul>`:`<p class="empty">Ingen arbejdsordrer endnu.</p>`}
     </section>`:""}
@@ -1866,7 +1886,9 @@ document.addEventListener("click",e=>{
   const fd=t.closest("[data-feed]"); if(fd){ui.feed=fd.dataset.feed;rerender();return}
   const ed=t.closest("[data-edit]"); if(ed){ui.edit=ed.dataset.edit;rerender();const f=document.querySelector(`[data-box="${ui.edit}"] input, [data-box="${ui.edit}"] textarea, [data-box="${ui.edit}"] select`);f&&f.focus({preventScroll:true});return}
   if(t.closest("[data-cancel]")){ui.edit=null;rerender();return}
-  const kt=t.closest("[data-kat]"); if(kt){ui.kat=kt.dataset.kat;rerender();return}
+  const kt=t.closest("[data-kat]"); if(kt){ui.kat=kt.dataset.kat;ui.aftRet=null;const y=scrollY;rerender();scrollTo(0,y);return}
+  const ar=t.closest("[data-aftret]");if(ar){ui.aftRet=ar.dataset.aftret===""?null:+ar.dataset.aftret;ui.nyAft=false;const y=scrollY;rerender();scrollTo(0,y);const ta=$("aft-txt");if(ta)ta.focus({preventScroll:true});return}
+  const ad=t.closest("[data-aftdel]");if(ad){const i=+ad.dataset.aftdel;if(ui.aftDel!==i){ui.aftDel=i;ad.textContent="Bekræft sletning";return}const d=D(curSag()),a=d.aftaler[i];ui.aftDel=null;if(!a||a.af!==ME)return;d.aftaler.splice(i,1);d.log.unshift({tid:NOW,af:ME,txt:"Sagsaftale slettet ("+a.kat+"): "+a.txt.slice(0,60)});const y=scrollY;rerender();scrollTo(0,y);toast("Aftalen er slettet.");return}
   const dt=t.closest("[data-dtab]"); if(dt){ui.dtab=dt.dataset.dtab;rerender();return}
   const pt=t.closest("[data-ptab]"); if(pt){ui.ptab=pt.dataset.ptab;ui.nyPost=false;ui.postRet=null;ui.postDel=null;const y=scrollY;rerender();scrollTo(0,y);return}
   const so2=t.closest("[data-scropen]"); if(so2){const i=+so2.dataset.scropen;ui.scrOpen=ui.scrOpen===i?null:i;ui.blk={};rerender();return}
@@ -1909,7 +1931,7 @@ document.addEventListener("click",e=>{
     if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
     if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne",fmi:"",fmat:"",fus:""});render()}
-    if(a==="nyaft"){ui.nyAft=!ui.nyAft;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
+    if(a==="nyaft"){ui.nyAft=!ui.nyAft;if(ui.kat==="Undersager")ui.kat="Alle";ui.aftRet=null;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
     if(a==="nyk"){ui.nyK=!ui.nyK;rerender();const k=$("k-navn");k&&k.focus({preventScroll:true})}
     if(a==="log"){ui.log=!ui.log;rerender()}
     if(a==="afslut"){ui.afslut=!ui.afslut;rerender()}
@@ -1998,7 +2020,9 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     if(kost===""){toast("Skriv kostprisen pr. dag.");$("m-kost").focus();return}
     MAT.push({nr,type,model,kost,salg,ud:null});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
   if(f.dataset.box){gemBoks(f);return}
-  if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag());d.aftaler.push({kat:$("aft-kat").value,af:ME,tid:NOW,txt:tx});d.log.unshift({tid:NOW,af:ME,txt:"Ny sagsaftale ("+$("aft-kat").value+")"});ui.nyAft=false;rerender();toast("Aftalen er gemt.");return}
+  if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag()),kat=$("aft-kat").value,rum=$("aft-rum").value;
+    if(f.dataset.i!=null){const a=d.aftaler[+f.dataset.i];if(!a||a.af!==ME)return;Object.assign(a,{kat,rum,txt:tx,ret:{af:ME,tid:NOW}});d.log.unshift({tid:NOW,af:ME,txt:"Sagsaftale rettet ("+kat+")"});ui.aftRet=null;const y=scrollY;rerender();scrollTo(0,y);toast("Aftalen er rettet.");return}
+    const a={kat,af:ME,tid:NOW,txt:tx};if(rum)a.rum=rum;d.aftaler.push(a);d.log.unshift({tid:NOW,af:ME,txt:"Ny sagsaftale ("+kat+(rum?", "+rum:"")+")"});ui.nyAft=false;const y=scrollY;rerender();scrollTo(0,y);toast("Aftalen er gemt.");return}
   if(f.id==="scrform"){const d=D(curSag());const sc={navn:$("scr-navn").value.trim()||"Master "+(d.screeninger.length+1),model:$("scr-model").value,scr:{},mange:false};if(sc.model===FRI)sc.fri=[];d.screeninger.push(sc);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Master oprettet: "+sc.navn+" ("+sc.model+")"});ui.nyScr=false;ui.scrOpen=d.screeninger.length-1;ui.blk={};rerender();return}
   if(f.id==="nform"){const n=$("n-n").value.trim();if(!n){$("n-n").focus();return}const d=D(curSag());d.noegler.push([n,$("n-h").value.trim()||"–",$("n-w").value.trim(),IDAG(),"Ude",$("n-b").value.trim()]);d.log.unshift({tid:NOW,af:ME,txt:"Nøgle tilføjet: "+n});ui.nyN=false;rerender();return}
   if(f.id==="kform"){const n=$("k-navn").value.trim();if(!n){$("k-navn").focus();return}const d=D(curSag());d.kontakter.push([n,$("k-rolle").value.trim(),$("k-tlf").value.trim(),$("k-mail").value.trim()]);d.log.unshift({tid:NOW,af:ME,txt:"Skadeskontakt tilføjet: "+n});ui.nyK=false;rerender();return}
