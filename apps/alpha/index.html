@@ -450,6 +450,12 @@ td small{color:var(--muted);font-size:13px}
 /* Runde 12 */
 .muted{color:var(--muted)}
 .miljo-ja{color:#962c22;font-weight:600}
+.kform.miljo-f{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.kform.miljo-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.kform.miljo-f .k2{grid-column:span 2}
+.kform.miljo-f select,.kform.miljo-f input{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px;min-width:0;height:36px;box-sizing:border-box}
+.kform.miljo-f .btn{justify-self:start}
+@media (max-width:900px){.kform.miljo-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kform.miljo-f .k2{grid-column:1/-1}}
 .opgl{border-top:1px solid var(--line2)}
 .opgl summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;list-style:none}
 .opgl summary::-webkit-details-marker{display:none}
@@ -649,6 +655,14 @@ const AOREG={
  "AO-2026-0233":{timer:1.5,mat:[["Stikkontakt, hvid",2],["Samledåse",1],["Installationskabel 1,5 mm², m",4]]},
  "AO-2026-0228":{timer:3,mat:[["Dørkarm, fyr",1],["Skruer 5x70, pk.",1],["Akrylfuge, patron",1]]},
  "AO-2026-0241":{timer:2.5,mat:[["Grunder, l",2],["Maling glans 25, l",3],["Afdækningstape, rl.",2]]}};
+const BYGDEL=["Væg","Gulv","Loft","Tag","Rør","Vindue","Dør","Facade","Andet"];
+/* Fund: hvad (materiale), rum, del (væg/gulv/loft …). Ældre fund har kun "hvor" */
+const fHvor=f=>[f.hvad,f.rum,f.del&&f.del.toLowerCase()].filter(Boolean).join(", ")||f.hvor||"";
+/* Rapporter og dokumenter på sagen (og hovedsagen), som kan vælges som kilde */
+function kildeValg(s){const h=s.parent?find(s.parent):s,l=[];[s,...(h!==s?[h]:[])].forEach(x=>{const d=D(x);
+  (d.besig||[]).forEach(r=>l.push({t:"Besigtigelsesrapport "+dk(r.dato)+(x!==s?" (hovedsag)":""),ref:"rap-"+x.nr+"~"+r.id}));
+  (d.rapporter||[]).forEach(r=>l.push({t:r[0]+" "+r[3]+(x!==s?" (hovedsag)":"")}));
+  (d.dok||[]).forEach(f=>l.push({t:f[0]+(x!==s?" (hovedsag)":"")}))});return l}
 const STOFFER=["Asbest","PCB","Bly","Klorparaffiner","Tjærestoffer (PAH)","Andet"];
 const TODAY=DAG_ISO;
 const IDAG=()=>kort(TODAY);
@@ -747,7 +761,7 @@ const detaljer={"2026-0139":{
  aoU("2026-0124-02",[["AO-2026-0233","Ekstra: stikkontakter i gang","Ali R.","12. nov. 09.00","Afsluttet","ok"],["AO-2026-0241","Maling af gang","Sara K.","14. nov. 08.00","Afsluttet","ok"]]);
  set("2026-0124-01",{fag:{Gulve:{st:U,udf:"2026-10-30",aff:"Forurenet affald"},Loft:U,Tapet:K,Lister:U,Køkken:I,Badeværelse:{st:U,udf:"2026-11-06",aff:"Forurenet affald"},Løsøre:U,Slutrengøring:{st:U,udf:"2026-11-09"}},vvs:"Ja",el:"Ja",adgang:"Ja",varslet:"Ja",afl:"2026-11-10",miljo:{svar:"Nej",fund:[]},ekstra:[{besk:"Ny dørkarm til badeværelse",dato:"5. nov.",ao:"AO-2026-0228",timer:3,mat:[["Dørkarm, fyr",1,"ao"],["Skruer 5x70, pk.",1,"ao"],["Akrylfuge, patron",1,"ao"]],iht:"Ja",godk:"AKB, Kim Holt",st:"Godkendt"}]},{tlf:"22 41 90 13"});
  set("2026-0124-02",{fag:{Gulve:{st:U,udf:"2026-11-04"},Loft:I,Tapet:{st:G,frist:"2026-11-18",plan:"2026-11-14"},Lister:{st:P,frist:"2026-11-20",plan:"2026-11-19"},Køkken:I,Badeværelse:{st:M,udf:"2026-11-12",bem:"Fuger skal kontrolleres"},Løsøre:U,Slutrengøring:{st:P,frist:"2026-11-24"}},vvs:"Ja",el:"Nej",adgang:"Ja",varslet:"Ja",miljo:{svar:"Nej",fund:[]},ekstra:[{besk:"Skift af 2 stikkontakter i gang",dato:"12. nov.",ao:"",timer:1.5,mat:[],matb:"Nej",iht:"Ikke vurderet",godk:"",st:"Afventer godkendelse"}]},{tlf:"31 77 02 48"});
- set("2026-0124-03",{fag:{Gulve:{st:G,frist:"2026-11-12",aff:"Forurenet affald",bem:"Venter på container"},Loft:I,Tapet:I,Lister:I,Køkken:I,Badeværelse:I,Løsøre:{st:G,frist:"2026-11-19",aff:"Alm. affald"},Slutrengøring:{st:P,frist:"2026-11-25"}},vvs:"Ingen tiltag",el:"Ja",adgang:"Ja",varslet:"Ja",miljo:{svar:"Ja",fund:[{stof:"Asbest",hvor:"Flydespartel i kælderrum 5",kilde:"Prøve, rapport 2026-2125"},{stof:"PCB",hvor:"Fuger ved kældervindue",kilde:"Mistanke, ikke prøvetaget"}]}});
+ set("2026-0124-03",{fag:{Gulve:{st:G,frist:"2026-11-12",aff:"Forurenet affald",bem:"Venter på container"},Loft:I,Tapet:I,Lister:I,Køkken:I,Badeværelse:I,Løsøre:{st:G,frist:"2026-11-19",aff:"Alm. affald"},Slutrengøring:{st:P,frist:"2026-11-25"}},vvs:"Ingen tiltag",el:"Ja",adgang:"Ja",varslet:"Ja",miljo:{svar:"Ja",fund:[{stof:"Asbest",hvad:"Flydespartel",rum:"Kælderrum 5",del:"Gulv",kilde:"Prøve, rapport 2026-2125"},{stof:"PCB",hvad:"Fuger",rum:"Kælder",del:"Vindue",kilde:"Mistanke, ikke prøvetaget"}]}});
  set("2026-0124-04",{fag:{Gulve:{st:P,frist:"2026-11-28"},Loft:{st:P,frist:"2026-11-21"},Tapet:{st:P,frist:"2026-11-28"},Lister:{st:P,frist:"2026-12-02"},Køkken:I,Badeværelse:I,Løsøre:"Ikke sat",Slutrengøring:{st:P,frist:"2026-12-04"}},adgang:"Nej",varslet:"Nej"});
  set("2026-0124-05",{fag:{Gulve:{st:U,udf:"2026-10-28",aff:"Forurenet affald"},Loft:I,Tapet:{st:G,frist:"2026-11-17"},Lister:I,Køkken:I,Badeværelse:I,Løsøre:I,Slutrengøring:{st:P,frist:"2026-11-21"}},vvs:"Ingen tiltag",el:"Ingen tiltag",adgang:"Ja",varslet:"Ja"});
  D(sager.find(x=>x.nr==="2026-0124")).f.aflevering="2026-12-05";
@@ -1197,7 +1211,7 @@ function ekKort(s,e,i){
   </div>`;
 }
 function hentAO(e){const r=AOREG[e.ao];if(!r)return;e.timer=r.timer;e.mat=(e.mat||[]).filter(m=>m[2]!=="ao").concat(r.mat.map(m=>[m[0],m[1],"ao"]))}
-function stofAdv(s){const m=new Map();[s,...under(s)].forEach(x=>{const mi=BS(x).miljo;if(mi.svar==="Ja")(mi.fund.length?mi.fund:[{stof:"Miljøfarlige stoffer",hvor:""}]).forEach(f=>{if(!m.has(f.stof))m.set(f.stof,[]);m.get(f.stof).push((x.nr!==s.nr?x.adr.split(", ").slice(1).join(", ")+": ":"")+f.hvor)})});
+function stofAdv(s){const m=new Map();[s,...under(s)].forEach(x=>{const mi=BS(x).miljo;if(mi.svar==="Ja")(mi.fund.length?mi.fund:[{stof:"Miljøfarlige stoffer",hvor:""}]).forEach(f=>{if(!m.has(f.stof))m.set(f.stof,[]);m.get(f.stof).push((x.nr!==s.nr?x.adr.split(", ").slice(1).join(", ")+": ":"")+fHvor(f))})});
   return m.size?`<button class="stofadv" data-jump="b-miljo"><b>Miljøfarlige stoffer:</b> ${[...m.entries()].map(([k,v])=>`${esc(k)}${v.filter(Boolean).length?" ("+esc(v.filter(Boolean).join("; "))+")":""}`).join(" · ")}</button>`:""}
 function miljoTxt(b){const m=b.miljo||{svar:"Ikke undersøgt",fund:[]};return m.svar==="Ja"?`<span class="miljo-ja">${[...new Set(m.fund.map(f=>f.stof))].join(", ")||"Ja"}</span>`:m.svar==="Nej"?"Intet fundet":`<span class="muted">Ikke undersøgt</span>`}
 function opgListe(u){
@@ -1211,8 +1225,8 @@ function opgListe(u){
 function miljoBox(s){
   const b=BS(s), m=b.miljo;
   return `<section class="box" id="b-miljo"><div class="box-h"><h2>Miljøfarlige stoffer</h2><label class="sub" style="display:flex;gap:8px;align-items:center">Er der fundet noget?<select data-miljo="svar" class="${m.svar==="Ja"?"aff-far":""}">${["Ikke undersøgt","Nej","Ja"].map(x=>`<option ${x===m.svar?"selected":""}>${x}</option>`).join("")}</select></label></div>
-  ${m.svar==="Ja"?`${m.fund.length?`<div class="tw"><table><thead><tr><th>Stof</th><th>Hvor</th><th>Kilde</th><th></th></tr></thead><tbody>${m.fund.map((f,i)=>`<tr><td><b class="miljo-ja">${esc(f.stof)}</b></td><td>${esc(f.hvor)}</td><td>${esc(f.kilde)||"–"}</td><td class="r"><button class="link" data-miljodel="${i}">Fjern</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Tilføj, hvad der er fundet, og hvor.</p>`}
-  <form class="kform" id="miljoform" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr) auto"><select id="mi-s" aria-label="Stof">${STOFFER.map(x=>`<option>${x}</option>`).join("")}</select><input id="mi-h" placeholder="Hvor, fx flydespartel i stue" aria-label="Hvor"><input id="mi-k" placeholder="Kilde, fx prøve eller rapport" aria-label="Kilde"><button class="btn pri sm" type="submit">Tilføj</button></form>`:m.svar==="Nej"?`<p class="empty">Der er ikke fundet miljøfarlige stoffer.</p>`:`<p class="empty">Ikke undersøgt endnu. Vælg Ja eller Nej, når det er afklaret.</p>`}
+  ${m.svar==="Ja"?`${m.fund.length?`<div class="tw"><table><thead><tr><th>Stof</th><th>Hvad er der stof i</th><th>Rum</th><th>Væg, gulv, loft m.v.</th><th>Kilde</th><th></th></tr></thead><tbody>${m.fund.map((f,i)=>`<tr><td><b class="miljo-ja">${esc(f.stof)}</b></td><td>${esc(f.hvad||f.hvor)||"–"}</td><td>${esc(f.rum)||"–"}</td><td>${esc(f.del)||"–"}</td><td>${f.kdok?(f.kref?`<button class="link" data-route="${esc(f.kref)}">${esc(f.kdok)}</button>`:esc(f.kdok)):""}${f.kdok&&f.kilde?"<br>":""}${esc(f.kilde)||(f.kdok?"":"–")}</td><td class="r"><button class="link" data-miljodel="${i}">Fjern</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Tilføj, hvad der er fundet, og hvor.</p>`}
+  <form class="kform miljo-f" id="miljoform"><label>Stof<select id="mi-s">${STOFFER.map(x=>`<option>${x}</option>`).join("")}</select></label><label>Hvad er der stof i<input id="mi-h" placeholder="fx flydespartel, fliseklæb"></label><label>Rum<input id="mi-r" list="mi-rl" placeholder="Vælg eller skriv"><datalist id="mi-rl">${D(s).rum.map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label><label>Væg, gulv, loft m.v.<select id="mi-d"><option value="">Vælg</option>${BYGDEL.map(x=>`<option>${x}</option>`).join("")}</select></label><label class="k2">Kilde: rapport eller dokument<select id="mi-kd"><option value="">Ingen valgt</option>${kildeValg(s).map((k,i)=>`<option value="${i}">${esc(k.t)}</option>`).join("")}</select></label><label>Kilde, fri tekst<input id="mi-k" placeholder="fx prøve, mistanke"></label><button class="btn pri sm" type="submit">Tilføj</button></form>`:m.svar==="Nej"?`<p class="empty">Der er ikke fundet miljøfarlige stoffer.</p>`:`<p class="empty">Ikke undersøgt endnu. Vælg Ja eller Nej, når det er afklaret.</p>`}
   </section>`;
 }
 function vKort(nr){
@@ -1229,7 +1243,7 @@ function vKort(nr){
    <table><thead><tr><th>Fag</th><th>Status</th><th>Frist</th><th>Udført</th><th>Affald</th><th>Bemærkning</th></tr></thead><tbody>${Object.keys(b.fag).map(n=>{const x=b.fag[n];return `<tr><td>${esc(n)}</td><td><span class="st ${PSTC[x.st]}"><i></i>${x.st}</span></td><td>${dk(x.frist)}</td><td>${dk(x.udf)}</td><td>${x.aff?`<span class="affbadge ${AFFC[x.aff]}">${x.aff}</span>`:"–"}</td><td>${esc(x.bem)||"–"}</td></tr>`}).join("")}
    <tr><td>VVS-tjek</td><td colspan="5">${b.vvs}</td></tr><tr><td>EL-tjek</td><td colspan="5">${b.el}</td></tr></tbody></table>
    <h3>Miljøfarlige stoffer</h3>
-   ${m.svar==="Ja"?`<ul class="a4-l">${m.fund.map(x=>`<li><b class="miljo-ja">${esc(x.stof)}</b> · ${esc(x.hvor)}${x.kilde?" · "+esc(x.kilde):""}</li>`).join("")}</ul>`:`<p>${m.svar==="Nej"?"Intet fundet.":"Ikke undersøgt."}</p>`}
+   ${m.svar==="Ja"?`<ul class="a4-l">${m.fund.map(x=>`<li><b class="miljo-ja">${esc(x.stof)}</b> · ${esc(fHvor(x))}${x.kdok||x.kilde?" · "+esc([x.kdok,x.kilde].filter(Boolean).join(", ")):""}</li>`).join("")}</ul>`:`<p>${m.svar==="Nej"?"Intet fundet.":"Ikke undersøgt."}</p>`}
    <h3>Ekstraarbejde</h3>
    ${b.ekstra.length?`<ul class="a4-l">${b.ekstra.map(e=>`<li><b>${esc(e.besk)}</b> · ${e.st}${e.timer?` · ${String(e.timer).replace(".",",")} timer`:""}${e.mat&&e.mat.length?" · "+e.mat.map(x=>String(x[1]).replace(".",",")+" × "+esc(x[0])).join(", "):""}${e.godk?" · godkendt af "+esc(e.godk):""}</li>`).join("")}</ul>`:"<p>Intet ekstraarbejde.</p>"}
    <footer class="a4-f">Ocab ApS · Rugmarken 36, 3520 Farum · skade@ocab.dk · www.ocab.dk</footer>
@@ -1573,7 +1587,10 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.id==="fugtform"){const d=D(curSag()),r=$("fu-r").value.trim(),pt=$("fu-p").value.trim(),tv=parseFloat(($("fu-t").value||"").replace(",","."));if(!r||!pt){toast("Skriv rum og målepunkt.");return}
     d.fugt.push({rum:r,punkt:pt,tor:isNaN(tv)?15:tv,m:d.fugtDatoer.map(()=>null)});if(!d.rum.includes(r))d.rum.push(r);d.log.unshift({tid:NOW,af:ME,txt:"Målepunkt tilføjet: "+r+", "+pt});const y=scrollY;rerender();scrollTo(0,y);toast("Målepunkt tilføjet.");return}
   if(f.id==="fdatoform"){const d=D(curSag()),dt=$("fu-d").value.trim();if(!dt)return;d.fugtDatoer.push(dt);d.fugt.forEach(p=>p.m.push(null));d.log.unshift({tid:NOW,af:ME,txt:"Ny måledag: "+dt});const y=scrollY;rerender();scrollTo(0,y);toast("Måledag "+dt+" tilføjet. Tast tallene i den nye kolonne.");return}
-  if(f.id==="miljoform"){const b=BS(curSag()),h=$("mi-h").value.trim();if(!h){toast("Skriv hvor stoffet er fundet.");return}b.miljo.fund.push({stof:$("mi-s").value,hvor:h,kilde:$("mi-k").value.trim()});D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Miljøfarligt stof tilføjet: "+$("mi-s").value+", "+h});const y=scrollY;rerender();scrollTo(0,y);return}
+  if(f.id==="miljoform"){const s=curSag(),b=BS(s),h=$("mi-h").value.trim(),r=$("mi-r").value.trim(),del=$("mi-d").value;if(!h&&!r&&!del){toast("Skriv hvad der er stof i, og hvor.");return}
+    const kv=$("mi-kd").value,k=kv===""?null:kildeValg(s)[+kv],fu={stof:$("mi-s").value,hvad:h,rum:r,del,kilde:$("mi-k").value.trim()};if(k){fu.kdok=k.t;if(k.ref)fu.kref=k.ref}
+    if(r&&!D(s).rum.includes(r))D(s).rum.push(r);
+    b.miljo.fund.push(fu);D(s).log.unshift({tid:NOW,af:ME,txt:"Miljøfarligt stof tilføjet: "+fu.stof+", "+fHvor(fu)});const y=scrollY;rerender();scrollTo(0,y);return}
   if(f.id==="fagform"){const n=$("fag-n").value.trim(),b=BS(curSag());if(!n)return;if(b.fag[n]){toast(n+" findes allerede.");return}
     b.fag[n]={st:"Ikke sat",frist:"",plan:"",udf:"",aff:"",bem:""};D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Fag tilføjet: "+n});const y=scrollY;rerender();scrollTo(0,y);toast(n+" er tilføjet.");return}
   if(f.hasAttribute("data-ekmat")){const e=BS(curSag()).ekstra[+f.dataset.ekmat],[a,c]=f.querySelectorAll("input"),n=a.value.trim(),q=parseFloat((c.value||"1").replace(",","."))||1;if(!n){toast("Skriv et materiale.");return}
