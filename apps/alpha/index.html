@@ -1174,8 +1174,8 @@ function rumTools(r){return ui.rumEdit===r?`<form class="rumform" data-rumform="
 function billedBox(s){
   const d=D(s);
   const op=!!ui.bilOpen;
-  return `<section class="box" id="b-billeder"><div class="box-h${op?"":" luk"}"><button type="button" class="foldknap" data-act="biltog" aria-expanded="${op}"><span class="pil" aria-hidden="true">${op?"▾":"▸"}</span><h2>Billeder</h2><span class="sub">${d.billeder.length} billeder · ${d.rum.length} rum · ${d.billeder.filter(b=>b[3]).length} med i rapport</span></button><button class="link" data-route="billeder-${s.nr}">Se billeder ›</button></div>
-    ${op?`<div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn">${ui.rumEdit===r?"":`<b>${esc(r)}</b>`}<small>${l.length} billede${l.length===1?"":"r"}</small>${rumTools(r)}</div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>`:""}
+  return `<section class="box" id="b-billeder"><div class="box-h${op?"":" luk"}"><button type="button" class="foldknap" data-act="biltog" aria-expanded="${op}"><span class="pil" aria-hidden="true">${op?"▾":"▸"}</span><h2>Billeder</h2><span class="sub">${d.billeder.length} billede${d.billeder.length===1?"":"r"}</span></button><button class="link" data-route="billeder-${s.nr}">Se billeder ›</button></div>
+    ${op?`<div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn"><b>${esc(r)}</b><small>${l.length} billede${l.length===1?"":"r"}</small></div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>`:""}
   </section>`;
 }
 function blkInfo(sc,l,rab){let n=0,sum=0;l.forEach(([k,,,p])=>{const q=+sc.scr[k]||0;if(q){n++;sum+=q*p*rab}});return{n,sum}}
