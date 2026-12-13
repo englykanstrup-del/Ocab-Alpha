@@ -1107,7 +1107,9 @@ function kvBox(s,key,extraCls="",extra=""){
 function vSag(nr){
   const s=find(nr); if(!s) return `<p>Sagen findes ikke.</p>`;
   const d=D(s), b=beregn(s);
-  const aft=d.aftaler.filter(a=>ui.kat==="Alle"||a.kat===ui.kat).slice().reverse();
+  /* Private aftaler kan kun ses af sagsejer og driftsupporter (håndhæves også på serveren, når der kommer flere brugere) */
+  const maaSePrivat=s.ejer===ME||get(s,"drift")===ME;
+  const aft=d.aftaler.filter(a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSePrivat)).slice().reverse();
   const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Screening"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]];
   const dg=b.salg?pct(b.salg-b.udg,b.salg):null;
   return `
@@ -1132,7 +1134,7 @@ function vSag(nr){
     <section class="box" id="b-aftaler"><div class="box-h"><h2>Sagsaftaler</h2><button class="link" data-act="nyaft">${ui.nyAft?"Luk":"Ny aftale"}</button></div>
       <div class="cats"><div class="seg" role="group" aria-label="Kategori">${["Alle",...KATS].map(k=>`<button data-kat="${k}" class="${ui.kat===k?"on":""}">${k}</button>`).join("")}</div></div>
       ${ui.nyAft?`<form class="newaft" id="aftform"><select id="aft-kat" aria-label="Kategori">${KATS.map(k=>`<option ${ui.kat===k?"selected":""}>${k}</option>`).join("")}</select><textarea id="aft-txt" placeholder="Skriv aftalen …" aria-label="Tekst"></textarea><div class="actions"><button class="btn pri sm" type="submit">Gem aftale</button></div></form>`:""}
-      ${aft.length?`<ul class="aft">${aft.map(a=>`<li><div class="h"><span><b>${a.kat}</b> · af ${esc(a.af)}</span><span class="num">${a.tid}</span></div><p>${esc(a.txt)}</p>${a.kat==="Privat"?'<span class="priv">Kun synlig for dig</span>':""}</li>`).join("")}</ul>`:`<p class="empty">Ingen aftaler${ui.kat==="Alle"?"":" under "+ui.kat} endnu.</p>`}
+      ${aft.length?`<ul class="aft">${aft.map(a=>`<li><div class="h"><span><b>${a.kat}</b> · af ${esc(a.af)}</span><span class="num">${a.tid}</span></div><p>${esc(a.txt)}</p>${a.kat==="Privat"?'<span class="priv">Kun synlig for sagsejer og driftsupporter</span>':""}</li>`).join("")}</ul>`:`<p class="empty">Ingen aftaler${ui.kat==="Alle"?"":" under "+ui.kat} endnu.</p>`}
     </section>
     ${AO_AKTIV?`<section class="box" id="b-ao"><div class="box-h"><h2>Arbejdsordrer</h2><button class="link" data-later>Ny arbejdsordre</button></div>
       ${d.ao.length?`<ul class="aft">${d.ao.slice().reverse().map(a=>`<li><div class="h"><span><b class="num">${a[0]}</b> · ${a[1]}</span>${st(a[5],a[4])}</div><p>${a[2]==="–"?"Ingen medarbejder endnu":a[2]} · ${a[3]}</p></li>`).join("")}</ul>`:`<p class="empty">Ingen arbejdsordrer endnu.</p>`}
