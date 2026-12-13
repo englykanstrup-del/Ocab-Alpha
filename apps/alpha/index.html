@@ -2582,7 +2582,7 @@ document.addEventListener("dragover",e=>{const b=e.target.closest&&e.target.clos
 document.addEventListener("dragleave",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&!b.contains(e.relatedTarget))b.classList.remove("drop")});
 document.addEventListener("drop",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&ui.dtab==="mails"&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();b.classList.remove("drop");tilfoejIndbakke([...e.dataTransfer.files])}});
 /* ---------- Sagsposter: tilføj, ret, slet, personale, kørsel, materiel og Excel ---------- */
-const TIMELON={san:385,fugt:450,skim:450,ssl:550,pl:500};
+const TIMELON={san:310,fugt:310,skim:310,ssl:550,pl:425};
 const OT=[["Normal",1],["Overtid 50 %",1.5],["Overtid 100 %",2]];
 const KM_KOST=3.5;
 const PFAG=[["san","Sanitør"],["fugt","Fugttekniker"],["skim","Skimmeltekniker"],["ssl","Storskadeleder"],["pl","Projektledelse"]];
