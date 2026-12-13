@@ -450,6 +450,7 @@ td small{color:var(--muted);font-size:13px}
 /* Runde 12 */
 .muted{color:var(--muted)}
 .miljo-ja{color:#962c22;font-weight:600}
+.nafl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.nafl input{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:inherit;font-size:14.5px;min-width:0;flex:1 1 180px}
 .nbem{display:block;white-space:pre-line;color:var(--fg);margin-top:2px}
 .kform.miljo-f{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
 .kform.miljo-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
@@ -1096,7 +1097,9 @@ function afslutBox(s,d){
 }
 function noeglerBox(d){
   return `<section class="box" id="b-noegler"><div class="box-h"><h2>Nøgler</h2><button class="link" data-act="nyn">${ui.nyN?"Luk":"Tilføj nøgle"}</button></div>
-    ${d.noegler.length?`<ul class="klist" style="padding:4px 4px">${d.noegler.map((n,i)=>`<li style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span><b>${esc(n[0])}</b> · ${esc(n[1])}<small>Har den: ${esc(n[2])||"–"} · siden ${esc(n[3])}</small>${n[5]?`<small class="nbem">${esc(n[5])}</small>`:""}</span>${n[4]==="Ude"?`<span class="actions">${st("warn","Ude")}<button class="link" data-nret="${i}">Afleveret</button></span>`:st("ok","Afleveret")}</li>`).join("")}</ul>`:`<p class="empty">Ingen nøgler på sagen.</p>`}
+    ${d.noegler.length?`<ul class="klist" style="padding:4px 4px">${d.noegler.map((n,i)=>`<li style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span><b>${esc(n[0])}</b> · ${esc(n[1])}<small>Har den: ${esc(n[2])||"–"} · siden ${esc(n[3])}</small>${n[5]?`<small class="nbem">${esc(n[5])}</small>`:""}${n[4]!=="Ude"&&(n[6]||n[7])?`<small>Afleveret${n[6]?" til "+esc(n[6]):""}${n[7]?" · "+esc(n[7]):""}</small>`:""}
+      ${ui.nAfl===i?`<form class="nafl" data-nafl="${i}"><input id="na-til" placeholder="Afleveret til hvem" aria-label="Afleveret til hvem" value="${esc(n[6]||"")}"><button class="btn pri sm" type="submit">Gem</button>${n[4]!=="Ude"?`<button type="button" class="btn sm" data-nude="${i}">Ikke afleveret</button>`:""}<button type="button" class="link" data-naflluk>Annullér</button></form>`:""}</span>
+      ${n[4]==="Ude"?`<span class="actions">${st("warn","Ude")}${ui.nAfl===i?"":`<button class="link" data-nret="${i}">Afleveret</button>`}</span>`:`<span class="actions">${st("ok","Afleveret")}${ui.nAfl===i?"":`<button class="link" data-nret="${i}">Ret</button>`}</span>`}</li>`).join("")}</ul>`:`<p class="empty">Ingen nøgler på sagen.</p>`}
     ${ui.nyN?`<form class="kform" id="nform" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input id="n-n" placeholder="Nøgle, fx hoveddør" aria-label="Nøgle"><input id="n-h" placeholder="Hvor er den" aria-label="Hvor er den"><input id="n-w" placeholder="Hvem har den" aria-label="Hvem har den"><textarea id="n-b" placeholder="Fritekst, fx skal afleveres til viceværten" aria-label="Fritekst" rows="2" style="grid-column:1/-1;border:1px solid var(--line);border-radius:4px;padding:7px 8px;font:inherit;font-size:14.5px;resize:vertical"></textarea><button class="btn pri sm" type="submit" style="justify-self:start">Tilføj</button></form>`:""}
   </section>`;
 }
@@ -1469,7 +1472,7 @@ document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
-  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")){ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nyUdl=false;ui.udlNr="";ui.retur=null}
+  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")){ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
@@ -1518,7 +1521,9 @@ document.addEventListener("click",e=>{
   const pt=t.closest("[data-ptab]"); if(pt){ui.ptab=pt.dataset.ptab;rerender();return}
   const so2=t.closest("[data-scropen]"); if(so2){const i=+so2.dataset.scropen;ui.scrOpen=ui.scrOpen===i?null:i;ui.blk={};rerender();return}
   const sd=t.closest("[data-scrdel]"); if(sd){const i=+sd.dataset.scrdel;if(ui.scrDel!==i){ui.scrDel=i;sd.textContent="Bekræft sletning";return}const d=D(curSag());const n=d.screeninger[i].navn;d.screeninger.splice(i,1);d.log.unshift({tid:NOW,af:ME,txt:"Screening slettet: "+n});ui.scrDel=null;ui.scrOpen=null;sync(curSag());rerender();return}
-  const nr2=t.closest("[data-nret]"); if(nr2){const d=D(curSag());const n=d.noegler[+nr2.dataset.nret];n[4]="Afleveret";d.log.unshift({tid:NOW,af:ME,txt:"Nøgle afleveret: "+n[0]});rerender();return}
+  const nr2=t.closest("[data-nret]"); if(nr2){ui.nAfl=+nr2.dataset.nret;const y=scrollY;rerender();scrollTo(0,y);const e=$("na-til");e&&e.focus();return}
+  if(t.closest("[data-naflluk]")){ui.nAfl=null;const y=scrollY;rerender();scrollTo(0,y);return}
+  const nu=t.closest("[data-nude]"); if(nu){const d=D(curSag());const n=d.noegler[+nu.dataset.nude];n[4]="Ude";n[6]="";n[7]="";d.log.unshift({tid:NOW,af:ME,txt:"Nøgle rettet til ikke afleveret: "+n[0]});ui.nAfl=null;const y=scrollY;rerender();scrollTo(0,y);return}
   const rg=t.closest("[data-rumgo]"); if(rg){ui.rum=rg.dataset.rumgo;ui.bkat="Alle";ui._rumSet=true;go("billeder-"+curSag().nr);return}
   const fdel=t.closest("[data-fugtdel]");if(fdel){const i=+fdel.dataset.fugtdel;if(ui.fpDel!==i){ui.fpDel=i;fdel.textContent="Bekræft";return}const d=D(curSag()),p=d.fugt.splice(i,1)[0];ui.fpDel=null;d.log.unshift({tid:NOW,af:ME,txt:"Målepunkt fjernet: "+p.rum+", "+p.punkt});const y=scrollY;rerender();scrollTo(0,y);return}
   const fdd=t.closest("[data-fdatodel]");if(fdd){const i=+fdd.dataset.fdatodel;if(ui.fdDel!==i){ui.fdDel=i;fdd.textContent="Bekræft";return}const d=D(curSag());const dt=d.fugtDatoer.splice(i,1)[0];d.fugt.forEach(p=>p.m.splice(i,1));ui.fdDel=null;d.log.unshift({tid:NOW,af:ME,txt:"Måledag fjernet: "+dt});const y=scrollY;rerender();scrollTo(0,y);return}
@@ -1587,6 +1592,7 @@ document.addEventListener("change",e=>{const t=e.target;
   const og=t.closest("[data-opg]");if(og){D(curSag()).diverse.opgaver[+og.dataset.opg][3]=og.checked;rerender();return}
 });
 document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return;e.preventDefault();
+  if(f.dataset.nafl!=null){const til=$("na-til").value.trim();if(!til){toast("Skriv hvem nøglen er afleveret til.");$("na-til").focus();return}const d=D(curSag()),n=d.noegler[+f.dataset.nafl],ret=n[4]!=="Ude";n[4]="Afleveret";n[6]=til;if(!ret)n[7]=IDAG();d.log.unshift({tid:NOW,af:ME,txt:(ret?"Nøgle rettet: ":"Nøgle afleveret: ")+n[0]+" til "+til});ui.nAfl=null;const y=scrollY;rerender();scrollTo(0,y);return}
   if(f.id==="fugtform"){const d=D(curSag()),r=$("fu-r").value.trim(),pt=$("fu-p").value.trim(),tv=parseFloat(($("fu-t").value||"").replace(",","."));if(!r||!pt){toast("Skriv rum og målepunkt.");return}
     d.fugt.push({rum:r,punkt:pt,tor:isNaN(tv)?15:tv,m:d.fugtDatoer.map(()=>null)});if(!d.rum.includes(r))d.rum.push(r);d.log.unshift({tid:NOW,af:ME,txt:"Målepunkt tilføjet: "+r+", "+pt});const y=scrollY;rerender();scrollTo(0,y);toast("Målepunkt tilføjet.");return}
   if(f.id==="fdatoform"){const d=D(curSag()),dt=$("fu-d").value.trim();if(!dt)return;d.fugtDatoer.push(dt);d.fugt.forEach(p=>p.m.push(null));d.log.unshift({tid:NOW,af:ME,txt:"Ny måledag: "+dt});const y=scrollY;rerender();scrollTo(0,y);toast("Måledag "+dt+" tilføjet. Tast tallene i den nye kolonne.");return}
