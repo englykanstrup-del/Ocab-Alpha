@@ -610,8 +610,9 @@ const LOGO_A4="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmc
 const MIG={titel:"",tlf:"",mail:""}; /* dine egne oplysninger til rapporter */
 const KINFO={}; /* debitoroplysninger pr. kunde: debnr, dadr, dby, dtlf, dmail */
 const FRI="Fri master (egne beløb)",FRI_GL="Fri screening (egne beløb)";
-const fixModel=sc=>{if(sc&&sc.model===FRI_GL)sc.model=FRI;return sc};
-const MODELLER=["Ocab standard (MASTER 2026)","Ocab standard −10 %",FRI];
+const PCT="Ocab standard – %",FT="Ocab standard – Master fritekst",GL10="Ocab standard −10 %";
+const fixModel=sc=>{if(!sc)return sc;if(sc.model===FRI_GL)sc.model=FRI;if(sc.model===GL10){sc.model=PCT;sc.pct={};Object.keys(PRISER).forEach(k=>sc.pct[k]=10)}return sc};
+const MODELLER=["Ocab standard (MASTER 2026)",PCT,FT,FRI];
 const friSum=k=>k.linjer.reduce((a,l)=>a+(+l.belob||0),0);
 const ST={ny:"Ny",venter:"Afventer forsikringen/skadelidte",aktiv:"Igangværende",faktura:"Klar til faktura",afventer:"Afventer lukning",afsluttet:"Afsluttet"};
 const NOW=DAG_ISO.split("-").reverse().join("-")+" "+new Date().toTimeString().slice(0,5);
@@ -805,12 +806,14 @@ function std(s){return {f:{genhus:"Nej",genhussted:"",kategori:"Bygning",skadesd
 function D(s){return detaljer[s.nr]||(detaljer[s.nr]=std(s))}
 function get(s,k){const v=k in s?s[k]:(D(s).f[k]??"");return k==="regres"&&v==="Ved ikke"?"Ikke afklaret":v}
 function put(s,k,v){if(k in s)s[k]=v;else D(s).f[k]=v}
-const rabat=sc=>sc.model==="Ocab standard −10 %"?0.9:1;
+const rabat=sc=>1;
+/* Enhedspris for en ydelse: % pr. ydelse (PCT) eller egen pris (FT) */
+function upris(sc,k,p){fixModel(sc);if(sc.model===PCT){const x=+((sc.pct||{})[k])||0;return p*(1-x/100)}if(sc.model===FT){const v=(sc.pris||{})[k];return v===undefined||v===""||isNaN(+v)?p:+v}return p}
 function beregnScr(sc){fixModel(sc);
   if(sc.model===FRI){const y=(sc.fri||[]).reduce((a,k)=>a+friSum(k),0),m=0;return {ydelser:y,smaa:0,mange:m,total:y+m}}
   const rab=rabat(sc); let ydelser=0;
-  for(const k in sc.scr){const r=PRISER[k];if(r)ydelser+=(+sc.scr[k]||0)*r[3]*rab}
-  const smaa=(+sc.scr.san||0)*PRISER.san[3]*rab*0.10;
+  for(const k in sc.scr){const r=PRISER[k];if(r)ydelser+=(+sc.scr[k]||0)*upris(sc,k,r[3])}
+  const smaa=(+sc.scr.san||0)*upris(sc,"san",PRISER.san[3])*0.10;
   const mange=0; /* mangeskadetillæg fjernet efter ønske */
   return {ydelser,smaa,mange,total:ydelser+smaa+mange};
 }
@@ -1188,8 +1191,8 @@ function billedBox(s){
     ${op?`<div class="rumlist">${d.rum.map(r=>{const l=d.billeder.map((b,i)=>[b,i]).filter(([b])=>b[0]===r);return `<div class="rumrow"><div class="rn"><b>${esc(r)}</b><small>${l.length} billede${l.length===1?"":"r"}</small></div><div class="tt">${l.length?l.slice(0,8).map(([b,i])=>thumb(b,i,`data-rumgo="${esc(r)}" title="${esc(b[2]||b[1])}"`,b[1])).join(""):`<span class="emp">Ingen billeder endnu.</span>`}</div></div>`}).join("")}</div>`:""}
   </section>`;
 }
-function blkInfo(sc,l,rab){let n=0,sum=0;l.forEach(([k,,,p])=>{const q=+sc.scr[k]||0;if(q){n++;sum+=q*p*rab}});return{n,sum}}
-function valgtHTML(sc,l,rab){const r=l.filter(([k])=>+sc.scr[k]);return r.length?r.map(([k,n,e,p])=>{const q=+sc.scr[k];return `<li><span>${esc(n)}</span><span class="num">${String(q).replace(".",",")} ${e.toLowerCase()}</span><span class="num">${kr(q*p*rab)}</span></li>`}).join(""):""}
+function blkInfo(sc,l,rab){let n=0,sum=0;l.forEach(([k,,,p])=>{const q=+sc.scr[k]||0;if(q){n++;sum+=q*upris(sc,k,p)}});return{n,sum}}
+function valgtHTML(sc,l,rab){const r=l.filter(([k])=>+sc.scr[k]);return r.length?r.map(([k,n,e,p])=>{const q=+sc.scr[k];return `<li><span>${esc(n)}</span><span class="num">${String(q).replace(".",",")} ${e.toLowerCase()}</span><span class="num">${kr(q*upris(sc,k,p))}</span></li>`}).join(""):""}
 function emneNavn(t){return t.charAt(0)+t.slice(1).toLowerCase()}
 function under(s){return sager.filter(x=>x.parent===s.nr)}
 function undersagBox(s){
@@ -1327,10 +1330,11 @@ function screeningBox(s,b,dg){
   if(open!=null&&d.screeninger[open]&&d.screeninger[open].model===FRI)body=friHTML(d.screeninger[open]);
   else if(open!=null&&d.screeninger[open]){
     const sc=d.screeninger[open], rab=rabat(sc), r=beregnScr(sc);
-    const row=([k,n,e,p])=>{const q=sc.scr[k]||"";return `<tr><td class="n">${n}</td><td>${e}</td><td class="r num">${kr2(p*rab)}</td><td class="r"><input class="qty ${q?"has":""}" inputmode="decimal" data-scr="${k}" value="${q}" aria-label="Antal ${esc(n)}"></td><td class="r num" id="sb-${k}">${q?kr(q*p*rab):"–"}</td></tr>`};
+    const isP=sc.model===PCT,isF=sc.model===FT,fm=v=>v===undefined||v===""?"":String(v).replace(".",",");
+    const row=([k,n,e,p])=>{const q=sc.scr[k]||"",u=upris(sc,k,p);return `<tr><td class="n">${n}</td><td>${e}</td>${isF?`<td class="r"><input class="qty pris ${(sc.pris||{})[k]!==undefined&&(sc.pris||{})[k]!==""?"has":""}" inputmode="decimal" data-scrpris="${k}" value="${fm((sc.pris||{})[k])}" placeholder="${kr2(p).replace(/\s*kr\.?/,"")}" aria-label="Pris ${esc(n)}"></td>`:`<td class="r num" id="sp-${k}">${kr2(u)}</td>`}${isP?`<td class="r"><input class="qty ${(+((sc.pct||{})[k]))?"has":""}" inputmode="decimal" data-scrpct="${k}" value="${fm((sc.pct||{})[k])}" placeholder="0" aria-label="Procent ${esc(n)}"></td>`:""}<td class="r"><input class="qty ${q?"has":""}" inputmode="decimal" data-scr="${k}" value="${q}" aria-label="Antal ${esc(n)}"></td><td class="r num" id="sb-${k}">${q?kr(q*u):"–"}</td></tr>`};
     body=`<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><label class="scr-ret">Navn<input id="scr-ret-navn" value="${esc(sc.navn)}"></label></div>
-      <p class="obs">Tryk på et emne for at folde det ud og tast antal. Når du lukker et emne, står de valgte ydelser under det.</p>
-      <div class="emner">${SCR.map(([t,l],bi)=>{const v=blkInfo(sc,l,rab);const op=ui.blk[t]!=null?ui.blk[t]:v.n>0;return `<div class="emne-w"><details class="emne" data-blk="${esc(t)}" ${op?"open":""}><summary><span class="et">${emneNavn(t)}</span><span class="ev" id="bv-${bi}">${v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt"}</span></summary><div class="tw"><table><thead><tr><th>Ydelse</th><th>Enhed</th><th class="r">Pris</th><th class="r">Antal</th><th class="r">Beløb</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table></div></details><ul class="valgt" id="vl-${bi}">${valgtHTML(sc,l,rab)}</ul></div>`}).join("")}</div>
+      <p class="obs">Tryk på et emne for at folde det ud og tast antal. Når du lukker et emne, står de valgte ydelser under det.${isP?" I kolonnen % skriver du, hvor mange procent der skal trækkes fra prisen på hver ydelse.":""}${isF?" Prisen kan rettes på hver ydelse. Står feltet tomt, bruges standardprisen.":""}</p>
+      <div class="emner">${SCR.map(([t,l],bi)=>{const v=blkInfo(sc,l,rab);const op=ui.blk[t]!=null?ui.blk[t]:v.n>0;return `<div class="emne-w"><details class="emne" data-blk="${esc(t)}" ${op?"open":""}><summary><span class="et">${emneNavn(t)}</span><span class="ev" id="bv-${bi}">${v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt"}</span></summary><div class="tw"><table><thead><tr><th>Ydelse</th><th>Enhed</th><th class="r">Pris</th>${isP?`<th class="r">%</th>`:""}<th class="r">Antal</th><th class="r">Beløb</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table></div></details><ul class="valgt" id="vl-${bi}">${valgtHTML(sc,l,rab)}</ul></div>`}).join("")}</div>
       <div class="scr-sum"><dl><dt>Ydelser</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Små materialer (10 % af sanitørtimer)</dt><dd id="ss-s">${kr(r.smaa)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div></div>`;
   }
   const list=d.screeninger.map((sc,i)=>{const r=beregnScr(sc);return `<li class="scr-row ${open===i?"on":""}"><span><b><button type="button" class="scr-pil" data-scropen="${i}" aria-expanded="${open===i}" aria-label="${open===i?"Fold sammen":"Fold ud"}">${open===i?"▾":"▸"}</button>${esc(sc.navn)}</b><small>${esc(sc.model)}</small></span><span class="num">${kr(r.total)}</span><span class="actions"><button class="link" data-scropen="${i}">${open===i?"Luk":"Ret"}</button><button class="link" data-scrdel="${i}">Slet</button></span></li>${open===i&&body?`<li class="scr-body">${body}</li>`:""}`}).join("");
@@ -1507,7 +1511,7 @@ function gemBoks(form){
 function opdaterScreening(){
   const s=curSag(), d=D(s), sc=d.screeninger[ui.scrOpen]; d.ny=false;
   if(sc){const rab=rabat(sc);
-    SCR.forEach(([,l])=>l.forEach(([k,,,p])=>{const el=$("sb-"+k);if(el){const q=+sc.scr[k]||0;el.textContent=q?kr(q*p*rab):"–"}}));
+    SCR.forEach(([,l])=>l.forEach(([k,,,p])=>{const u=upris(sc,k,p),el=$("sb-"+k);if(el){const q=+sc.scr[k]||0;el.textContent=q?kr(q*u):"–"}const sp=$("sp-"+k);if(sp)sp.textContent=kr2(u)}));
     SCR.forEach(([t,l],bi)=>{const el=$("bv-"+bi);if(el){const v=blkInfo(sc,l,rab);el.textContent=v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt";if(v.n)ui.blk[t]=true};const vl=$("vl-"+bi);if(vl)vl.innerHTML=valgtHTML(sc,l,rab)});
     const r=beregnScr(sc);$("ss-y").textContent=kr(r.ydelser);$("ss-s").textContent=kr(r.smaa);$("ss-t").textContent=kr(r.total);
     const rows=document.querySelectorAll(".scr-row .num");if(rows[ui.scrOpen])rows[ui.scrOpen].textContent=kr(r.total);}
@@ -1577,7 +1581,8 @@ document.addEventListener("click",e=>{
     return}
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("[data-opgl]"))ui.opgl=d.open;if(d.matches&&d.matches("details[data-blk]"))ui.blk[d.dataset.blk]=d.open},true);
-document.addEventListener("input",e=>{const q=e.target.closest("[data-scr]");if(q){const v=q.value.replace(",",".");const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const n=parseFloat(v);if(v===""||isNaN(n))delete sc.scr[q.dataset.scr];else sc.scr[q.dataset.scr]=n;q.classList.toggle("has",!!sc.scr[q.dataset.scr]);opdaterScreening()}});
+document.addEventListener("input",e=>{const q=e.target.closest("[data-scr]");if(q){const v=q.value.replace(",",".");const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const n=parseFloat(v);if(v===""||isNaN(n))delete sc.scr[q.dataset.scr];else sc.scr[q.dataset.scr]=n;q.classList.toggle("has",!!sc.scr[q.dataset.scr]);opdaterScreening();return}
+  const pq=e.target.closest("[data-scrpct],[data-scrpris]");if(pq){const sc=D(curSag()).screeninger[ui.scrOpen];if(!sc)return;const f=pq.dataset.scrpct?"pct":"pris",k=pq.dataset.scrpct||pq.dataset.scrpris;const v=f==="pct"?pq.value.replace(",","."):pq.value.replace(/\./g,"").replace(",",".");const n=parseFloat(v);sc[f]=sc[f]||{};if(v===""||isNaN(n))delete sc[f][k];else sc[f][k]=f==="pct"?Math.max(0,Math.min(100,n)):n;pq.classList.toggle("has",sc[f][k]!==undefined&&(f==="pris"||!!sc[f][k]));opdaterScreening()}});
 function syncFri(){const s=curSag();sync(s);const y=scrollY;rerender();scrollTo(0,y)}
 document.addEventListener("change",e=>{const t=e.target;
   const fi=t.closest("[data-fri]");if(fi){const [k,l,f]=fi.dataset.fri.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];const L=sc.fri[+k].linjer[+l];if(f==="belob"){const n=parseFloat(fi.value.replace(/\./g,"").replace(",","."));L.belob=isNaN(n)?"":n}else L.tekst=fi.value;if(f==="belob")syncFri();return}
