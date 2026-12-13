@@ -552,6 +552,32 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .ek-p{margin:8px 0 0}
 @media (max-width:760px){.ek-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ek-tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:460px){.ek-g{grid-template-columns:minmax(0,1fr)}}
+/* Billedrapport */
+.br-in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.br-l{font-size:13px;color:var(--muted);width:86px}
+.br-hj,.br-hint{margin:0;font-size:13.5px}
+.br-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.br-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.br-in h4{margin:8px 0 4px;font-size:13px;font-weight:600}
+.br-g{display:flex;flex-wrap:wrap;gap:10px}
+.br-v{border:0;padding:0;background:none;cursor:pointer;width:132px;text-align:left;display:flex;flex-direction:column;gap:3px;font:inherit}
+.br-v .thumb{width:132px;opacity:.45}
+.br-v.on .thumb{opacity:1;outline:2px solid var(--navy);outline-offset:-2px}
+.br-v.on .thumb::after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;line-height:18px;text-align:center;font-size:12px;background:var(--navy);color:#fff;border-radius:2px}
+.br-v:hover .thumb{opacity:1}
+.br-c{font-size:12px;color:var(--muted);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.br-par{display:flex;flex-direction:column;gap:10px}
+.br-pr{display:grid;grid-template-columns:24px 160px 160px minmax(0,1fr);gap:10px;align-items:start;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.br-n{font-weight:600;padding-top:20px}
+.br-slot{border:1px solid var(--line);background:#fff;border-radius:3px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit}
+.br-slot small{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.br-slot.akt{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.br-slot .thumb{width:100%}
+.br-tom{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:var(--hover);color:var(--muted);font-size:12.5px;text-align:center;padding:6px;border-radius:2px}
+.br-pt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.br-pt input{width:100%}
+.br-akt{display:flex;gap:10px;padding-top:4px}
+@media (max-width:760px){.br-f{grid-template-columns:minmax(0,1fr)}.br-pr{grid-template-columns:20px minmax(0,1fr) minmax(0,1fr)}.br-pt{grid-column:2/-1}.br-v,.br-v .thumb{width:104px}}
 /* Runde 12 */
 .muted{color:var(--muted)}
 .miljo-ja{color:#962c22;font-weight:600}
@@ -1798,37 +1824,113 @@ async function billedZip(){const s=curSag(),d=D(s),st=$("bst");const vis=t=>{if(
   if(!filer.length){vis("Der er ingen billedfiler at hente"+(uden?" ("+uden+" uden fil)":"")+".");return}
   vis("Laver ZIP-fil …");const msg=await gemFil("Billeder "+s.nr+".zip",zipStore(filer,"application/zip"));vis(msg+(uden?" "+uden+" billede"+(uden>1?"r":"")+" uden fil er sprunget over.":""))}
 /* Billedrapport som PDF: billederne pr. rum med kategori og tekst */
-async function billedPdf(){const s=curSag(),d=D(s),h=s.parent?find(s.parent):s,st=$("bst");const vis=t=>{if(st)st.textContent=t};vis("Laver billedrapport …");
-  const {PDFDocument,StandardFonts,rgb}=await hentPdfLib();const pdf=await PDFDocument.create(),f=await pdf.embedFont(StandardFonts.Helvetica),fb=await pdf.embedFont(StandardFonts.HelveticaBold);
-  const ren=t=>String(t||"").replace(/[^\n\x20-\x7e\xa0-\xff\u2013\u2014\u2022]/g,"?");
-  const W=595.28,H=841.89,M=46,BR=W-2*M,mørk=rgb(.1,.13,.16),grå=rgb(.42,.47,.52),lys=rgb(.85,.87,.89);let pg=pdf.addPage([W,H]),y=H-M;const ny=()=>{pg=pdf.addPage([W,H]);y=H-M};
-  const linje=(t,font,sz,x,farve,lh)=>{pg.drawText(ren(t),{x,y:y-sz,size:sz,font,color:farve||mørk});y-=lh};
-  const bryd=(t,font,sz,w)=>{const ud=[];let cur="";ren(t).split(/(\s+)/).forEach(o=>{const pr=cur+o;if(font.widthOfTextAtSize(pr,sz)<=w){cur=pr;return}if(cur.trim())ud.push(cur.trim());cur=o.trimStart()});if(cur.trim())ud.push(cur.trim());return ud.length?ud:[""]};
-  linje("Billedrapport",fb,17,M,null,22);linje("Sag "+h.nr+(s.parent?" · undersag "+s.nr:"")+" · "+s.adr,f,10.5,M,grå,15);linje((s.navn?"Beboer/skadelidte: "+s.navn+" · ":"")+"Udskrevet "+NOW+" af "+ME,f,9.5,M,grå,14);y-=6;
-  const rum=[...new Set([...d.rum,...d.billeder.map(b=>b[0])])].filter(r=>d.billeder.some(b=>b[0]===r));let antal=0,uden=0;
-  const CW=(BR-14)/2,CH=CW*0.75;
-  for(const r of rum){const l=d.billeder.filter(b=>b[0]===r);if(y<M+CH+60)ny();y-=6;linje(r,fb,12.5,M,null,18);pg.drawLine({start:{x:M,y:y+3},end:{x:W-M,y:y+3},thickness:.5,color:lys});y-=6;
-    for(let i=0;i<l.length;i+=2){if(y<M+CH+40)ny();const top=y;let maxTxt=0;
-      for(let j=0;j<2&&i+j<l.length;j++){const b=l[i+j],x=M+j*(CW+14);let img=null;
-        if(b[4])try{vis(`Henter billede ${antal+uden+1} …`);const rs=await fetch(bUrl(b));const by=new Uint8Array(await rs.arrayBuffer());img=by[0]===0x89?await pdf.embedPng(by):await pdf.embedJpg(by)}catch(e){img=null}
-        if(img){const k=Math.min(CW/img.width,CH/img.height),w=img.width*k,hh=img.height*k;pg.drawImage(img,{x:x+(CW-w)/2,y:top-CH+(CH-hh)/2,width:w,height:hh});antal++}
-        else{pg.drawRectangle({x,y:top-CH,width:CW,height:CH,color:rgb(.93,.94,.95)});pg.drawText("Intet billede",{x:x+8,y:top-CH+8,size:8,font:f,color:grå});uden++}
-        const tl=bryd(b[1]+(b[2]?" – "+b[2]:""),f,9,CW);tl.slice(0,3).forEach((t,n)=>pg.drawText(t,{x,y:top-CH-12-n*11,size:9,font:n?f:f,color:mørk}));maxTxt=Math.max(maxTxt,Math.min(3,tl.length))}
-      y=top-CH-14-maxTxt*11}}
-  if(!rum.length)linje("Ingen billeder på sagen.",f,10,M,grå,14);
-  const sider=pdf.getPages();sider.forEach((p,i)=>p.drawText(ren("Sag "+s.nr+" · Billedrapport · Side "+(i+1)+" af "+sider.length),{x:M,y:24,size:8,font:f,color:grå}));
-  pdf.setTitle("Billedrapport "+s.nr);const bytes=await pdf.save();vis(await gemFil("Billedrapport "+s.nr+".pdf",new Blob([bytes],{type:"application/pdf"})))}
+/* ---------- Billedrapport: vælg billeder og opsætning (Billeder / Før og efter) ---------- */
+function brPool(s){const v=ui.blej||"__h",us=under(s);let kil=[s];if(us.length&&v==="__a")kil=[s,...us];else if(us.length&&!v.startsWith("__")){const x=us.find(x=>x.nr===v);if(x)kil=[x]}
+  const ud=[];kil.forEach(x=>{const d=D(x);d.billeder.forEach((b,i)=>ud.push({b,i,key:bkey(b),rum:(kil.length>1?(x.parent?lejl(x):"Hovedsagen")+" – ":"")+b[0],sag:x}))});return ud}
+function brKilde(s){const v=ui.blej||"__h",us=under(s);if(us.length&&!v.startsWith("__")){const x=us.find(x=>x.nr===v);if(x)return x}return s}
+const BR_FOER=["Skade","Årsag","Oversigt"];
+function brForslag(pool){const par=[];[...new Set(pool.map(o=>o.rum))].forEach(r=>{const l=pool.filter(o=>o.rum===r),f=l.filter(o=>BR_FOER.includes(o.b[1])),e=l.filter(o=>o.b[1]==="Udført arbejde");for(let i=0;i<Math.min(f.length,e.length);i++)par.push({f:f[i].key,e:e[i].key,t:""})});return par.length?par:[{f:"",e:"",t:""}]}
+function brTom(R){for(let i=0;i<R.par.length;i++)for(const sd of ["f","e"])if(!R.par[i][sd])return [i,sd];return null}
+function brNy(s,type){const pool=brPool(s),R={nr:s.nr,kv:ui.blej||"__h",type:type||"alle",valgt:pool.map(o=>o.key),par:brForslag(pool),titel:"Billedrapport",note:"",akt:null};R.akt=brTom(R);return R}
+function brPanel(s){let R=ui.brap;const kv=ui.blej||"__h";if(R.kv!==kv){const g=R;R=ui.brap=brNy(s,g.type);R.titel=g.titel;R.note=g.note}
+  const pool=brPool(s),byKey=new Map(pool.map(o=>[o.key,o])),grp=[...new Set(pool.map(o=>o.rum))],fe=R.type==="fe";
+  R.valgt=R.valgt.filter(k=>byKey.has(k));R.par.forEach(p=>{if(p.f&&!byKey.has(p.f))p.f="";if(p.e&&!byKey.has(p.e))p.e=""});
+  const cap=o=>esc(o.b[1]+(o.b[2]?" – "+o.b[2]:""));
+  const brugt=new Set(R.par.flatMap(p=>[p.f,p.e]).filter(Boolean));
+  const slot=(pi,sd)=>{const o=byKey.get(R.par[pi][sd]),akt=R.akt&&R.akt[0]===pi&&R.akt[1]===sd;return `<button type="button" class="br-slot${akt?" akt":""}" data-brslot="${pi}~${sd}" aria-pressed="${akt}" title="${o?"Klik igen for at tømme feltet":"Klik og vælg et billede nedenfor"}"><small>${sd==="f"?"Før":"Efter"}</small>${o?thumb(o.b,o.i,""):`<span class="br-tom">${akt?"Vælg billede nedenfor":"Tomt"}</span>`}${o?`<span class="br-c">${cap(o)}</span>`:""}</button>`};
+  const gal=(attr,on)=>grp.map(r=>`<h4>${esc(r)}</h4><div class="br-g">${pool.filter(o=>o.rum===r).map(o=>`<button type="button" class="br-v${on(o)?" on":""}" ${attr}="${o.key}" aria-pressed="${on(o)}">${thumb(o.b,o.i,"")}<span class="br-c">${cap(o)}</span></button>`).join("")}</div>`).join("")||`<p class="empty">Der er ingen billeder at vælge.</p>`;
+  const us=under(s);
+  return `<section class="box" id="brpanel"><div class="box-h"><h2>Billedrapport</h2><span class="sub">Vælg opsætning og billeder. PDF'en får samme udseende som de andre rapporter.</span></div><div class="br-in">
+    ${us.length?`<div class="tools"><span class="sub br-l">Billeder fra</span><div class="seg" role="group" aria-label="Billeder fra">${[["__h","Hovedsagen"],["__a","Alle lejligheder"],...us.map(x=>[x.nr,lejl(x)])].map(([v,t])=>`<button data-blej="${v}" class="${kv===v?"on":""}">${esc(t)}</button>`).join("")}</div></div>`:""}
+    <div class="tools"><span class="sub br-l">Opsætning</span><div class="seg" role="group" aria-label="Opsætning"><button data-brtype="alle" class="${fe?"":"on"}">Billeder</button><button data-brtype="fe" class="${fe?"on":""}">Før og efter</button></div></div>
+    <p class="sub br-hj">${fe?"Billederne står parvis side om side, Før til venstre og Efter til højre, så man kan se forskellen. Klik på et felt og derefter på billedet. Klikker du på billederne i rækkefølge, udfyldes Før og Efter på skift.":"Billederne står to og to pr. rum med kategori og tekst. Bruges når billederne bare skal sendes, fx til taksator."}</p>
+    <div class="form br-f"><div class="f"><label for="br-titel">Titel</label><input id="br-titel" data-brf="titel" value="${esc(R.titel)}" maxlength="80"></div>
+      <div class="f"><label for="br-note">Tekst øverst i rapporten (valgfri)</label><textarea id="br-note" data-brf="note" rows="2" maxlength="2000">${esc(R.note)}</textarea></div></div>
+    ${fe?`<div class="br-par">${R.par.map((p,pi)=>`<div class="br-pr"><span class="br-n num">${pi+1}</span>${slot(pi,"f")}${slot(pi,"e")}<div class="f br-pt"><label for="br-pt-${pi}">Tekst til parret (valgfri)</label><input id="br-pt-${pi}" data-brpt="${pi}" value="${esc(p.t)}" maxlength="300" placeholder="Fx Væg efter nedrivning og ny gips"><button type="button" class="link" data-brpdel="${pi}">Fjern par</button></div></div>`).join("")}</div>
+      <div class="br-bar"><button type="button" class="btn sm" data-brpny>Tilføj par</button><button type="button" class="link" data-brforslag>Foreslå par ud fra kategorierne</button><span class="sub">Forslag: Skade, Årsag eller Oversigt som Før og Udført arbejde som Efter i samme rum.</span></div>
+      <p class="sub br-hint">${R.akt?`Klik på det billede, der skal stå som <b>${R.akt[1]==="f"?"Før":"Efter"}</b> i par ${R.akt[0]+1}.`:"Alle felter er udfyldt. Klik på et felt for at skifte billedet, eller tilføj et nyt par."}</p>
+      ${gal("data-brpick",o=>brugt.has(o.key))}`
+    :`<div class="br-bar"><span id="br-ant" class="num">${R.valgt.length} af ${pool.length} valgt</span><button type="button" class="link" data-brall="1">Vælg alle</button><button type="button" class="link" data-brall="0">Fravælg alle</button></div>
+      ${gal("data-brsel",o=>R.valgt.includes(o.key))}`}
+    <div class="br-akt"><button class="btn pri" data-act="brlav">Lav PDF</button><button class="btn" data-act="brluk">Luk</button></div>
+  </div></section>`}
+async function billedPdf(){const s=curSag(),R=ui.brap,st=$("bst");const vis=t=>{if(st)st.textContent=t};if(!R)return;
+  const pool=brPool(s),byKey=new Map(pool.map(o=>[o.key,o])),fe=R.type==="fe";
+  const valgte=pool.filter(o=>R.valgt.includes(o.key)),par=R.par.filter(p=>p.f||p.e);
+  if(!fe&&!valgte.length){vis("Vælg mindst ét billede.");return}
+  if(fe&&!par.length){vis("Vælg billeder til mindst ét par.");return}
+  vis("Laver billedrapport …");
+  const PDFLib=await hentPdfLib();const logo=new Uint8Array(await (await fetch(RAP_LOGO)).arrayBuffer());
+  let n=0;const tot=fe?par.reduce((a,p)=>a+(p.f?1:0)+(p.e?1:0),0):valgte.length;
+  const jp=async o=>{if(!o)return null;n++;vis(`Henter billede ${n} af ${tot} …`);return {...await billedTilJpeg(bUrl(o.b),1400,o.b[4]?"":"Eksempelbillede"),kat:o.b[1],tekst:o.b[2]||"",rum:o.rum}};
+  const grupper=[];if(!fe)for(const r of [...new Set(valgte.map(o=>o.rum))]){const g={rum:r,fotos:[]};for(const o of valgte.filter(o=>o.rum===r))g.fotos.push(await jp(o));grupper.push(g)}
+  const parV=[];if(fe)for(const p of par){const f=byKey.get(p.f),e=byKey.get(p.e);const rr=[...new Set([f,e].filter(Boolean).map(o=>o.rum))];parV.push({f:await jp(f),e:await jp(e),tekst:p.t,rum:rr.join(" / ")})}
+  const x=brKilde(s),h=x.parent?find(x.parent):x;
+  const V={titel:(R.titel||"").trim()||"Billedrapport",type:R.type,sag:h.nr+(x.parent?" / "+x.nr:""),adresse:[x.adr,get(x,"by")||x.by].filter(Boolean).join(", "),
+    skadelidte:x.navn||"",af:ME,dato:dk(TODAY),antal:tot,note:R.note,grupper,par:parV};
+  vis("Samler PDF …");const bytes=await buildBilledPdf(PDFLib,V,logo);
+  const navn=(V.titel.replace(/[\\/:*?"<>|]+/g," ").trim()||"Billedrapport")+" "+h.nr+(x.parent?"-"+x.nr.slice(-2):"")+".pdf";
+  vis(await gemFil(navn,new Blob([bytes],{type:"application/pdf"})))}
+/* Billedrapportens PDF i samme formsprog som V8-rapporterne (logo, blå titel, sagsnummer, blå sektionsbjælker, sidefod) */
+async function buildBilledPdf(PDFLib,V,logoBytes){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const W=595.28,H=841.89,L=36,RM=36,TOP=128,BOT=782,CW=W-L-RM;
+  const BLUE=rgb(0,108/255,183/255),GREY=rgb(110/255,123/255,135/255),LINE=rgb(199/255,210/255,219/255),INK=rgb(26/255,26/255,26/255),BLUEBG=rgb(234/255,242/255,249/255),WHITE=rgb(1,1,1);
+  const MAP={"–":"-","—":"-","‘":"'","’":"'","“":'"',"”":'"',"…":"..."," ":" ","−":"-","•":"-","‐":"-","‑":"-"};
+  const wa=s=>{let o="";for(const ch of String(s==null?"":s)){if(MAP[ch]){o+=MAP[ch];continue}const c=ch.codePointAt(0);if(c===10||c===13){o+=" ";continue}if((c>=32&&c<=126)||(c>=160&&c<=255))o+=ch}return o};
+  const pdf=await PDFDocument.create(),FN=await pdf.embedFont(StandardFonts.Helvetica),FB=await pdf.embedFont(StandardFonts.HelveticaBold),logo=await pdf.embedPng(logoBytes);
+  const widthOf=(s,f,z)=>f.widthOfTextAtSize(wa(s),z);
+  const wrap=(s,f,z,mw)=>{const t=wa(s).trim();if(!t)return [];const out=[];let cur="";for(let w of t.split(/\s+/)){while(widthOf(w,f,z)>mw&&w.length>1){let c=w.length;while(c>1&&widthOf(w.slice(0,c),f,z)>mw)c--;if(cur){out.push(cur);cur=""}out.push(w.slice(0,c));w=w.slice(c)}const pr=cur?cur+" "+w:w;if(widthOf(pr,f,z)<=mw)cur=pr;else{if(cur)out.push(cur);cur=w}}if(cur)out.push(cur);return out};
+  let page=null,y=TOP;const pages=[],fe=V.type==="fe";
+  const T=(s,x,tb,z,f,c)=>page.drawText(wa(s),{x,y:H-tb,size:z,font:f||FN,color:c||INK});
+  const Tc=(s,cx,tb,z,f,c)=>T(s,cx-f.widthOfTextAtSize(wa(s),z)/2,tb,z,f,c);
+  const rect=(x,top,w,h,fill,stroke)=>{const o={x,y:H-top-h,width:w,height:h};if(fill)o.color=fill;if(stroke){o.borderColor=stroke;o.borderWidth=.5}page.drawRectangle(o)};
+  const hline=(x1,x2,top,c,lw)=>page.drawLine({start:{x:x1,y:H-top},end:{x:x2,y:H-top},thickness:lw||.5,color:c||LINE});
+  function chrome(){page.drawImage(logo,{x:W-RM-99,y:H-67,width:99,height:33});
+    T(V.titel,L,56,19,FB,BLUE);T("SKADESERVICE · "+(fe?"FØR OG EFTER":"BILLEDDOKUMENTATION"),L,68,7,FN,GREY);hline(L,W-RM,76,BLUE,1.3);
+    T("SAGSNUMMER:",L,95,7,FB,GREY);T("SKADEADRESSE:",L+180,95,7,FB,GREY);T(V.sag||"",L+66,95,9,FN,INK);const a=wrap(V.adresse||"",FN,9,CW-262);if(a.length)T(a[0],L+262,95,9,FN,INK);
+    hline(L,L+170,101);hline(L+180,W-RM,101);hline(L,W-RM,795);T("Ocab ApS",L,806,7,FB,GREY);T("·  Rugmarken 36, 3520 Farum  ·  Tlf. 70 112 112  ·  Skade@Ocab.dk",L+37,806,7,FN,GREY)}
+  const newPage=()=>{page=pdf.addPage([W,H]);pages.push(page);chrome();y=TOP};
+  const need=h=>{if(y+h>BOT)newPage()};
+  const sectionHeader=(t,keep)=>{need(15+(keep||34));rect(L,y,CW,15,BLUE);T(String(t).toUpperCase(),L+7,y+10.4,7.6,FB,WHITE);y+=15};
+  function lv(cells,widths){const pad=5.5;let h=30;const pr=cells.map((c,i)=>{const w=widths[i]-pad*2,lab=wrap(String(c[0]).toUpperCase(),FB,6.6,w),val=wrap(c[1]||"",FN,9,w),hh=pad+lab.length*8+3+val.length*11+pad;if(hh>h)h=hh;return {lab,val}});
+    need(h);let x=L;pr.forEach((c,i)=>{rect(x,y,widths[i],h,null,LINE);c.lab.forEach((l,j)=>T(l,x+pad,y+pad+7+j*8,6.6,FB,GREY));c.val.forEach((l,j)=>T(l,x+pad,y+pad+c.lab.length*8+11+j*11,9,FN,INK));x+=widths[i]});y+=h}
+  function tekstBlok(txt){const pad=7,lines=[];String(txt).split(/\n+/).forEach(p=>wrap(p,FN,9,CW-pad*2).forEach(l=>lines.push(l)));let i=0;while(i<lines.length){const kan=Math.max(1,Math.floor((BOT-y-pad*2)/12)),sl=lines.slice(i,i+kan),h=Math.max(26,pad*2+sl.length*12);rect(L,y,CW,h,null,LINE);sl.forEach((l,j)=>T(l,L+pad,y+pad+9+j*12,9,FN,INK));y+=h;i+=sl.length;if(i<lines.length)newPage()}}
+  async function billede(ph,x,top,w,h){rect(x,top,w,h,null,LINE);if(!ph){Tc("Intet billede valgt",x+w/2,top+h/2+3,8,FN,GREY);return}const im=await pdf.embedJpg(ph.url),k=Math.min((w-12)/ph.w,(h-12)/ph.h),iw=ph.w*k,ih=ph.h*k;page.drawImage(im,{x:x+(w-iw)/2,y:H-top-(h-ih)/2-ih,width:iw,height:ih})}
+  const capTxt=ph=>ph?ph.kat+(ph.tekst?" - "+ph.tekst:""):"";
+  newPage();
+  lv([["Skadelidte",V.skadelidte],["Udarbejdet af",V.af],["Dato",V.dato],["Antal billeder",String(V.antal)]],[CW*.34,CW*.26,CW*.2,CW*.2]);
+  if((V.note||"").trim()){y+=8;sectionHeader("Bemærkning",30);tekstBlok(V.note)}
+  y+=10;
+  const HW=CW/2;let nr=0;
+  if(!fe){for(const g of V.grupper){let first=true;
+      for(let i=0;i<g.fotos.length;i+=2){const IH=200,row=g.fotos.slice(i,i+2),cl=row.map(ph=>wrap(capTxt(ph),FN,8.4,HW-46).slice(0,3)),capH=Math.max(26,10+Math.max(...cl.map(l=>l.length))*11);
+        if(first){sectionHeader(g.rum,IH+capH);first=false}else need(IH+capH);
+        for(let j=0;j<row.length;j++){const x=L+j*HW;nr++;await billede(row[j],x,y,HW,IH);rect(x,y+IH,HW,capH,null,LINE);rect(x,y+IH,30,capH,BLUEBG,LINE);Tc(String(nr),x+15,y+IH+capH/2+3.5,9.5,FB,BLUE);cl[j].forEach((l,k)=>T(l,x+38,y+IH+13+k*11,8.4,k?FN:FN,INK))}
+        y+=IH+capH}
+      y+=10}}
+  else{for(let i=0;i<V.par.length;i++){const p=V.par[i],IH=205,cl=[p.f,p.e].map(ph=>wrap(capTxt(ph),FN,8.4,HW-14).slice(0,2)),capH=Math.max(22,8+Math.max(...cl.map(l=>l.length))*11),bem=wrap(p.tekst||"",FN,9,CW-14),bemH=bem.length?pad2(bem.length):0;
+      sectionHeader((i+1)+(p.rum?"  ·  "+p.rum:""),16+IH+capH+bemH);
+      ["Før","Efter"].forEach((t,j)=>{rect(L+j*HW,y,HW,16,BLUEBG,LINE);T(t.toUpperCase(),L+j*HW+7,y+11,7.6,FB,BLUE)});y+=16;
+      for(let j=0;j<2;j++){const ph=j?p.e:p.f,x=L+j*HW;await billede(ph,x,y,HW,IH);rect(x,y+IH,HW,capH,null,LINE);cl[j].forEach((l,k)=>T(l,x+7,y+IH+13+k*11,8.4,FN,INK))}
+      y+=IH+capH;
+      if(bem.length){rect(L,y,CW,bemH,null,LINE);T("BEMÆRKNING",L+7,y+12,6.6,FB,GREY);bem.forEach((l,k)=>T(l,L+7,y+24+k*11,9,FN,INK));y+=bemH}
+      y+=12}}
+  function pad2(n){return 18+n*11+6}
+  const total=pages.length;pages.forEach((pg,i)=>{const parts=[["Side ",FN],[String(i+1),FB],[" af ",FN],[String(total),FB]],ws=parts.map(([t,f])=>f.widthOfTextAtSize(t,7));let x=W-RM-ws.reduce((a,b)=>a+b,0);parts.forEach(([t,f],k)=>{pg.drawText(t,{x,y:H-806,size:7,font:f,color:GREY});x+=ws[k]})});
+  pdf.setTitle(wa(V.titel+" - sag "+V.sag));pdf.setProducer("Ocab");pdf.setAuthor(wa(V.af||"Ocab ApS"));return pdf.save()}
 function vBilleder(nr){
-  const s=find(nr), d=D(s);
+  const s=find(nr), d=D(s);if(ui.brap&&ui.brap.nr!==s.nr)ui.brap=null;
   const rumF=["Alle",...d.rum], katF=["Alle",...BKATS];
   const vis=d.billeder.map((b,i)=>[b,i]).filter(([b])=>(ui.rum==="Alle"||b[0]===ui.rum)&&(ui.bkat==="Alle"||b[1]===ui.bkat));
   const rumVis=ui.rum==="Alle"?d.rum:[ui.rum];
   return `
   <button class="back" data-route="sag-${s.nr}">‹ Tilbage</button>
   <div class="head"><div><h1>Billeder</h1><p class="lead" id="blead">${s.parent?esc(lejl(s))+" · ":""}${d.billeder.length} billeder · Upload fra computer eller telefon. Billeder til en rapport vælges inde i rapporten.</p></div>
-    <div class="actions"><button class="btn" data-act="bpdf">Billedrapport (PDF)</button><button class="btn" data-act="bzip">Hent alle (ZIP)</button></div></div>
+    <div class="actions"><button class="btn${ui.brap?" on":""}" data-act="bpdf" aria-expanded="${!!ui.brap}">Billedrapport (PDF)</button><button class="btn" data-act="bzip">Hent alle (ZIP)</button></div></div>
   <p class="sub" id="bst" aria-live="polite" style="margin:-6px 0 10px;min-height:1em"></p>
-  <section class="box">
+  ${ui.brap?brPanel(s):""}
+  <section class="box" ${ui.brap?"hidden":""}>
     ${under(s).length&&(ui.blej||"__h")!=="__h"?"":`<div class="upbar">
       <label>Rum<select id="up-rum">${d.rum.map(r=>`<option ${r===(ui.upRum&&d.rum.includes(ui.upRum)?ui.upRum:(ui.rum!=="Alle"?ui.rum:d.rum[0]))?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
       <label>Kategori<select id="up-kat">${BKATS.map(k=>`<option ${k===(ui.upKat||BKATS[0])?"selected":""}>${k}</option>`).join("")}</select></label>
@@ -2022,7 +2124,9 @@ document.addEventListener("click",e=>{
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
     if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne",fmi:"",fmat:"",fus:""});render()}
     if(a==="bzip"){billedZip();return}
-    if(a==="bpdf"){billedPdf().catch(()=>{const e=$("bst");if(e)e.textContent="Billedrapporten kunne ikke laves."});return}
+    if(a==="bpdf"){ui.brap=ui.brap?null:brNy(curSag());rerender();if(ui.brap){const p=$("brpanel");p&&p.scrollIntoView({block:"start"})}return}
+    if(a==="brluk"){ui.brap=null;rerender();return}
+    if(a==="brlav"){billedPdf().catch(err=>{console.warn(err);const e=$("bst");if(e)e.textContent="Billedrapporten kunne ikke laves."});return}
     if(a==="nyaft"){ui.nyAft=!ui.nyAft;if(ui.kat==="Undersager")ui.kat="Alle";ui.aftRet=null;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
     if(a==="nyk"){ui.nyK=!ui.nyK;rerender();const k=$("k-navn");k&&k.focus({preventScroll:true})}
     if(a==="log"){ui.log=!ui.log;rerender()}
@@ -2436,6 +2540,19 @@ function besData(R){
 }
 
 
+
+/* Billedrapport: valg */
+document.addEventListener("click",e=>{const R=ui.brap;if(!R)return;const t=e.target;if(!t.closest||!t.closest("#brpanel"))return;const keep=()=>{const y=scrollY;rerender();scrollTo(0,y)};
+  const ty=t.closest("[data-brtype]");if(ty){R.type=ty.dataset.brtype;keep();return}
+  const sl=t.closest("[data-brsel]");if(sl){const k=sl.dataset.brsel,i=R.valgt.indexOf(k);if(i<0)R.valgt.push(k);else R.valgt.splice(i,1);keep();return}
+  const al=t.closest("[data-brall]");if(al){R.valgt=al.dataset.brall==="1"?brPool(curSag()).map(o=>o.key):[];keep();return}
+  const so=t.closest("[data-brslot]");if(so){const [a,sd]=so.dataset.brslot.split("~"),pi=+a,p=R.par[pi];if(!p)return;if(R.akt&&R.akt[0]===pi&&R.akt[1]===sd&&p[sd])p[sd]="";R.akt=[pi,sd];keep();return}
+  const pk=t.closest("[data-brpick]");if(pk){let tg=R.akt||brTom(R);if(!tg){R.par.push({f:"",e:"",t:""});tg=[R.par.length-1,"f"]}R.par[tg[0]][tg[1]]=pk.dataset.brpick;R.akt=brTom(R);keep();return}
+  if(t.closest("[data-brpny]")){R.par.push({f:"",e:"",t:""});R.akt=[R.par.length-1,"f"];keep();return}
+  const pd=t.closest("[data-brpdel]");if(pd){R.par.splice(+pd.dataset.brpdel,1);if(!R.par.length)R.par.push({f:"",e:"",t:""});R.akt=brTom(R);keep();return}
+  if(t.closest("[data-brforslag]")){R.par=brForslag(brPool(curSag()));R.akt=brTom(R);keep();return}
+});
+document.addEventListener("input",e=>{const R=ui.brap;if(!R)return;const t=e.target;if(!t.closest)return;const f=t.closest("[data-brf]");if(f){R[f.dataset.brf]=t.value;return}const pt=t.closest("[data-brpt]");if(pt){const p=R.par[+pt.dataset.brpt];if(p)p.t=t.value}});
 /* ---- V8: pdfbuild.js ---- */
 /* Bygger PDF'en med pdf-lib. Samme formsprog som SKAFOR-udkaldsrapporten.
    buildPdfBytes(PDFLib, R, logoBytes) -> Promise<Uint8Array>              */
