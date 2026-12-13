@@ -13,6 +13,7 @@ const KODE = "korrekt-hest-batteri-haefteklamme";
 const EMAIL = "leder@ocab.dk";
 let db: pg.Pool;
 let app: Awaited<ReturnType<typeof byggApp>>;
+const sagsmails: { til: string[]; cc: string[]; svarTil: string; emne: string; tekst: string; bilag: { navn: string; data: Buffer }[] }[] = [];
 const mails: { til: string; emne: string; tekst: string }[] = [];
 let ipNr = 1;
 const ip = () => `10.0.0.${ipNr++}`;
@@ -46,7 +47,7 @@ before(async () => {
   db = new pg.Pool({ connectionString: url });
   await db.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
   await migrer(url);
-  app = await byggApp({ db, sikkerCookie: true, opsaetningKode: OPS, sendMail: async (til, emne, tekst) => { mails.push({ til, emne, tekst }); } });
+  app = await byggApp({ db, sikkerCookie: true, opsaetningKode: OPS, sendMail: async (til, emne, tekst) => { mails.push({ til, emne, tekst }); }, sendSagsmail: async (m) => { sagsmails.push(m); return "x1"; } });
 });
 after(async () => { await app.close(); await db.end(); });
 
@@ -351,5 +352,33 @@ test("dokumenter: kun PDF/Office, ingen billeder, kræver login", async () => {
   assert.equal(del.statusCode, 200);
   assert.equal((await app.inject({ url: `/api/dokumenter/${id}`, headers: { cookie: c } })).statusCode, 404);
   await db.query("DELETE FROM fil; DELETE FROM billede_fil;");
+  await nulstil();
+});
+
+test("sagsmails: gyldige modtagere, bilag kun fra samme sag, kræver login", async () => {
+  const c = cookie(await logInd(), "__Host-ocab_session");
+  const H2 = { cookie: c, "sec-fetch-site": "same-origin" };
+  const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(1000, 32)]);
+  const up = await app.inject({ method: "POST", url: "/api/sager/2026-0001/dokumenter?navn=Rapport.pdf", headers: { ...H2, "content-type": "application/octet-stream" }, payload: pdf });
+  const { id } = up.json();
+  const send = (body: unknown, h: Record<string, string> = H2, nr = "2026-0001") => app.inject({ method: "POST", url: `/api/sager/${nr}/mails`, headers: h, payload: body as object });
+  const ok = { til: ["a@eksempel.dk"], cc: [], emne: "Sag 2026-0001", tekst: "Hej", bilag: [id] };
+
+  assert.equal((await send(ok, { "sec-fetch-site": "same-origin" })).statusCode, 401);
+  assert.equal((await send({ ...ok, til: ["ikke en mail"] })).statusCode, 400);
+  assert.equal((await send({ ...ok, til: ["a@b.dk\r\nBcc: x@y.dk"] })).statusCode, 400, "ingen header-injektion");
+  assert.equal((await send({ ...ok, emne: "" })).statusCode, 400);
+  assert.equal((await send({ ...ok, bilag: ["00000000-0000-4000-8000-000000000000"] })).statusCode, 400, "ukendt bilag");
+  assert.equal((await send(ok, H2, "2026-0999")).statusCode, 404);
+  const r = await send(ok);
+  assert.equal(r.statusCode, 200);
+  assert.equal(sagsmails.length, 1);
+  assert.deepEqual(sagsmails[0].til, ["a@eksempel.dk"]);
+  assert.equal(sagsmails[0].bilag[0].navn, "Rapport.pdf");
+  assert.equal(sagsmails[0].bilag[0].data.length, pdf.length);
+  assert.ok(sagsmails[0].svarTil.includes("@"), "svar går til brugeren");
+  const { rows } = await db.query("SELECT haendelse FROM sagslog WHERE haendelse = 'mail_sendt'");
+  assert.equal(rows.length, 1);
+  await db.query("DELETE FROM sagslog; DELETE FROM fil; DELETE FROM billede_fil;");
   await nulstil();
 });

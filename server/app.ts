@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
 import type pg from "pg";
 import { hashKode, tjekKode, kodeKrav } from "./auth/kode.ts";
 import { nyKode, tjekKodeFraMail, sendtFornylig, skjulMail, KODE_MIN, MAKS_MAILS } from "./auth/engangskode.ts";
-import { lavMailSender, type SendMail } from "./auth/mail.ts";
+import { lavMailSender, lavSagsmailSender, type SendMail, type SendSagsmail } from "./auth/mail.ts";
+import { sagsmailApi } from "./sagsmails.ts";
 import { alphaApi } from "./api.ts";
 import { billedApi } from "./billeder.ts";
 import { dokumentApi } from "./dokumenter.ts";
@@ -32,6 +33,7 @@ export type Indstillinger = {
   trustProxy?: number;       // antal proxyer foran serveren (1 på Railway). Ikke true: så kan IP forfalskes
   opsaetningKode?: string;   // engangskode til at oprette første bruger
   sendMail?: SendMail;       // sender koder på mail (Resend). Kan udskiftes i tests
+  sendSagsmail?: SendSagsmail; // sender mails fra sager (Resend). Kan udskiftes i tests
   logger?: boolean;
   lager?: Lager;             // hvor billedfiler gemmes (bucket eller database)
 };
@@ -356,6 +358,7 @@ export async function byggApp(ind: Indstillinger) {
   const lager = ind.lager ?? lavLager(process.env, db);
   billedApi(app, db, lager, kraevLogin);
   dokumentApi(app, db, lager, kraevLogin);
+  sagsmailApi(app, db, lager, ind.sendSagsmail ?? lavSagsmailSender(process.env), kraevLogin);
 
   app.get("/api/mig", { preHandler: kraevLogin }, async (req) => {
     const { id, navn, rolle, email } = req.bruger!;
