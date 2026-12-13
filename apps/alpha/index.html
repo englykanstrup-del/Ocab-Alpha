@@ -722,6 +722,19 @@ svg.skitse{display:block;width:100%;height:auto;background:#fff;touch-action:non
 .kform.udl label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
 .kform.udl select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0;background:var(--surface);color:var(--fg)}
 .mcount{padding:7px 0;color:var(--fg);font-size:14.5px}
+.mfilt{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)) auto}
+.mtab tr.sel td{background:#f3f7fa}
+.mpanel .mstat{margin:0;padding-bottom:4px;font-size:14.5px}
+.mknap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px}
+.mknap .sub{font-size:13px;color:var(--muted)}
+.mchk{grid-column:1/-1;flex-direction:row!important;align-items:center;gap:6px;font-size:13.5px}
+.mchk input{width:auto}
+.mlog{padding:8px 16px 14px;font-size:13.5px;color:var(--muted)}
+.mlog summary{cursor:pointer}
+.mlog ul{margin:6px 0 0;padding-left:18px}
+.mexst{margin:-6px 0 8px;font-size:13px;color:var(--muted);min-height:0}
+.mexst:empty{display:none}
+@media (max-width:700px){.mpanel .kform,#matform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.mpanel .kform>label:first-child{grid-column:auto}.mfilt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mfilt>label:first-child{grid-column:1/-1}}
 tr.mret td{color:var(--muted)}
 @media (max-width:900px){.kform.udl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .frik{border-bottom:1px solid var(--line2)}
@@ -1145,8 +1158,8 @@ function opdDage(t){t=String(t||"");if(/^(Lige nu|I dag)/.test(t))return 0;if(/^
 function opdKey(s){return Math.min(opdDage(s.opd),...under(s).map(x=>opdDage(x.opd)))}
 
 /* ---------- Materiel (udlån og retur fra lageret) ---------- */
-const SANITORER=["Mads H.","Sara K.","Ali R.","Jonas P.","Emil T."];
-const laanere=()=>[...new Set([...(SERVER?[]:SANITORER),...MAT.filter(x=>x.ud).map(x=>x.ud.af),...MRETUR.map(r=>r.af)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,"da"));
+const SANITORER=SERVER?[]:["Mads H.","Sara K.","Ali R.","Jonas P.","Emil T."];
+const laanere=()=>[...new Set([...SANITORER,...MAT.filter(x=>x.ud).map(x=>x.ud.af),...MRETUR.map(r=>r.af)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,"da"));
 const MTYPER=["Rullestillads","Turboværn","Stige","Byggelampe","Støvvæg","Industristøvsuger","Slibemaskine","Generator"];
 const mtyper=()=>[...new Set([...MTYPER,...MAT.map(x=>x.type)])];
 const MDRN=["","jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
@@ -1217,77 +1230,194 @@ async function eksporterMateriel(){const s=curSag(),stn=matSteder(s).map(x=>x.nr
   const st=$("matst");if(st)st.textContent="Laver Excel-fil …";
   const msg=await gemFil("Materiel "+s.nr+".xlsx",lavXlsx(rows,"Materiel",[10,30,18,14,16,28,13,16]));if($("matst"))$("matst").textContent=msg}
 function udlForm(fastSag){
-  const ledig=MAT.filter(x=>!x.ud), aab=sager.filter(s=>s.status!=="afsluttet");
+  const ledig=MAT.filter(x=>!x.ud&&!x.rep), aab=sager.filter(s=>s.status!=="afsluttet"), san=laanere();
   if(!ledig.length)return `<p class="empty">Der er intet materiel på lager. Tilføj det under "Nyt materiel" på siden Materiel.</p>`;
   return `<form class="kform udl" id="udlform">
-    <label>Materiel<select id="u-mat">${mtyper().map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${x.nr}" ${x.nr===ui.udlNr?"selected":""}>${x.nr} · ${esc(x.model)}</option>`).join("")}</optgroup>`:""}).join("")}</select></label>
-    <label>Lånt af<input id="u-af" list="u-af-l" placeholder="Sanitørens navn" required autocomplete="off"><datalist id="u-af-l">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+    <label>Materiel<select id="u-mat">${mtyper().map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<optgroup label="${esc(t)}">${l.map(x=>`<option value="${esc(x.nr)}" ${x.nr===ui.udlNr?"selected":""}>${esc(x.nr)} · ${esc(x.model)}</option>`).join("")}</optgroup>`:""}).join("")}</select></label>
+    <label>Lånt af<select id="u-afs">${san.length?"":'<option value="">Vælg</option>'}${san.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")}<option value="__anden">Anden (skriv navn)</option></select><input id="u-af" placeholder="Navn" autocomplete="off" maxlength="60" ${san.length?"hidden":""}></label>
     ${fastSag?`<input type="hidden" id="u-sag" value="${fastSag}">`:`<label>Sag<select id="u-sag">${aab.map(s=>`<option value="${s.nr}">${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label>`}
     <label>Udlånt<input id="u-dato" type="date" value="${TODAY}"></label>
     <button class="btn pri sm" type="submit">Registrér udlån</button></form>`;
 }
 function matUdlaan(){
   const x=MAT.find(m=>m.nr===$("u-mat").value); if(!x){toast("Vælg materiel.");return}
+  if(x.rep){toast(x.nr+" er til reparation og kan ikke lånes ud.");return}
   const sag=$("u-sag").value; if(!sag){toast("Vælg en sag.");return}
-  const af=$("u-af").value.trim(); if(!af){toast("Skriv hvem der låner.");return}
+  const vs=$("u-afs")?$("u-afs").value:"__anden",af=(vs==="__anden"||!vs?$("u-af").value:vs).trim(); if(!af){toast("Skriv hvem der låner.");$("u-af").hidden=false;$("u-af").focus();return}
   x.ud={af,sag,dato:$("u-dato").value||TODAY,aflaest:""};
+  matLog(x,"Udlånt til "+af+" på sag "+sag);
   if(sag&&find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel udlånt: "+x.nr+" ("+x.model+") til "+x.ud.af});
   ui.nyUdl=false;ui.udlNr="";rerender();toast(x.nr+" er udlånt til "+x.ud.af+".");
 }
 function matRetur(nr){
   const x=MAT.find(m=>m.nr===nr); if(!x||!x.ud)return;
   MRETUR.unshift({nr:x.nr,model:x.model,af:x.ud.af,sag:x.ud.sag,ud:x.ud.dato,ind:TODAY,kost:matPris(x,"kost"),salg:matPris(x,"salg"),retAf:ME,retTid:NOW});
+  matLog(x,"Leveret tilbage fra sag "+x.ud.sag);
   if(x.ud.sag&&find(x.ud.sag))D(find(x.ud.sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel leveret tilbage: "+x.nr+" ("+x.model+"), bekræftet af "+ME});
   x.ud=null;ui.retur=null;rerender();toast(nr+" er registreret som leveret tilbage.");
 }
+/* Hændelser pr. materiel (oprettet, rettet, reparation, udlån, retur) */
+function matLog(x,txt){(x.log=x.log||[]).unshift({tid:NOW,af:ME,txt});if(x.log.length>200)x.log.length=200}
+const matStatus=x=>x.ud?"ude":x.rep?"rep":"lager";
+const matStatusHTML=x=>x.ud?st("ny","Udlånt"):x.rep?st("warn","Til reparation"):st("ok","På lager");
+const senestRetur=nr=>MRETUR.find(r=>r.nr===nr);
 function matFiltrer(){
-  const q=(ui.mq||"").trim().toLowerCase();
+  const q=(ui.mq||"").trim().toLowerCase(), fane=ui.mst||"ude";
   return MAT.filter(x=>{
-    if(q){const s=x.ud&&x.ud.sag?find(x.ud.sag):null;if(![x.nr,x.type,x.model,x.ud?x.ud.af:"",x.ud?x.ud.sag:"",s?s.adr:""].join(" ").toLowerCase().includes(q))return false}
-    if(ui.mst==="ude"&&!x.ud)return false;
-    if(ui.mst==="lager"&&x.ud)return false;
+    if(q){const s=x.ud&&x.ud.sag?find(x.ud.sag):null;if(![x.nr,x.type,x.model,x.ud?x.ud.af:"",x.ud?x.ud.sag:"",s?s.adr:"",x.rep?x.rep.note:""].join(" ").toLowerCase().includes(q))return false}
+    if(fane!=="alle"&&matStatus(x)!==fane)return false;
     if(ui.mty&&x.type!==ui.mty)return false;
     if(ui.maf&&(!x.ud||x.ud.af!==ui.maf))return false;
     return true;
-  }).sort((a,b)=>(!!b.ud-!!a.ud)||a.nr.localeCompare(b.nr));
+  });
 }
+/* Sortering i materiellisten; standard: længst udlånt øverst */
+const MSORT={nr:x=>x.nr,model:x=>x.model.toLowerCase(),af:x=>x.ud?x.ud.af:"~",sag:x=>x.ud?x.ud.sag:"~",ud:x=>x.ud?x.ud.dato:x.rep?x.rep.dato:"9999",status:x=>({ude:0,rep:1,lager:2}[matStatus(x)]),ret:x=>{const r=senestRetur(x.nr);return r?r.ind:"0000"}};
+function matSorter(l){const k=ui.msort||((ui.mst||"ude")==="lager"?"nr":"ud"),f=MSORT[k]||MSORT.nr,d=ui.mdir||1;return l.slice().sort((a,b)=>{const x=f(a),y=f(b);return ((x>y?1:x<y?-1:0)*d)||a.nr.localeCompare(b.nr,"da")})}
+function mth(key,label,r){const k=ui.msort||((ui.mst||"ude")==="lager"?"nr":"ud"),on=k===key,d=ui.mdir||1;
+  return `<th class="${r?"r":""}"><button class="sort ${on?"on":""}" data-msort="${key}" aria-label="Sortér efter ${label}">${label}<span>${on?(d>0?"▲":"▼"):"⇅"}</span></button></th>`}
 function opdaterMat(){
-  const l=matFiltrer(), el=$("mliste"); if(!el)return;
-  $("mcount").textContent=l.length+" af "+MAT.length;
-  el.innerHTML=l.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Status</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th class="r">Kostpris pr. dag</th><th class="r">Salgspris pr. dag</th><th></th></tr></thead><tbody>${l.map(x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<tr><td class="num">${x.nr}</td><td>${esc(x.model)}${x.model!==x.type?`<br><small>${x.type}</small>`:""}</td><td>${x.ud?st("ny","Udlånt"):st("ok","På lager")}</td><td>${x.ud?esc(x.ud.af):"–"}</td><td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><br><small>${esc(s.adr)}</small>`:"–"}</td><td>${x.ud?kort(x.ud.dato):"–"}</td><td class="r num">${x.ud?arbDage(x.ud.dato,TODAY):"–"}</td><td class="r"><input class="qty mpris" data-matpris="${x.nr}~kost" inputmode="decimal" value="${x.kost===""||x.kost==null?"":String(x.kost).replace(".",",")}" placeholder="kr." aria-label="Kostpris pr. dag for ${x.nr}"></td><td class="r"><input class="qty mpris" data-matpris="${x.nr}~salg" inputmode="decimal" value="${x.salg===""||x.salg==null?"":String(x.salg).replace(".",",")}" placeholder="–" aria-label="Salgspris pr. dag for ${x.nr}"></td><td class="r">${x.ud?`<button class="link" data-retur="${x.nr}">Leveret tilbage</button>`:`<button class="link" data-udl="${x.nr}">Lån ud</button>`}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel passer på dine filtre.</p>`;
+  const l=matSorter(matFiltrer()), el=$("mliste"); if(!el)return;
+  const fane=ui.mst||"ude", n=MAT.filter(x=>fane==="alle"||matStatus(x)===fane).length;
+  $("mcount").textContent=l.length+" af "+n;
+  const sagTd=x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;return `<td>${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button><small class="sm-blk">${esc(s.adr)}</small>`:"–"}</td>`};
+  const nrTd=x=>`<td class="num"><button class="link" data-mvis="${esc(x.nr)}" title="Åbn ${esc(x.nr)}">${esc(x.nr)}</button></td><td>${esc(x.model)}${x.model!==x.type?`<small class="sm-blk">${esc(x.type)}</small>`:""}</td>`;
+  const akt=x=>`<td class="r">${x.ud?`<button class="link" data-retur="${esc(x.nr)}">${ui.retur===x.nr?"Bekræft retur":"Leveret tilbage"}</button>`:x.rep?`<button class="link" data-mrepslut="${esc(x.nr)}">Klar igen</button>`:`<button class="link" data-udl="${esc(x.nr)}">Lån ud</button>`}</td>`;
+  let hd,row;
+  if(fane==="ude"){hd=mth("nr","Nr.")+mth("model","Materiel")+mth("af","Lånt af")+mth("sag","Sag")+mth("ud","Udlånt")+`<th class="r">Arbejdsdage</th><th></th>`;
+    row=x=>nrTd(x)+`<td>${esc(x.ud.af)}</td>`+sagTd(x)+`<td class="num nw">${kort(x.ud.dato)}</td><td class="r num">${arbDage(x.ud.dato,TODAY)}</td>`+akt(x)}
+  else if(fane==="lager"){hd=mth("nr","Nr.")+mth("model","Materiel")+mth("ret","Senest leveret tilbage")+`<th></th>`;
+    row=x=>{const r=senestRetur(x.nr);return nrTd(x)+`<td>${r?`<span class="num nw">${kort(r.ind)}</span><small class="sm-blk">fra ${esc(r.af)}${r.sag?" · sag "+esc(r.sag):""}</small>`:"–"}</td>`+akt(x)}}
+  else if(fane==="rep"){hd=mth("nr","Nr.")+mth("model","Materiel")+mth("ud","Til reparation siden")+`<th>Bemærkning</th><th></th>`;
+    row=x=>nrTd(x)+`<td class="num nw">${kort(x.rep.dato)}</td><td>${esc(x.rep.note||"–")}</td>`+akt(x)}
+  else{hd=mth("nr","Nr.")+mth("model","Materiel")+mth("status","Status")+mth("af","Lånt af")+mth("sag","Sag")+mth("ud","Udlånt")+`<th></th>`;
+    row=x=>nrTd(x)+`<td>${matStatusHTML(x)}</td><td>${x.ud?esc(x.ud.af):"–"}</td>`+sagTd(x)+`<td class="num nw">${x.ud?kort(x.ud.dato):x.rep?kort(x.rep.dato):"–"}</td>`+akt(x)}
+  const tom={ude:"Intet materiel er lånt ud",lager:"Intet materiel på lager",rep:"Intet materiel er til reparation",alle:"Intet materiel"}[fane];
+  el.innerHTML=l.length?`<div class="tw"><table class="sl mtab"><thead><tr>${hd}</tr></thead><tbody>${l.map(x=>`<tr class="${ui.mvis===x.nr?"sel":""}">${row(x)}</tr>`).join("")}</tbody></table></div>`:`<p class="empty">${tom}${ui.mq||ui.mty||ui.maf?" der passer på dine filtre":""}.</p>`;
+}
+/* Ét stykke materiel: ret, priser, reparation, slet, historik og QR */
+function matPanel(x){
+  const tal=v=>v===""||v==null?"":String(v).replace(".",","), s=x.ud&&x.ud.sag?find(x.ud.sag):null, sammeType=MAT.filter(m=>m.type===x.type).length;
+  const hist=[...(x.ud?[{sag:x.ud.sag,af:x.ud.af,ud:x.ud.dato,ind:"",nu:1}]:[]),...MRETUR.filter(r=>r.nr===x.nr)];
+  const status=x.ud?`Udlånt til <b>${esc(x.ud.af)}</b> på sag ${s?`<button class="link" data-sag="${s.nr}">${s.nr}</button> · ${esc(s.adr)}`:esc(x.ud.sag)} siden ${dk(x.ud.dato)} (${arbDage(x.ud.dato,TODAY)} arbejdsdage).`
+    :x.rep?`Til reparation siden ${dk(x.rep.dato)}${x.rep.note?": "+esc(x.rep.note):""}. Kan ikke lånes ud.`:"På lager og klar til udlån.";
+  return `<section class="box mpanel" id="b-mvis"><div class="box-h"><h2>${esc(x.nr)} · ${esc(x.model)}</h2><span class="sub" style="margin-right:auto">${matStatusHTML(x)}</span><button class="link" data-act="mluk">Luk</button></div>
+    <p class="pad mstat">${status}</p>
+    <div class="mknap pad">
+      ${x.ud?`<button class="btn sm" data-retur="${esc(x.nr)}">${ui.retur===x.nr?"Bekræft retur":"Leveret tilbage"}</button>`:x.rep?`<button class="btn sm" data-mrepslut="${esc(x.nr)}">Klar igen (tilbage fra reparation)</button>`:`<button class="btn sm pri" data-udl="${esc(x.nr)}">Lån ud</button>`}
+      ${x.ud||x.rep?"":`<button class="btn sm" data-act="mrep">${ui.mrep?"Annullér":"Til reparation"}</button>`}
+      <button class="btn sm" data-mqr="${esc(x.nr)}">QR-mærkat (PDF)</button>
+      ${x.ud?"":`<button class="btn sm" data-mslet="${esc(x.nr)}">${ui.mslet===x.nr?"Bekræft sletning":"Slet"}</button>`}
+      <span class="sub" id="mqrst"></span>
+    </div>
+    ${ui.mrep&&!x.ud&&!x.rep?`<form class="kform udl" id="mrepform" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) auto"><label>Hvad er der galt?<input id="mr-note" placeholder="Fx punkteret hjul, mangler fod" maxlength="200" autocomplete="off"></label><label>Siden<input id="mr-dato" type="date" value="${TODAY}"></label><button class="btn pri sm">Sæt til reparation</button></form>`:""}
+    <form class="kform udl" id="mretform" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr) auto">
+      <label>Nr.<input id="mf-nr" value="${esc(x.nr)}" required maxlength="20" autocomplete="off"></label>
+      <label>Type<input id="mf-type" list="m-type-l2" value="${esc(x.type)}" required maxlength="60" autocomplete="off"><datalist id="m-type-l2">${mtyper().map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>
+      <label>Model / beskrivelse<input id="mf-model" value="${esc(x.model)}" maxlength="100" autocomplete="off"></label>
+      <label>Kostpris pr. dag<input id="mf-kost" inputmode="decimal" value="${tal(x.kost)}" placeholder="Kr. pr. arbejdsdag" autocomplete="off"></label>
+      <label>Salgspris pr. dag<input id="mf-salg" inputmode="decimal" value="${tal(x.salg)}" placeholder="Tom = intet salg" autocomplete="off"></label>
+      <button class="btn pri sm">Gem</button>
+      ${sammeType>1?`<label class="mchk"><input type="checkbox" id="mf-alle"> Brug priserne på alle ${sammeType} stk. ${esc(x.type.toLowerCase())}</label>`:""}
+      ${x.ud?`<label>Lånt af<input id="mf-af" list="u-af-l2" value="${esc(x.ud.af)}" maxlength="60" autocomplete="off"><datalist id="u-af-l2">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><label>Udlånt dato<input id="mf-dato" type="date" value="${esc(x.ud.dato)}" max="${TODAY}"></label>`:""}
+    </form>
+    <div class="box-h" style="border-top:1px solid var(--line)"><h2 style="font-size:15px">Historik</h2><span class="sub">${hist.length} udlån</span></div>
+    ${hist.length?`<div class="tw"><table class="sl"><thead><tr><th>Sag</th><th>Lånt af</th><th>Udlånt</th><th>Leveret tilbage</th><th class="r">Arbejdsdage</th></tr></thead><tbody>${hist.map(h=>{const hs=h.sag?find(h.sag):null;return `<tr><td>${h.sag?`<button class="link" data-sag="${esc(h.sag)}">${esc(h.sag)}</button>${hs?`<small class="sm-blk">${esc(hs.adr)}</small>`:""}`:"–"}</td><td>${esc(h.af)}</td><td class="num nw">${dk(h.ud)}</td><td class="num nw">${h.nu?"Ude nu":dk(h.ind)}</td><td class="r num">${arbDage(h.ud,h.ind||TODAY)}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">${esc(x.nr)} har ikke været lånt ud endnu.</p>`}
+    ${(x.log||[]).length?`<details class="mlog"><summary>Ændringer (${x.log.length})</summary><ul>${x.log.map(l=>`<li><span class="num">${esc(l.tid)}</span> · ${esc(l.af)} · ${esc(l.txt)}</li>`).join("")}</ul></details>`:""}
+  </section>`;
+}
+function matGem(){
+  const x=MAT.find(m=>m.nr===ui.mvis);if(!x)return;
+  const nr=$("mf-nr").value.trim().toUpperCase(),type=$("mf-type").value.trim(),model=$("mf-model").value.trim()||type;
+  if(!nr||!type){toast("Skriv nr. og type.");return}
+  if(nr!==x.nr&&MAT.some(m=>m.nr===nr)){toast(nr+" findes allerede.");return}
+  const tal=v=>{v=String(v||"").replace(/\./g,"").replace(",",".").trim();return v===""||isNaN(+v)||+v<0?"":+v};
+  const kost=tal($("mf-kost").value),salg=tal($("mf-salg").value);
+  if(kost===""){toast("Skriv kostprisen pr. dag.");$("mf-kost").focus();return}
+  const ae=[];
+  if(nr!==x.nr){MRETUR.forEach(r=>{if(r.nr===x.nr)r.nr=nr});ae.push("nr. "+x.nr+" → "+nr);x.nr=nr;ui.mvis=nr}
+  if(type!==x.type){ae.push("type");x.type=type}if(model!==x.model){ae.push("model");x.model=model}
+  if(kost!==x.kost||salg!==x.salg){ae.push("priser");x.kost=kost;x.salg=salg}
+  let flere=0;
+  if($("mf-alle")&&$("mf-alle").checked)MAT.forEach(m=>{if(m!==x&&m.type===x.type&&(m.kost!==kost||m.salg!==salg)){m.kost=kost;m.salg=salg;matLog(m,"Priser sat fra "+x.nr);flere++}});
+  if(x.ud&&$("mf-dato")){const d=$("mf-dato").value,af=$("mf-af").value.trim();
+    if(d&&d!==x.ud.dato){if(d>TODAY){toast("Udlånsdatoen kan ikke ligge i fremtiden.");return}ae.push("udlånt dato "+dk(x.ud.dato)+" → "+dk(d));x.ud.dato=d}
+    if(af&&af!==x.ud.af){ae.push("lånt af "+x.ud.af+" → "+af);x.ud.af=af}}
+  if(!ae.length&&!flere){toast("Ingen ændringer.");return}
+  if(ae.length)matLog(x,"Rettet: "+ae.join(", "));
+  if(x.ud&&find(x.ud.sag)&&ae.some(a=>/udlånt dato|lånt af/.test(a)))D(find(x.ud.sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel "+x.nr+" rettet: "+ae.filter(a=>/udlånt dato|lånt af/.test(a)).join(", ")});
+  sager.forEach(sync);rerender();toast(x.nr+" er gemt"+(flere?" og priserne er sat på "+flere+" mere":"")+".");
+}
+function matEksport(){
+  const rows=[{cells:["Materiel – register"],fed:1},{cells:["Udskrevet "+NOW+" af "+ME]},{cells:[]},
+    {cells:["Nr.","Type","Model","Status","Lånt af","Sag","Adresse","Udlånt","Arbejdsdage","Kostpris pr. dag","Salgspris pr. dag","Bemærkning"],fed:1}];
+  MAT.slice().sort((a,b)=>a.nr.localeCompare(b.nr,"da")).forEach(x=>{const s=x.ud&&x.ud.sag?find(x.ud.sag):null;
+    rows.push({cells:[x.nr,x.type,x.model,{ude:"Udlånt",rep:"Til reparation",lager:"På lager"}[matStatus(x)],x.ud?x.ud.af:"",x.ud?x.ud.sag:"",s?s.adr:"",x.ud?dk(x.ud.dato):x.rep?dk(x.rep.dato):"",x.ud?arbDage(x.ud.dato,TODAY):"",x.kost===""?"":+x.kost,x.salg===""?"":+x.salg,x.rep?x.rep.note||"":""]})});
+  const st=$("mexst");if(st)st.textContent="Laver Excel-fil …";
+  gemFil("Materiel "+TODAY+".xlsx",lavXlsx(rows,"Materiel",[10,18,30,14,16,12,30,12,12,14,14,30])).then(m=>{const e=$("mexst");if(e)e.textContent=m});
+}
+/* QR-mærkater: A4-ark med 3 × 7 mærkater (70 × 42,3 mm). Koden åbner materiellet i Ocab Alpha */
+const QR_URL="/assets/qrcode.js";
+function hentQr(){if(window.qrcode)return Promise.resolve(window.qrcode);return new Promise((ok,fejl)=>{const sc=document.createElement("script");const n=document.querySelector("script[nonce]");if(n)sc.nonce=n.nonce;sc.src=QR_URL;sc.onload=()=>ok(window.qrcode);sc.onerror=()=>fejl(new Error("qr"));document.head.appendChild(sc)})}
+const matLink=nr=>(SERVER?location.origin+"/":"https://claude.ai/artifact/4mNXMD9qthzmC5TUVnnZ51")+"#materiel~"+encodeURIComponent(nr);
+async function matQrPdf(liste,stId){
+  const st=$(stId);if(st)st.textContent="Laver mærkater …";
+  try{const [PDFLib,qr]=await Promise.all([hentPdfLib(),hentQr()]),{PDFDocument,StandardFonts,rgb}=PDFLib,mm=v=>v*72/25.4;
+    const doc=await PDFDocument.create(),f=await doc.embedFont(StandardFonts.Helvetica),fb=await doc.embedFont(StandardFonts.HelveticaBold);
+    let logo=null;try{const b=await (await fetch(RAP_LOGO)).arrayBuffer();logo=await doc.embedPng(b)}catch(e){}
+    const W=mm(70),H=mm(42.3),top=mm(297)-mm(0.45),navy=rgb(0,.2,.353),grå=rgb(.36,.42,.46);
+    const kort=(t,font,size,max)=>{t=String(t||"");while(t.length>1&&font.widthOfTextAtSize(t,size)>max)t=t.slice(0,-2)+"…";return t};
+    let pg=null;
+    liste.forEach((x,i)=>{const k=i%21;if(!k)pg=doc.addPage([mm(210),mm(297)]);
+      const c=k%3,r=Math.floor(k/3),x0=c*W,y0=top-(r+1)*H;
+      const q=qr(0,"L");q.addData(matLink(x.nr));q.make();const n=q.getModuleCount(),qs=mm(32),m=qs/n,qx=x0+mm(4),qy=y0+(H-qs)/2;
+      for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))pg.drawRectangle({x:qx+b*m,y:qy+qs-(a+1)*m,width:m+.05,height:m+.05,color:rgb(0,0,0)});
+      const tx=qx+qs+mm(3),tw=x0+W-mm(4)-tx;
+      if(logo){const lh=mm(6),lw=lh*logo.width/logo.height;pg.drawImage(logo,{x:tx,y:y0+H-mm(5)-lh,width:Math.min(lw,tw),height:lh*Math.min(lw,tw)/lw})}
+      pg.drawText(kort(x.nr,fb,18,tw),{x:tx,y:y0+H/2-mm(1),size:18,font:fb,color:navy});
+      pg.drawText(kort(x.model,f,8.5,tw),{x:tx,y:y0+H/2-mm(5.5),size:8.5,font:f,color:rgb(.1,.1,.1)});
+      pg.drawText("Scan: lån ud / lever tilbage",{x:tx,y:y0+mm(5),size:6.5,font:f,color:grå});
+    });
+    const navn=liste.length===1?"QR-mærkat "+liste[0].nr+".pdf":"QR-mærkater materiel.pdf";
+    const msg=await gemFil(navn,new Blob([await doc.save()],{type:"application/pdf"}));const e=$(stId);if(e)e.textContent=msg+" Printes på A4-ark med 21 mærkater (70 × 42,3 mm).";
+  }catch(e){const el=$(stId);if(el)el.textContent="Mærkaterne kunne ikke laves.";console.error(e)}
 }
 function vMateriel(){
-  const ude=MAT.filter(x=>x.ud), mineNr=new Set(mine().map(s=>s.nr));
+  const ude=MAT.filter(x=>x.ud), rep=MAT.filter(x=>x.rep&&!x.ud), mineNr=new Set(mine().map(s=>s.nr)), fane=ui.mst||"ude";
+  const px=ui.mvis&&MAT.find(m=>m.nr===ui.mvis);
   const sel=(id,label,val,opts,first,cls="")=>`<label class="${cls}">${label}<select id="${id}" class="${val?"set":""}">${first}${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const fn=[["ude","Udlånt",ude.length],["lager","På lager",MAT.length-ude.length-rep.length],["rep","Til reparation",rep.length],["alle","Alle",MAT.length]];
   return `
   <div class="head"><div><h1>Materiel</h1><p class="lead">Arbejdsmateriel som sanitørerne låner fra lageret, fx rullestillads og turboværn. Alt skal leveres tilbage.</p></div>
-    <div class="actions"><button class="btn" data-act="nymat">${ui.nyMat?"Luk":"Nyt materiel"}</button><button class="btn pri" data-act="nyudl">${ui.nyUdl?"Luk":"Registrér udlån"}</button></div></div>
+    <div class="actions"><button class="btn" data-act="mexcel">Hent Excel</button><button class="btn" data-act="mqralle" title="QR-mærkater til materiellet i listen nedenfor">QR-mærkater</button><button class="btn" data-act="nymat">${ui.nyMat?"Luk":"Nyt materiel"}</button><button class="btn pri" data-act="nyudl">${ui.nyUdl?"Luk":"Registrér udlån"}</button></div></div>
+  <p class="mexst" id="mexst"></p>
   <section class="strip" aria-label="Nøgletal">
     <div><b>${ude.length}</b><small>udlånt nu</small></div>
-    <div><b>${MAT.length-ude.length}</b><small>på lager</small></div>
+    <div><b>${MAT.length-ude.length-rep.length}</b><small>på lager</small></div>
+    <div><b>${rep.length}</b><small>til reparation</small></div>
     <div><b>${ude.filter(x=>mineNr.has(x.ud.sag)).length}</b><small>på mine sager</small></div>
-    <div><b>${new Set(ude.map(x=>x.ud.af)).size}</b><small>sanitører har lånt noget</small></div>
   </section>
   ${ui.nyMat?`<section class="box"><div class="box-h"><h2>Nyt materiel</h2><span class="sub">Fx rullestillads eller turboværn fra lageret</span></div><form class="kform udl" id="matform" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.9fr) minmax(0,.9fr) auto">
     <label>Nr.<input id="m-nr" placeholder="Fx RS-05" required maxlength="20" autocomplete="off"></label>
-    <label>Type<input id="m-type" list="m-type-l" placeholder="Fx Rullestillads" required maxlength="60" autocomplete="off"><datalist id="m-type-l">${MTYPER.map(t=>`<option value="${t}">`).join("")}</datalist></label>
+    <label>Type<input id="m-type" list="m-type-l" placeholder="Fx Rullestillads" required maxlength="60" autocomplete="off"><datalist id="m-type-l">${mtyper().map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>
     <label>Model / beskrivelse<input id="m-model" placeholder="Fx Rullestillads 6 m" maxlength="100" autocomplete="off"></label>
     <label>Kostpris pr. dag<input id="m-kost" inputmode="decimal" placeholder="Kr. pr. arbejdsdag" required autocomplete="off"></label>
     <label>Salgspris pr. dag<input id="m-salg" inputmode="decimal" placeholder="Tom = intet salg" autocomplete="off"></label>
     <button class="btn pri sm" type="submit">Tilføj</button></form></section>`:""}
   ${ui.nyUdl?`<section class="box"><div class="box-h"><h2>Registrér udlån</h2><span class="sub">Kun materiel på lager kan vælges</span></div>${udlForm()}</section>`:""}
+  ${px?matPanel(px):""}
   <section class="box">
-    <div class="filters">
+    <div class="cats"><div class="seg" style="display:inline-flex" role="group" aria-label="Vis">${fn.map(([v,t,n])=>`<button data-mfane="${v}" class="${fane===v?"on":""}">${t} (${n})</button>`).join("")}</div></div>
+    <div class="filters mfilt">
       <label>Søg<input id="mq" value="${esc(ui.mq||"")}" placeholder="Nr., model, sanitør eller sag" autocomplete="off"></label>
-      ${sel("m-st","Status",ui.mst||"",[["ude","Udlånt"],["lager","På lager"]],'<option value="">Alle</option>')}
       ${sel("m-ty","Type",ui.mty||"",mtyper().map(t=>[t,t]),'<option value="">Alle typer</option>')}
-      ${sel("m-af","Lånt af",ui.maf||"",laanere().map(n=>[n,n]),'<option value="">Alle</option>')}
+      ${fane==="ude"||fane==="alle"?sel("m-af","Lånt af",ui.maf||"",laanere().map(n=>[n,n]),'<option value="">Alle</option>'):""}
       <label>Viser<span id="mcount" class="mcount"></span></label>
     </div>
     <div id="mliste"></div>
   </section>
-  <section class="box"><div class="box-h"><h2>Seneste returneringer</h2></div>
-    ${MRETUR.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th>Leveret tilbage</th><th>Bekræftet af</th></tr></thead><tbody>${MRETUR.slice(0,8).map(r=>`<tr><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${r.sag?`<button class="link" data-sag="${r.sag}">${r.sag}</button>`:"–"}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td>${r.retAf?esc(r.retAf)+(r.retTid?`<br><small>${esc(r.retTid.slice(0,10))} kl. ${esc(r.retTid.slice(11))}</small>`:""):"–"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet er leveret tilbage endnu.</p>`}
+  <section class="box"><div class="box-h"><h2>Seneste returneringer</h2><span class="sub">Hele historikken ses ved at klikke på et nr.</span></div>
+    ${MRETUR.length?`<div class="tw"><table class="sl"><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th>Leveret tilbage</th><th>Bekræftet af</th></tr></thead><tbody>${MRETUR.slice(0,8).map(r=>`<tr><td class="num">${MAT.some(m=>m.nr===r.nr)?`<button class="link" data-mvis="${esc(r.nr)}">${esc(r.nr)}</button>`:esc(r.nr)}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${r.sag?`<button class="link" data-sag="${r.sag}">${r.sag}</button>`:"–"}</td><td class="num nw">${kort(r.ud)}</td><td class="num nw">${kort(r.ind)}</td><td>${r.retAf?esc(r.retAf)+(r.retTid?`<small class="sm-blk">${esc(r.retTid.slice(0,10))} kl. ${esc(r.retTid.slice(11))}</small>`:""):"–"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet er leveret tilbage endnu.</p>`}
   </section>
   <p class="foot">Eksempeldata. Numre, navne og datoer er ikke rigtige. Standardudstyret i bilerne er ikke med her.</p>`;
 }
@@ -1389,6 +1519,7 @@ async function uploadBilleder(filer,rum,kat,o={}){
   const e2=$(o.st||"upst");if(e2)e2.textContent=(ok?ok+" billede"+(ok>1?"r er":" er")+" gemt i "+rum+(o.rapport?" og sat med i rapporten":"")+". ":"")+(fejl?fejl+" kunne ikke læses eller gemmes.":"");
   if(o.efter&&ny.length)o.efter(ny);
 }
+document.addEventListener("change",e=>{if(e.target.id==="u-afs"){const i=$("u-af");i.hidden=e.target.value!=="__anden";if(!i.hidden)i.focus()}});
 document.addEventListener("change",e=>{const mp=e.target.closest&&e.target.closest("[data-matpris]");if(!mp)return;const [nr,k]=mp.dataset.matpris.split("~"),x=MAT.find(m=>m.nr===nr);if(!x)return;
   const v=mp.value.replace(/\./g,"").replace(",",".").trim(),n=parseFloat(v);x[k]=v===""||isNaN(n)||n<0?"":n;mp.value=x[k]===""?"":String(x[k]).replace(".",",");sager.forEach(sync);toast((k==="kost"?"Kostpris":"Salgspris")+" for "+nr+" er gemt.")});
 document.addEventListener("change",e=>{const t=e.target;
@@ -2073,7 +2204,7 @@ function render(keepScroll){
   const y=window.scrollY;
   const r=route(); let html, nav;
   if(r==="sager"){html=vSager();nav="sager"}
-  else if(r==="materiel"){html=vMateriel();nav="materiel"}
+  else if(r==="materiel"||r.startsWith("materiel~")){if(r.startsWith("materiel~")){const n=decodeURIComponent(r.slice(9));if(MAT.some(m=>m.nr===n)&&ui.mvisR!==r){ui.mvis=n;ui.mvisR=r}}html=vMateriel();nav="materiel"}
   else if(r==="ny-sag"){html=vNy();nav="sager"}
   else if(r==="profil"){html=vProfil();nav="profil"}
   else if(/^rap-/.test(r)&&curRap()){html=vRapport();nav="sager"}
@@ -2087,9 +2218,9 @@ function render(keepScroll){
   if(r==="sager"){opdaterListe();
     $("q").oninput=e=>{ui.q=e.target.value;opdaterListe()};
     [["f-k","fk"],["f-e","fe"],["f-s","fs"],["f-st","fst"],["f-mi","fmi"],["f-mat","fmat"],["f-us","fus"]].forEach(([id,k])=>$(id).onchange=e=>{ui[k]=e.target.value;opdaterListe()});}
-  if(r==="materiel"){opdaterMat();
+  if(r==="materiel"||r.startsWith("materiel~")){opdaterMat();
     $("mq").oninput=e=>{ui.mq=e.target.value;opdaterMat()};
-    [["m-st","mst"],["m-ty","mty"],["m-af","maf"]].forEach(([id,k])=>$(id).onchange=e=>{ui[k]=e.target.value;e.target.classList.toggle("set",!!e.target.value);opdaterMat()});}
+    [["m-ty","mty"],["m-af","maf"]].forEach(([id,k])=>{const el=$(id);if(el)el.onchange=e=>{ui[k]=e.target.value;e.target.classList.toggle("set",!!e.target.value);opdaterMat()}});}
   if(keepScroll)window.scrollTo(0,y);
 }
 function rerender(){render(true)}
@@ -2101,7 +2232,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
   if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.nyMail=false;ui.mailOpen=null;ui.mailDel=null;ui.miljoNy=false;ui.miljoOpen=null;ui.rensVed=null;ui.nyPost=false;ui.postRet=null;ui.postDel=null;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
-  if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
+  if(r.startsWith("materiel")&&!lastRoute.startsWith("materiel")){ui.nyUdl=false;ui.retur=null;ui.mslet=null;ui.mrep=false;if(r==="materiel")ui.mvis=null}
+  if(r.startsWith("materiel~")){ui.mvisR=null;setTimeout(()=>{const b=$("b-mvis");b&&b.scrollIntoView({block:"start"})},0)}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
   if(r.startsWith("sag-")&&lastRoute.startsWith("billeder-")){const b=$("b-billeder");b&&b.scrollIntoView()}else window.scrollTo(0,0);
@@ -2182,6 +2314,12 @@ document.addEventListener("click",e=>{
   const rm=t.closest("[data-rum]"); if(rm){ui.rum=rm.dataset.rum;rerender();return}
   const bk=t.closest("[data-bkat]"); if(bk){ui.bkat=bk.dataset.bkat;rerender();return}
   const mr=t.closest("[data-retur]"); if(mr){const nr=mr.dataset.retur;if(ui.retur!==nr){ui.retur=nr;mr.textContent="Bekræft retur";return}matRetur(nr);return}
+  const mv=t.closest("[data-mvis]"); if(mv){const n=mv.dataset.mvis;ui.mvis=ui.mvis===n?null:n;ui.mslet=null;ui.mrep=false;ui.retur=null;rerender();const b=$("b-mvis");b&&b.scrollIntoView({block:"nearest"});return}
+  const mfa=t.closest("[data-mfane]"); if(mfa){ui.mst=mfa.dataset.mfane;ui.msort=null;ui.mdir=1;if(ui.mst!=="ude"&&ui.mst!=="alle")ui.maf="";rerender();return}
+  const mso=t.closest("[data-msort]"); if(mso){const k=mso.dataset.msort,cur=ui.msort||((ui.mst||"ude")==="lager"?"nr":"ud");if(cur===k)ui.mdir=-(ui.mdir||1);else{ui.msort=k;ui.mdir=k==="ret"?-1:1}opdaterMat();return}
+  const mrs=t.closest("[data-mrepslut]"); if(mrs){const x=MAT.find(m=>m.nr===mrs.dataset.mrepslut);if(x&&x.rep){matLog(x,"Tilbage fra reparation"+(x.rep.note?" ("+x.rep.note+")":""));x.rep=null;rerender();toast(x.nr+" er klar til udlån igen.")}return}
+  const mqr=t.closest("[data-mqr]"); if(mqr){const x=MAT.find(m=>m.nr===mqr.dataset.mqr);if(x)matQrPdf([x],"mqrst");return}
+  const msl=t.closest("[data-mslet]"); if(msl){const n=msl.dataset.mslet,x=MAT.find(m=>m.nr===n);if(!x||x.ud)return;if(ui.mslet!==n){ui.mslet=n;msl.textContent="Bekræft sletning";return}MAT.splice(MAT.indexOf(x),1);ui.mslet=null;ui.mvis=null;rerender();toast(n+" er slettet. Tidligere udlån står stadig på sagerne.");return}
   const ml=t.closest("[data-udl]"); if(ml){ui.nyUdl=true;ui.udlNr=ml.dataset.udl;rerender();const f=$("udlform");f&&f.scrollIntoView({block:"nearest"});return}
   const ftg=t.closest("[data-friktog]"); if(ftg){const k=ui.scrOpen+"."+ftg.dataset.friktog;ui.friOpen=ui.friOpen||{};ui.friOpen[k]=!ui.friOpen[k];const y=scrollY;rerender();scrollTo(0,y);return}
   const fl=t.closest("[data-frilinje]"); if(fl){const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+fl.dataset.frilinje].linjer.push({tekst:"",belob:""});const y=scrollY;rerender();scrollTo(0,y);return}
@@ -2194,6 +2332,10 @@ document.addEventListener("click",e=>{
     if(a==="matxlsx"){eksporterMateriel();return}
     if(a==="nyudl"){ui.nyUdl=!ui.nyUdl;ui.udlNr="";ui.nyMat=false;rerender();return}
     if(a==="nymat"){ui.nyMat=!ui.nyMat;ui.nyUdl=false;rerender();const i=$("m-nr");i&&i.focus();return}
+    if(a==="mluk"){ui.mvis=null;ui.mrep=false;ui.mslet=null;if(route()!=="materiel")location.hash="materiel";else rerender();return}
+    if(a==="mrep"){ui.mrep=!ui.mrep;rerender();const i=$("mr-note");i&&i.focus();return}
+    if(a==="mexcel"){matEksport();return}
+    if(a==="mqralle"){const l=matFiltrer().sort((a,b)=>a.nr.localeCompare(b.nr,"da"));if(!l.length){toast("Der er intet materiel i listen.");return}matQrPdf(l,"mexst");return}
     if(a==="laesalle"){opd.forEach(x=>x.ny=false);rerender()}
     if(a==="nulstil"){Object.assign(ui,{q:"",fk:"",fe:ME,fs:"",fst:"aabne",fmi:"",fmat:"",fus:""});render()}
     if(a==="bzip"){billedZip();return}
@@ -2284,11 +2426,13 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.id==="nyform"){opret(e);return}
   if(f.id==="frikform"){const sc=D(curSag()).screeninger[ui.scrOpen],n=$("frik-n").value.trim();if(!sc)return;if(!n){$("frik-n").focus();return}sc.fri.push({navn:n,linjer:[{tekst:"",belob:""}]});(ui.friOpen=ui.friOpen||{})[ui.scrOpen+"."+(sc.fri.length-1)]=true;D(curSag()).ny=false;const y=scrollY;rerender();scrollTo(0,y);const ins=document.querySelectorAll(".fri-t");ins.length&&ins[ins.length-1].focus({preventScroll:true});return}
   if(f.id==="udlform"){matUdlaan();return}
+  if(f.id==="mretform"){matGem();return}
+  if(f.id==="mrepform"){const x=MAT.find(m=>m.nr===ui.mvis);if(!x||x.ud)return;x.rep={dato:$("mr-dato").value||TODAY,note:$("mr-note").value.trim(),af:ME};matLog(x,"Sat til reparation"+(x.rep.note?": "+x.rep.note:""));ui.mrep=false;rerender();toast(x.nr+" er sat til reparation.");return}
   if(f.id==="matform"){const nr=$("m-nr").value.trim().toUpperCase(),type=$("m-type").value.trim(),model=$("m-model").value.trim()||type;
     if(!nr||!type){toast("Skriv nr. og type.");return}if(MAT.some(x=>x.nr===nr)){toast(nr+" findes allerede.");return}
     const tal=v=>{v=String(v||"").replace(/\./g,"").replace(",",".").trim();return v===""||isNaN(+v)||+v<0?"":+v};const kost=tal($("m-kost").value),salg=tal($("m-salg").value);
     if(kost===""){toast("Skriv kostprisen pr. dag.");$("m-kost").focus();return}
-    MAT.push({nr,type,model,kost,salg,ud:null});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
+    MAT.push({nr,type,model,kost,salg,ud:null,log:[{tid:NOW,af:ME,txt:"Oprettet"}]});ui.nyMat=false;rerender();toast(nr+" er tilføjet.");return}
   if(f.dataset.box){gemBoks(f);return}
   if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag()),kat=$("aft-kat").value,rum=$("aft-rum").value;
     if(f.dataset.i!=null){const a=d.aftaler[+f.dataset.i];if(!a||a.af!==ME)return;Object.assign(a,{kat,rum,txt:tx,ret:{af:ME,tid:NOW}});d.log.unshift({tid:NOW,af:ME,txt:"Sagsaftale rettet ("+kat+")"});ui.aftRet=null;const y=scrollY;rerender();scrollTo(0,y);toast("Aftalen er rettet.");return}
@@ -2310,6 +2454,7 @@ const LISTER=[
   ["ejere","Sagsejere","Dig og dine kolleger",EJERE,"Navn"],
   ["drift","Driftsupportere","Vælges under Ocab information",DRIFT,"Navn"],
   ["mtyper","Materieltyper","Forslag når du opretter materiel",MTYPER,"Fx Rullestillads"],
+  ["sanit","Sanitører","Vælges under Lånt af, når materiel lånes ud",SANITORER,"Navn"],
   ["rum","Standardrum","Forslag når du opretter rum til billeder",STD_RUM,"Fx Carport"],
   ["fagl","Standardfag","Nye undersager får disse fag. Forslag når du tilføjer rum og fag",FAGL,"Fx Væg"]];
 const listeAf=n=>LISTER.find(x=>x[0]===n);
@@ -2378,10 +2523,10 @@ document.addEventListener("submit",e=>{const f=e.target;
     l.push(v);rerender();toast(v+" er tilføjet til "+t.toLowerCase()+".");const ni=document.querySelector(`[data-listeny="${n}"] input`);ni&&ni.focus();return}
   if(f.id==="dlform"){e.preventDefault();AFD.forEach((a,i)=>DRIFTLEDER[a]=$("dl-"+i).value.trim());rerender();toast("Driftledere er gemt.");return}
 },true);
-const listerData=()=>({kost:{timelon:{...TIMELON},ot50:OT[1][1],ot100:OT[2][1],km:KM_KOST},fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,rum:STD_RUM,driftleder:DRIFTLEDER});
+const listerData=()=>({kost:{timelon:{...TIMELON},ot50:OT[1][1],ot100:OT[2][1],km:KM_KOST},fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,sanit:SANITORER,rum:STD_RUM,driftleder:DRIFTLEDER});
 function brugLister(d){const sæt=(a,b)=>{if(Array.isArray(b)){a.length=0;a.push(...b)}};
   if(d.kost&&typeof d.kost==="object"){const k=d.kost;if(k.timelon)Object.keys(TIMELON).forEach(f=>{if(typeof k.timelon[f]==="number")TIMELON[f]=k.timelon[f]});if(typeof k.ot50==="number")OT[1][1]=k.ot50;if(typeof k.ot100==="number")OT[2][1]=k.ot100;if(typeof k.km==="number")KM_KOST=k.km}
-  sæt(TILLAEG,d.tillaeg);sæt(FAGL,d.fagl);sæt(MATERIALER,d.materialer);sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(STD_RUM,d.rum);
+  sæt(TILLAEG,d.tillaeg);sæt(FAGL,d.fagl);sæt(MATERIALER,d.materialer);sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(SANITORER,d.sanit);sæt(STD_RUM,d.rum);
   if(!EJERE.includes(ME))EJERE.unshift(ME);if(!DRIFT.includes("Ikke valgt"))DRIFT.unshift("Ikke valgt");
   Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});Object.assign(MIG,d.mig||{});}
 /* ---------- Besigtigelsesrapport (opbygget som den gamle V8) ---------- */

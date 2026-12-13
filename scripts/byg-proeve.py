@@ -27,6 +27,8 @@ s = s.replace(b, 'const RAP_LOGO="data:image/png;base64,' + logo + '"')
 lib = (rod / "apps/alpha/public/pdf-lib.min.js").read_text(encoding="utf8").replace("\ufffd", "\\ufffd")  # artifacts tillader ikke U+FFFD; i JS-strenge er escape det samme
 assert "</script" not in lib
 i = s.index("<script>")
-s = s[:i] + "<script>" + lib + "</script>\n" + s[i:]
+qr = (rod / "apps/alpha/public/qrcode.js").read_text(encoding="utf8")  # QR-mærkater til materiel
+assert "</script" not in qr and "\ufffd" not in qr
+s = s[:i] + "<script>" + lib + "</script>\n<script>" + qr + "</script>\n" + s[i:]
 pathlib.Path(sys.argv[1]).write_text(s, encoding="utf8")
 print("ok", len(s))
