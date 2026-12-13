@@ -350,6 +350,10 @@ td small{color:var(--muted);font-size:13px}
 .oko-fdg{display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-width:180px}.oko-fdg b{font-size:18px}.oko-fdg b.ja{color:var(--warn)}.oko-fdg small{color:var(--muted)}
 .opg-over{color:var(--warn);font-weight:600;font-size:12.5px;margin-left:8px}
 .dokst{margin:0;padding:0 16px;font-size:13.5px;color:var(--muted)}.dokst:empty{display:none}.dokst{padding-top:10px}
+.dokvent{padding:12px 16px;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:8px;background:#f8fafc}
+.dokvent .sub{margin:0;font-size:13px;color:var(--muted)}.dokvent label{display:flex;align-items:center;gap:6px}
+.dokvent input{flex:1;max-width:460px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:inherit}.dokvent label span{color:var(--muted)}
+.dokvent .actions{display:flex;gap:8px;justify-content:flex-end}
 .dokret{display:flex;gap:8px;align-items:center}.dokret input{flex:1;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:inherit}
 .nowrap{white-space:nowrap}small.sm-blk{display:block;color:var(--muted);font-size:12.5px}
 .rekvform,.opgform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--line2);align-items:end}
@@ -705,19 +709,21 @@ function aabnDok(id){if(!id){toast("Eksempelfil. Den findes ikke rigtigt i prøv
 async function uploadDok(filer,fra,vis){
   const s=curSag(),d=D(s),ny=[],fejl=[];vis=vis||(()=>{});
   if(SERVER){await gem();if(!gemt[s.nr]||gemt[s.nr].v<1){vis("Sagen er ikke gemt endnu. Prøv igen om lidt.");return ny}}
-  for(const f of filer){const e=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
+  for(const it of filer){const f=it.f||it,vn=(it.navn||"").trim();const e=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
     if(/^image\//.test(f.type)||["jpg","jpeg","png","heic","gif","webp"].includes(e)){fejl.push(f.name+" (billeder lægges under Billeder)");continue}
     if(!DOK_EXT[e]){fejl.push(f.name+" (filtypen kan ikke bruges)");continue}
     if(f.size>20*1024*1024){fejl.push(f.name+" (over 20 MB)");continue}
     vis("Gemmer "+f.name+" …");
-    try{let id,navn=f.name;
-      if(SERVER){const r=await api("POST","/api/sager/"+encodeURIComponent(s.nr)+"/dokumenter?navn="+encodeURIComponent(f.name),new Blob([f],{type:"application/octet-stream"}));if(!r.ok)throw new Error(String(r.status));const j=await r.json();id=j.id;navn=j.navn}
+    try{let navn=vn?(vn.toLowerCase().endsWith("."+e)?vn:vn+"."+e):f.name,id;
+      if(SERVER){const r=await api("POST","/api/sager/"+encodeURIComponent(s.nr)+"/dokumenter?navn="+encodeURIComponent(navn),new Blob([f],{type:"application/octet-stream"}));if(!r.ok)throw new Error(String(r.status));const j=await r.json();id=j.id;navn=j.navn}
       else id=URL.createObjectURL(f);
       const row=[navn,DOK_EXT[e],fra,dk(TODAY),id,e,ME];d.diverse.dok.push(row);ny.push(row)}catch(x){fejl.push(f.name+" (kunne ikke gemmes)")}}
   if(ny.length){d.log.unshift({tid:NOW,af:ME,txt:(ny.length>1?ny.length+" dokumenter":"Dokument")+" tilføjet: "+ny.map(r=>r[0]).join(", ")});d.ny=false}
   vis(fejl.length?"Ikke gemt: "+fejl.join(", "):"");
   return ny;
 }
+function dokVentHTML(){const v=ui.dokVent;if(!v||!v.length)return "";
+  return `<form class="dokvent" id="dokvent"><p class="sub">Ret navnet, før filen gemmes. Endelsen beholdes.</p>${v.map((x,i)=>{const e=(x.f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"";return `<label><input data-dokvn="${i}" value="${esc(x.navn)}" aria-label="Navn på ${esc(x.f.name)}"><span>.${esc(e.toLowerCase())}</span><button type="button" class="link" data-dokvx="${i}">Fjern</button></label>`}).join("")}<div class="actions"><button type="button" class="btn sm" data-dokvx="alle">Annullér</button><button class="btn pri sm" type="submit">Gem ${v.length>1?v.length+" dokumenter":"dokument"}</button></div></form>`}
 const erIso=f=>/^\d{4}-\d{2}-\d{2}$/.test(f||"");
 const fristTxt=f=>erIso(f)?dk(f):(f||"–");
 const REKV_ST=["Bestilt","I gang","Udført","Faktura modtaget"];
@@ -802,7 +808,7 @@ const detaljer={"2026-0139":{
  fugtDatoer:["8. nov.","11. nov.","14. nov."],
  noegler:[["Hoveddør","Hos naboen i nr. 14","Inger Paulsen","8. nov.","Ude"],["Bryggersdør","Nøgleboks ved bagdøren, kode 4471","Ocab (Mads H.)","8. nov.","Ude","Koden må ikke gives videre til skadelidte."]],
  diverse:{
-  dok:[["Skadeanmeldelse TOP-26-55102.pdf","PDF","TopDanmark","7. nov."],["Tilbud udskiftning af rør.pdf","PDF","Frederiksberg VVS","9. nov."],["Plantegning stueetage.jpg","Billede","Niels Bertelsen","10. nov."]],
+  dok:[["Skadeanmeldelse TOP-26-55102.pdf","PDF","TopDanmark","7. nov.","","pdf",ME],["Tilbud udskiftning af rør.pdf","PDF","Frederiksberg VVS","9. nov.","","pdf","Line B."],["Plantegning stueetage.pdf","PDF","Niels Bertelsen","10. nov.","","pdf",ME]],
   mails:[["Sag fra TopDanmark – skadesnr. TOP-26-55102","Fra skade@eksempel-topdanmark.dk","7. nov. 16.40"],["Udkaldsrapport sag 2026-0139","Til lkr@eksempel-topdanmark.dk","9. nov. 10.12"],["Tidsplan for udtørring","Til niels.b@mail.dk","10. nov. 08.55"]],
   rapporter:[["Udkaldsrapport","AO-2026-0201","Mads H.","8. nov.","Sendt","ok"],["Fugtrapport","AO-2026-0219","Mads H.","14. nov.","Udfyldes","aktiv"]],
   maskiner:[["AF-011","Dantherm CDT 30","Køkken","8. nov.",6,"14. nov."],["AF-012","Dantherm CDT 30","Køkken, under skabe","8. nov.",6,"14. nov."],["AF-014","Dantherm CDT 40","Stue","8. nov.",6,"14. nov."],["AF-019","Trotec TTK 170","Bryggers","8. nov.",6,"11. nov."]],
@@ -1450,7 +1456,7 @@ function diverseBox(s){
   let body="";
   const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`:"";
   if(t==="mails")body=tbl(["Emne","Til / fra","Dato"],d.mails.map(m=>`<tr><td><button class="link" data-later>${esc(m[0])}</button></td><td>${esc(m[1])}</td><td>${m[2]}</td></tr>`))||`<p class="empty">Ingen sagsmails endnu.</p>`;
-  if(t==="dok")body=`<p class="dokst" id="dokst"></p>`+(tbl(["Fil","Type","Fra","Dato",""],d.dok.map((f,i)=>ui.dokRet===i?`<tr><td colspan="5"><form class="dokret" data-dokret="${i}"><input value="${esc(f[0])}" aria-label="Nyt navn"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-dokretx>Annullér</button></form></td></tr>`:`<tr><td><button class="link" data-dokopen="${esc(f[4]||"")}">${esc(f[0])}</button></td><td>${f[1]}</td><td>${esc(f[2])}</td><td class="nowrap">${f[3]}${f[6]?`<small class="sm-blk">af ${esc(f[6])}</small>`:""}</td><td class="r nowrap"><button class="link" data-dokretgo="${i}">Omdøb</button> <button class="link" data-dokdel="${i}">${ui.dokDel===i?"Bekræft sletning":"Slet"}</button></td></tr>`))||`<p class="empty">Ingen dokumenter endnu. Upload fx skadeanmeldelse, tilbud, tegninger eller analyserapporter. Billeder lægges under Billeder.</p>`);
+  if(t==="dok")body=`<p class="dokst" id="dokst"></p>`+dokVentHTML()+(tbl(["Fil","Type","Uploadet af","Dato",""],d.dok.map((f,i)=>ui.dokRet===i?`<tr><td colspan="5"><form class="dokret" data-dokret="${i}"><input value="${esc(f[0])}" aria-label="Nyt navn"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-dokretx>Annullér</button></form></td></tr>`:`<tr><td><button class="link" data-dokopen="${esc(f[4]||"")}">${esc(f[0])}</button></td><td>${f[1]}</td><td>${esc(f[6]||f[2]||"–")}</td><td class="nowrap">${f[3]}</td><td class="r nowrap"><button class="link" data-dokretgo="${i}">Omdøb</button> <button class="link" data-dokdel="${i}">${ui.dokDel===i?"Bekræft sletning":"Slet"}</button></td></tr>`))||`<p class="empty">Ingen dokumenter endnu. Upload fx skadeanmeldelse, tilbud, tegninger eller analyserapporter. Billeder lægges under Billeder.</p>`);
   if(t==="rapporter")body=tbl(AO_AKTIV?["Rapport","Ordre","Lavet af","Dato","Status"]:["Rapport","Lavet af","Dato","Status"],[...(D(s).besig||[]).map(r=>`<tr class="go" data-route="rap-${s.nr}~${r.id}"><td>Besigtigelsesrapport</td>${AO_AKTIV?"<td>–</td>":""}<td>${esc(r.af)}</td><td>${dk(r.dato)}</td><td>${st(r.status==="Sendt"?"ok":"aktiv",r.status)}</td></tr>`),...d.rapporter.map(r=>`<tr><td>${r[0]}</td>${AO_AKTIV?`<td class="num">${r[1]}</td>`:""}<td>${r[2]}</td><td>${r[3]}</td><td>${st(r[5],r[4])}</td></tr>`)])||`<p class="empty">Ingen rapporter endnu. ${AO_AKTIV?"De laves af sanitøren på arbejdsordren.":"Opret en rapport med knappen øverst på sagen."}</p>`;
   if(t==="materiel")body=matSagHTML(s);
   if(t==="rekv"){const R=rekvListe(D(s)),kend=ueKendte();
@@ -1588,7 +1594,7 @@ document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
-  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
+  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
@@ -2445,6 +2451,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const og=t.closest("[data-opgsag]");if(og){ui.goDtab="opgaver";go("sag-"+og.dataset.opgsag);return}
   const dop=t.closest("[data-dokopen]");if(dop){e.preventDefault();aabnDok(dop.dataset.dokopen);return}
   const dr=t.closest("[data-dokretgo]");if(dr){ui.dokRet=+dr.dataset.dokretgo;ui.dokDel=null;const y=scrollY;rerender();scrollTo(0,y);const i=document.querySelector("[data-dokret] input");if(i){i.focus();i.select()}return}
+  const vx=t.closest("[data-dokvx]");if(vx){const k=vx.dataset.dokvx;if(k==="alle")ui.dokVent=null;else{document.querySelectorAll("[data-dokvn]").forEach(i=>{ui.dokVent[+i.dataset.dokvn].navn=i.value});ui.dokVent.splice(+k,1)}const y=scrollY;rerender();scrollTo(0,y);return}
   if(t.closest("[data-dokretx]")){ui.dokRet=null;const y=scrollY;rerender();scrollTo(0,y);return}
   const dd=t.closest("[data-dokdel]");if(dd){const i=+dd.dataset.dokdel;if(ui.dokDel!==i){ui.dokDel=i;dd.textContent="Bekræft sletning";return}
     const s=curSag(),d=D(s),f=d.diverse.dok[i];ui.dokDel=null;
@@ -2457,7 +2464,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const a=t.closest("[data-act]");if(a&&(a.dataset.act==="nyopg"||a.dataset.act==="nyrekv")){const k=a.dataset.act==="nyopg"?"nyOpg":"nyRekv";ui[k]=!ui[k];const y=scrollY;rerender();scrollTo(0,y);const f=$(k==="nyOpg"?"opg-t":"rk-f");if(f)f.focus();e.stopImmediatePropagation();return}
 },true);
 document.addEventListener("change",async e=>{const t=e.target;
-  if(t.id==="dok-up"&&t.files.length){const fl=[...t.files];t.value="";const vis=x=>{const el=$("dokst");if(el)el.textContent=x};const ny=await uploadDok(fl,"Diverse",vis);if(ny.length){const msg=$("dokst")?$("dokst").textContent:"";const y=scrollY;rerender();scrollTo(0,y);if(msg)vis(msg)}return}
+  if(t.id==="dok-up"&&t.files.length){const fl=[...t.files];t.value="";ui.dokVent=(ui.dokVent||[]).concat(fl.map(f=>({f,navn:f.name.replace(/\.[a-z0-9]+$/i,"")})));const y=scrollY;rerender();scrollTo(0,y);const i=document.querySelector("[data-dokvn]");if(i){i.focus();i.select()}return}
   if(t.id==="mi-up"&&t.files.length){const fl=[...t.files];t.value="";const vis=x=>{const el=$("mi-upst");if(el)el.textContent=x};const ny=await uploadDok(fl,"Miljø",vis);
     if(ny.length){const s=curSag(),kv=kildeValg(s),sel=$("mi-kd");if(sel){sel.innerHTML='<option value="">Ingen valgt</option>'+kv.map((k,i)=>`<option value="${i}">${esc(k.t)}</option>`).join("");const ix=kv.findIndex(k=>k.ref==="dok:"+ny[ny.length-1][4]);if(ix>=0)sel.value=String(ix)}
       if(!$("mi-upst").textContent)vis(ny.map(r=>r[0]).join(", ")+" er gemt under Dokumenter og valgt som kilde.")}return}
@@ -2465,6 +2472,8 @@ document.addEventListener("change",async e=>{const t=e.target;
   if(t.id==="rk-f"){const k=ueKendte()[t.value.trim()];if(k){[["rk-k","kontakt"],["rk-t","tlf"],["rk-m","mail"]].forEach(([id,f])=>{const el=$(id);if(el&&!el.value&&k[f])el.value=k[f]})}return}
 });
 document.addEventListener("submit",e=>{const f=e.target;
+  if(f.id==="dokvent"){e.preventDefault();e.stopImmediatePropagation();const v=ui.dokVent||[];f.querySelectorAll("[data-dokvn]").forEach(i=>{v[+i.dataset.dokvn].navn=i.value});ui.dokVent=null;
+    const vis=x=>{const el=$("dokst");if(el)el.textContent=x};const y=scrollY;rerender();scrollTo(0,y);uploadDok(v,"Diverse",vis).then(()=>{const msg=$("dokst")?$("dokst").textContent:"";rerender();scrollTo(0,y);if(msg)vis(msg)});return}
   if(f.id==="opgform"){e.preventDefault();e.stopImmediatePropagation();const tx=$("opg-t").value.trim();if(!tx){$("opg-t").focus();return}
     const d=D(curSag());d.diverse.opgaver.push([tx,$("opg-h").value.trim(),$("opg-f").value,false,TODAY,ME]);d.log.unshift({tid:NOW,af:ME,txt:"Opgave oprettet: "+tx});d.ny=false;ui.nyOpg=false;const y=scrollY;rerender();scrollTo(0,y);return}
   if(f.id==="rekvform"){e.preventDefault();e.stopImmediatePropagation();const s=curSag(),d=D(s),firma=$("rk-f").value.trim(),opg=$("rk-o").value.trim();if(!firma||!opg){(firma?$("rk-o"):$("rk-f")).focus();return}
