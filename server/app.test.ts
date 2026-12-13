@@ -272,6 +272,7 @@ test("sager og materiel gemmes i databasen, kun efter login", async () => {
   assert.equal((await api("PUT", "/api/lister", { version: 0, data: lister })).json().version, 1);
   assert.equal((await api("PUT", "/api/lister", { version: 0, data: lister })).statusCode, 409);
   assert.equal((await api("PUT", "/api/lister", { version: 1, data: { kunder: ["x".repeat(500)] } })).statusCode, 400, "for lange navne afvises");
+  assert.equal((await api("PUT", "/api/lister", { version: 1, data: { tillaeg: [{ navn: "Asbest", kost: -5 }] } })).statusCode, 400, "negativ pris på tillæg afvises");
 
   const data = (await api("GET", "/api/data")).json();
   assert.deepEqual(data.lister, lister);
