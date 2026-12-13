@@ -450,6 +450,7 @@ td small{color:var(--muted);font-size:13px}
 /* Runde 12 */
 .muted{color:var(--muted)}
 .miljo-ja{color:#962c22;font-weight:600}
+.nbem{display:block;white-space:pre-line;color:var(--fg);margin-top:2px}
 .kform.miljo-f{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
 .kform.miljo-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
 .kform.miljo-f .k2{grid-column:span 2}
@@ -731,7 +732,7 @@ const detaljer={"2026-0139":{
   Kørsel:[["8. nov.","Mads H.","Lager – Toftegårds Allé 12, tur/retur",21,3.5,13],["11. nov.","Mads H.","Lager – Toftegårds Allé 12",9,3.5,13],["14. nov.","Mads H.","Vesterbrogade 101 – Toftegårds Allé 12",6,3.5,13]]},
  fugt:[{rum:"Køkken",punkt:"Væg mod bryggers, 20 cm",tor:15,m:[32,21,14]},{rum:"Køkken",punkt:"Gulv under skabe",tor:15,m:[38,30,24]},{rum:"Stue",punkt:"Gulv ved dør",tor:15,m:[28,19,16]},{rum:"Bryggers",punkt:"Væg mod køkken",tor:15,m:[26,17,13]}],
  fugtDatoer:["8. nov.","11. nov.","14. nov."],
- noegler:[["Hoveddør","Hos naboen i nr. 14","Inger Paulsen","8. nov.","Ude"],["Bryggersdør","Nøgleboks ved bagdøren, kode 4471","Ocab (Mads H.)","8. nov.","Ude"]],
+ noegler:[["Hoveddør","Hos naboen i nr. 14","Inger Paulsen","8. nov.","Ude"],["Bryggersdør","Nøgleboks ved bagdøren, kode 4471","Ocab (Mads H.)","8. nov.","Ude","Koden må ikke gives videre til skadelidte."]],
  diverse:{
   dok:[["Skadeanmeldelse TOP-26-55102.pdf","PDF","TopDanmark","7. nov."],["Tilbud udskiftning af rør.pdf","PDF","Frederiksberg VVS","9. nov."],["Plantegning stueetage.jpg","Billede","Niels Bertelsen","10. nov."]],
   mails:[["Sag fra TopDanmark – skadesnr. TOP-26-55102","Fra skade@eksempel-topdanmark.dk","7. nov. 16.40"],["Udkaldsrapport sag 2026-0139","Til lkr@eksempel-topdanmark.dk","9. nov. 10.12"],["Tidsplan for udtørring","Til niels.b@mail.dk","10. nov. 08.55"]],
@@ -1094,8 +1095,8 @@ function afslutBox(s,d){
 }
 function noeglerBox(d){
   return `<section class="box" id="b-noegler"><div class="box-h"><h2>Nøgler</h2><button class="link" data-act="nyn">${ui.nyN?"Luk":"Tilføj nøgle"}</button></div>
-    ${d.noegler.length?`<ul class="klist" style="padding:4px 4px">${d.noegler.map((n,i)=>`<li style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span><b>${esc(n[0])}</b> · ${esc(n[1])}<small>Har den: ${esc(n[2])||"–"} · siden ${esc(n[3])}</small></span>${n[4]==="Ude"?`<span class="actions">${st("warn","Ude")}<button class="link" data-nret="${i}">Afleveret</button></span>`:st("ok","Afleveret")}</li>`).join("")}</ul>`:`<p class="empty">Ingen nøgler på sagen.</p>`}
-    ${ui.nyN?`<form class="kform" id="nform" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input id="n-n" placeholder="Nøgle, fx hoveddør" aria-label="Nøgle"><input id="n-h" placeholder="Hvor er den" aria-label="Hvor er den"><input id="n-w" placeholder="Hvem har den" aria-label="Hvem har den"><button class="btn pri sm" type="submit">Tilføj</button></form>`:""}
+    ${d.noegler.length?`<ul class="klist" style="padding:4px 4px">${d.noegler.map((n,i)=>`<li style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span><b>${esc(n[0])}</b> · ${esc(n[1])}<small>Har den: ${esc(n[2])||"–"} · siden ${esc(n[3])}</small>${n[5]?`<small class="nbem">${esc(n[5])}</small>`:""}</span>${n[4]==="Ude"?`<span class="actions">${st("warn","Ude")}<button class="link" data-nret="${i}">Afleveret</button></span>`:st("ok","Afleveret")}</li>`).join("")}</ul>`:`<p class="empty">Ingen nøgler på sagen.</p>`}
+    ${ui.nyN?`<form class="kform" id="nform" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input id="n-n" placeholder="Nøgle, fx hoveddør" aria-label="Nøgle"><input id="n-h" placeholder="Hvor er den" aria-label="Hvor er den"><input id="n-w" placeholder="Hvem har den" aria-label="Hvem har den"><textarea id="n-b" placeholder="Fritekst, fx skal afleveres til viceværten" aria-label="Fritekst" rows="2" style="grid-column:1/-1;border:1px solid var(--line);border-radius:4px;padding:7px 8px;font:inherit;font-size:14.5px;resize:vertical"></textarea><button class="btn pri sm" type="submit" style="justify-self:start">Tilføj</button></form>`:""}
   </section>`;
 }
 function kontakterHTML(d){
@@ -1611,7 +1612,7 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
   if(f.dataset.box){gemBoks(f);return}
   if(f.id==="aftform"){const tx=$("aft-txt").value.trim();if(!tx){$("aft-txt").focus();return}const d=D(curSag());d.aftaler.push({kat:$("aft-kat").value,af:ME,tid:NOW,txt:tx});d.log.unshift({tid:NOW,af:ME,txt:"Ny sagsaftale ("+$("aft-kat").value+")"});ui.nyAft=false;rerender();toast("Aftalen er gemt.");return}
   if(f.id==="scrform"){const d=D(curSag());const sc={navn:$("scr-navn").value.trim()||"Screening "+(d.screeninger.length+1),model:$("scr-model").value,scr:{},mange:false};if(sc.model===FRI)sc.fri=[];d.screeninger.push(sc);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Screening oprettet: "+sc.navn+" ("+sc.model+")"});ui.nyScr=false;ui.scrOpen=d.screeninger.length-1;ui.blk={};rerender();return}
-  if(f.id==="nform"){const n=$("n-n").value.trim();if(!n){$("n-n").focus();return}const d=D(curSag());d.noegler.push([n,$("n-h").value.trim()||"–",$("n-w").value.trim(),IDAG(),"Ude"]);d.log.unshift({tid:NOW,af:ME,txt:"Nøgle tilføjet: "+n});ui.nyN=false;rerender();return}
+  if(f.id==="nform"){const n=$("n-n").value.trim();if(!n){$("n-n").focus();return}const d=D(curSag());d.noegler.push([n,$("n-h").value.trim()||"–",$("n-w").value.trim(),IDAG(),"Ude",$("n-b").value.trim()]);d.log.unshift({tid:NOW,af:ME,txt:"Nøgle tilføjet: "+n});ui.nyN=false;rerender();return}
   if(f.id==="kform"){const n=$("k-navn").value.trim();if(!n){$("k-navn").focus();return}const d=D(curSag());d.kontakter.push([n,$("k-rolle").value.trim(),$("k-tlf").value.trim(),$("k-mail").value.trim()]);d.log.unshift({tid:NOW,af:ME,txt:"Skadeskontakt tilføjet: "+n});ui.nyK=false;rerender();return}
   if(f.hasAttribute("data-rumform")){const gl=f.dataset.rumform,ny=f.querySelector("input").value.trim(),d=D(curSag());if(!ny){toast("Skriv et navn.");return}
     if(ny!==gl&&d.rum.includes(ny)){toast(ny+" findes allerede.");return}
