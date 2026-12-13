@@ -364,6 +364,7 @@ td small{color:var(--muted);font-size:13px}
 .oko-bar{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .oko-rk .sub{margin:0;font-size:13.5px;color:var(--muted)}
 #b-okonomi dd.ja{color:var(--warn)}
+.oko-us{border-top:1px solid var(--line2)}.oko-us h3{margin:0;padding:14px 16px 4px;font-size:14px;font-weight:600}
 .oko-fdg{display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-width:180px}.oko-fdg b{font-size:18px}.oko-fdg b.ja{color:var(--warn)}.oko-fdg small{color:var(--muted)}
 .rk-pris{width:100px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit}
 .opg-over{color:var(--warn);font-weight:600;font-size:12.5px;margin-left:8px}
@@ -1298,7 +1299,7 @@ function vSag(nr){
   /* Private aftaler kan kun ses af sagsejer og driftsupporter (håndhæves også på serveren, når der kommer flere brugere) */
   const maaSePrivat=s.ejer===ME||get(s,"drift")===ME;
   const aft=d.aftaler.filter(a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSePrivat)).slice().reverse();
-  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]];
+  const jumps=[["b-skadelidte","Stamdata"],["b-aftaler","Sagsaftaler"],["b-billeder","Billeder"],["b-screening","Master"],["b-okonomi","Økonomi"],["b-diverse","Diverse"],["b-poster","Sagsposter"],["b-risiko","Risikovurdering"]].filter(([id])=>!(s.parent&&id==="b-okonomi"));
   const dg=b.salg?pct(b.salg-b.udg,b.salg):null;
   return `
   <button class="back" data-route="sager">‹ Sager</button>
@@ -1332,7 +1333,7 @@ function vSag(nr){
   ${harFugtAO(d)?fugtBox(d):""}
   ${billedBox(s)}
   ${screeningBox(s,b,dg)}
-  ${okonomiBox(s)}
+  ${s.parent?"":okonomiBox(s)}
   ${diverseBox(s)}
   ${posterBox(s)}
   ${risikoBox(s)}
@@ -1363,7 +1364,7 @@ function undersagBox(s){
   ${ui.nyU?`<form class="kform" id="uform" style="grid-template-columns:repeat(3,minmax(0,1fr)) auto;border-top:0;border-bottom:1px solid var(--line2)"><input id="u-adr" placeholder="Lejlighed, fx 1. th." aria-label="Lejlighed"><input id="u-navn" placeholder="Beboer / skadelidte" aria-label="Beboer"><input id="u-tlf" placeholder="Tlf." aria-label="Tlf."><button class="btn pri sm" type="submit">Opret</button></form>`:""}
   <div class="tw"><table class="bs-t"><thead><tr><th>Undersag</th><th>Beboer</th><th>Færdig</th><th>Næste frist</th><th>Miljø</th><th>Afleveret</th><th>Status</th></tr></thead><tbody>${info.map(({x,b,p,f})=>{const nf=f.naeste,ov=f.over.length;return `<tr class="go" data-sag="${x.nr}"><td><b>${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(x.adr.split(", ").slice(1).join(", ")||x.adr))}</b><br><small class="num">${x.nr}</small></td><td>${esc(x.navn)}</td><td><span class="pbar"><span class="tbar"><i style="width:${p}%" class="${p===100?"done":""}"></i></span><span class="num">${p} %</span></span></td><td class="${ov?"low":nf&&dage(nf[1].frist)<=7?"stale":""}">${ov?ov+" overskredet":nf?esc(nf[0])+" · "+dk(nf[1].frist):"–"}</td><td>${miljoTxt(b)}</td><td>${b.afl?dk(b.afl):"–"}</td><td>${st(x.status,ST[x.status])}</td></tr>`}).join("")}</tbody></table></div>
   ${opgListe(u)}
-  <div class="bs-oko"><span>Økonomi for hele sagen: salg <b>${kr(ts)}</b> · udgifter <b>${kr(tu)}</b> · dækning <b>${ts?pct(ts-tu,ts)+" %":"–"}</b></span><span>Ekstraarbejde: ${ekstra.length} i alt${afv.length?` · <b class="low">${afv.length} afventer godkendelse</b>`:""}</span></div></section>`;
+  <div class="bs-oko"><span>Ekstraarbejde: ${ekstra.length} i alt${afv.length?` · <b class="low">${afv.length} afventer godkendelse</b>`:""}</span></div></section>`;
 }
 function ekKort(s,e,i){
   const aos=D(s).ao, reg=e.ao&&AOREG[e.ao];
@@ -1532,6 +1533,13 @@ function screeningBox(s,b,dg){
     ${d.screeninger.length?`<div class="pad actions" style="border-top:1px solid var(--line2)"><button class="btn sm" data-later>Overfør til fakturakladde</button></div>`:""}
   </section>`;
 }
+/* Hovedsag: økonomi samlet for hovedsag og undersager */
+function okoUnder(s){const u=under(s);if(!u.length)return "";
+  const r=[s,...u].map(x=>[x,+x.salg||0,+x.udg||0]),ts=r.reduce((a,x)=>a+x[1],0),tu=r.reduce((a,x)=>a+x[2],0);
+  const nv=x=>x.nr===s.nr?"Hovedsagen":esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(x.adr.split(", ").slice(1).join(", ")||x.adr));
+  return `<div class="oko-us"><h3>Hele sagen inkl. ${u.length} undersager</h3><div class="tw"><table><thead><tr><th>Sag</th><th class="r">Salg</th><th class="r">Udgifter</th><th class="r">Dækningsbidrag</th><th class="r">Dækningsgrad</th></tr></thead><tbody>
+    ${r.map(([x,sa,ud])=>`<tr class="${x.nr===s.nr?"":"go"}" ${x.nr===s.nr?"":`data-sag="${x.nr}"`}><td>${nv(x)}<small class="sm-blk num">${x.nr}</small></td><td class="r num">${sa?kr(sa):"–"}</td><td class="r num">${ud?kr(ud):"–"}</td><td class="r num">${sa?kr(sa-ud):"–"}</td><td class="r num">${sa?pct(sa-ud,sa)+" %":"–"}</td></tr>`).join("")}
+    <tr class="tot"><td><b>I alt</b></td><td class="r num"><b>${kr(ts)}</b></td><td class="r num"><b>${kr(tu)}</b></td><td class="r num"><b>${kr(ts-tu)}</b></td><td class="r num"><b>${ts?pct(ts-tu,ts)+" %":"–"}</b></td></tr></tbody></table></div></div>`}
 function okonomiBox(s){
   const d=D(s),b=beregn(s),db=b.salg-b.udg,dgr=pct(db,b.salg);
   const fordelt=PTABS.map(t=>[t,d.poster[t].reduce((a,p)=>a+p[3]*p[4],0)]).concat([["Materiel (kostpris × arbejdsdage)",b.mat||0]]).filter(x=>x[1]);
@@ -1551,6 +1559,7 @@ function okonomiBox(s){
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
       <dl><dt>Burde sælges for (standardpriser × reelt forbrug, inkl. materiel)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
     </div>
+    ${okoUnder(s)}
   </section>`;
 }
 function diverseBox(s){
