@@ -317,6 +317,16 @@ td small{color:var(--muted);font-size:13px}
 .risk li{display:flex;justify-content:space-between;gap:10px}
 .risk li b{font-weight:500;color:var(--muted)}
 .risk li b.ja{color:var(--warn);font-weight:600}
+.risk li b.ik{color:var(--line)}
+.rk-e li{flex-wrap:wrap;gap:3px 10px;padding:4px 0;border-bottom:1px solid var(--line2)}.rk-e li:last-child{border-bottom:0}
+.rk-n{flex:1 1 100%}.rk-v{display:flex;gap:12px;font-size:13px;color:var(--muted)}.rk-v label{gap:4px;font-size:13px}
+.rk-t{flex:1 1 100%;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:4px}
+.rk-vaern{padding:4px 16px 16px;border-top:1px solid var(--line2)}.rk-vaern h3{margin:12px 0 8px;font-size:14.5px;font-weight:600}
+.rk-vl{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.rk-vl label{display:flex;gap:6px;align-items:center}
+.rk-va{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted);max-width:520px}.rk-va input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:var(--ink,inherit)}
+.rk-t.skjul{display:none}
+.rk-sum{margin:0;padding:12px 16px 0;font-size:13.5px;color:var(--muted)}
+.rk-vv{margin:0;padding:12px 16px 16px;border-top:1px solid var(--line2);font-size:14px}.rk-vv b{font-weight:600}
 .risk label{display:flex;gap:7px;align-items:flex-start;font-size:14px}
 .chk-done{text-decoration:line-through;color:var(--muted)}
 .kform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;padding:12px 16px;border-top:1px solid var(--line2);background:var(--hover)}
@@ -789,8 +799,17 @@ const RISIKO=[
  ["Kemiske påvirkninger",["Støv, svær, i lukkede rum","Kemi, væske","Kemi, aerosoler (forstøvning)","Støv, let","Støv, svær","Støv, giftig","Støv, giftig i lukkede rum","Giftige luftarter / gasser"]],
  ["Arbejde med sundhedsskadelig smitte",["Social rydning / rengøring","COVID-19"]],
  ["Arbejde i højden",["Arbejde på tag","Arbejde fra stige, arbejdsplatform og stillads","Nedstyrtningsfare (fald til lavere niveau)"]],
+ ["Elektricitet",["El-installation i vådt område","Strømmen er ikke slået fra","Kabler og generatorer i fugt"]],
+ ["Biologiske påvirkninger",["Skimmelsvamp","Kloakvand / fækalier","Skadedyr / døde dyr","Kanyler og skarpe genstande"]],
+ ["Efter brand",["Sod og brandrester","Ustabile konstruktioner / nedstyrtning","Røggasser"]],
+ ["Fald på samme niveau",["Våde og glatte gulve","Kabler og slanger på gulvet"]],
  ["Bygning opført før 1990",["Asbest"]]
 ];
+/* Grupper fra før tre-valg (Ikke vurderet/Nej/Ja): her betød "uden flueben" Nej */
+const RISIKO_V1=["Klimaforhold","Arbejde i beholdere, brønde og lukkede rum","Ergonomiske påvirkninger","Psykisk arbejdsmiljø","Vagtudkald","Kemiske påvirkninger","Arbejde med sundhedsskadelig smitte","Arbejde i højden","Bygning opført før 1990"];
+const VAERN=["P3-maske","Helmaske med filter","Handsker","Engangsdragt","Sikkerhedsfodtøj","Beskyttelsesbriller","Hjelm","Høreværn","Faldsele"];
+function riskNej(d){return d.risikoNej||(d.risikoAf?RISIKO.filter(([g])=>RISIKO_V1.includes(g)).flatMap(([,l])=>l).filter(x=>!(d.risiko||[]).includes(x)):[])}
+function riskTilst(d){const ja=new Set(d.risiko||[]),nej=new Set(riskNej(d));return x=>ja.has(x)?"ja":nej.has(x)?"nej":""}
 
 const BOXES={
  skadelidte:{t:"Skadelidte",sub:"Her udføres arbejdet",f:[["navn","Skadelidte"],["adr","Adresse"],["by","Postnr. og by"],["tlf","Tlf."],["mail","Mail"],["genhus","Genhuset","jn"],["genhussted","Genhuset hvor"],["note","Note","area"]]},
@@ -1539,12 +1558,35 @@ function diverseBox(s){
     <div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${t===k}" data-dtab="${k}" class="${t===k?"on":""}">${l}<small>(${n})</small></button>`).join("")}</div>${body}</section>`;
 }
 function risikoBox(s){
-  const d=D(s), editing=ui.edit==="risiko", ja=new Set(d.risiko);
-  return `<section class="box" id="b-risiko"><div class="box-h"><h2>Risikovurdering</h2>${editing?'<span class="sub">Sæt flueben ved det, der er en risiko</span>':`<span class="sub">${esc(d.risikoAf||"Ikke udfyldt endnu")} · <button class="link" data-edit="risiko">Redigér</button></span>`}</div>
-    ${editing?`<form data-box="risiko"><div class="risk">${RISIKO.map(([g,l],gi)=>`<div><h3>${g}</h3><ul>${l.map((x,i)=>`<li><label><input type="checkbox" id="r-${gi}-${i}" data-risk="${esc(x)}" ${ja.has(x)?"checked":""}> ${esc(x)}</label></li>`).join("")}</ul></div>`).join("")}</div><div class="pad actions" style="justify-content:flex-end;border-top:1px solid var(--line2)"><button type="button" class="btn sm" data-cancel>Annullér</button><button type="submit" class="btn pri sm">Gem</button></div></form>`
-    :`<div class="risk">${RISIKO.map(([g,l])=>`<div><h3>${g}</h3><ul>${l.map(x=>`<li><span>${esc(x)}</span><b class="${ja.has(x)?"ja":""}">${ja.has(x)?"Ja":"Nej"}</b></li>`).join("")}</ul></div>`).join("")}</div>`}
+  const d=D(s), editing=ui.edit==="risiko", st=riskTilst(d), T=d.risikoT||{}, V=d.vaern||[];
+  const alle=RISIKO.flatMap(([,l])=>l),nJa=alle.filter(x=>st(x)==="ja").length,nNej=alle.filter(x=>st(x)==="nej").length,nIk=alle.length-nJa-nNej;
+  const radio=(x,n,v,l)=>`<label><input type="radio" name="${n}" value="${v}" data-rk="${esc(x)}" ${st(x)===v?"checked":""}> ${l}</label>`;
+  return `<section class="box" id="b-risiko"><div class="box-h"><h2>Risikovurdering</h2>${editing?'<span class="sub">Vælg Ikke vurderet, Nej eller Ja ved hvert punkt. Skriv tiltag ved Ja.</span>':`<span class="sub">${esc(d.risikoAf||"Ikke udfyldt endnu")} · <button class="link" data-act="riskpdf">Gem som PDF</button> · <button class="link" data-edit="risiko">Redigér</button></span>`}</div>
+    ${editing?`<form data-box="risiko"><div class="risk rk-e">${RISIKO.map(([g,l],gi)=>`<div><h3>${g}</h3><ul>${l.map((x,i)=>{const n="rk-"+gi+"-"+i;return `<li><span class="rk-n">${esc(x)}</span><span class="rk-v">${radio(x,n,"","Ikke vurderet")}${radio(x,n,"nej","Nej")}${radio(x,n,"ja","Ja")}</span><input class="rk-t ${st(x)==="ja"?"":"skjul"}" data-rkt="${esc(x)}" value="${esc(T[x]||"")}" maxlength="300" placeholder="Tiltag: hvad gør vi ved det" aria-label="Tiltag for ${esc(x)}"></li>`}).join("")}</ul></div>`).join("")}</div>
+      <div class="rk-vaern"><h3>Værnemidler</h3><div class="rk-vl">${VAERN.map(v=>`<label><input type="checkbox" data-vaern="${esc(v)}" ${V.includes(v)?"checked":""}> ${esc(v)}</label>`).join("")}</div><label class="rk-va">Andet<input id="rk-vandet" value="${esc(d.vaernAndet||"")}" maxlength="200" placeholder="Fx kemihandsker, åndedrætsværn med friskluft"></label></div>
+      <div class="pad actions" style="justify-content:flex-end;border-top:1px solid var(--line2)"><button type="button" class="btn sm" data-cancel>Annullér</button><button type="submit" class="btn pri sm">Gem</button></div></form>`
+    :`<p class="rk-sum">${nJa} Ja · ${nNej} Nej · ${nIk} ikke vurderet</p><div class="risk">${RISIKO.map(([g,l])=>`<div><h3>${g}</h3><ul>${l.map(x=>{const v=st(x);return `<li><span>${esc(x)}${v==="ja"&&T[x]?`<small class="sm-blk">Tiltag: ${esc(T[x])}</small>`:""}</span><b class="${v==="ja"?"ja":v===""?"ik":""}">${v==="ja"?"Ja":v==="nej"?"Nej":"–"}</b></li>`}).join("")}</ul></div>`).join("")}</div>
+      <p class="rk-vv"><b>Værnemidler:</b> ${esc([...V,d.vaernAndet].filter(Boolean).join(", ")||"Ingen valgt")}</p>`}
   </section>`;
 }
+async function risikoPdf(){const s=curSag(),d=D(s),st=riskTilst(d),T=d.risikoT||{};
+  const {PDFDocument,StandardFonts,rgb}=await hentPdfLib();const pdf=await PDFDocument.create(),f=await pdf.embedFont(StandardFonts.Helvetica),fb=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const ren=t=>String(t||"").replace(/[^\n\x20-\x7e\xa0-\xff\u2013\u2014\u2022]/g,"?");
+  const W=595.28,H=841.89,M=50,BR=W-2*M,mørk=rgb(.1,.13,.16),grå=rgb(.42,.47,.52),orange=rgb(.72,.36,.05);let pg=pdf.addPage([W,H]),y=H-M;
+  const ny=()=>{pg=pdf.addPage([W,H]);y=H-M};
+  const bryd=(t,font,sz,w)=>{const ud=[];let cur="";ren(t).split(/(\s+)/).forEach(o=>{const pr=cur+o;if(font.widthOfTextAtSize(pr,sz)<=w){cur=pr;return}if(cur.trim())ud.push(cur.trim());cur=o.trimStart()});if(cur.trim())ud.push(cur.trim());return ud.length?ud:[""]};
+  const tekst=(t,font,sz,x,w,farve,lh)=>{bryd(t,font,sz,w).forEach(l=>{if(y<M+lh)ny();pg.drawText(l,{x,y:y-sz,size:sz,font,color:farve||mørk});y-=lh})};
+  tekst("Risikovurdering",fb,17,M,BR,null,22);
+  tekst("Sag "+s.nr+" · "+s.adr,f,10.5,M,BR,grå,15);tekst((d.risikoAf||"Ikke udfyldt endnu")+" · Udskrevet "+NOW+" af "+ME,f,9.5,M,BR,grå,14);y-=8;
+  RISIKO.forEach(([g,l])=>{if(y<M+60)ny();y-=4;tekst(g,fb,11.5,M,BR,null,17);
+    l.forEach(x=>{const v=st(x);if(y<M+16)ny();const st0=y;tekst(x,f,10,M+10,BR-80,null,14);const ny0=y;
+      pg.drawText(v==="ja"?"Ja":v==="nej"?"Nej":"Ikke vurderet",{x:W-M-70,y:st0-10,size:10,font:v==="ja"?fb:f,color:v==="ja"?orange:grå});
+      if(v==="ja"&&T[x])tekst("Tiltag: "+T[x],f,9.5,M+22,BR-100,grå,13);y-=2});
+    y-=4;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.5,color:rgb(.85,.87,.89)});y-=6});
+  y-=6;tekst("Værnemidler",fb,11.5,M,BR,null,17);tekst([...(d.vaern||[]),d.vaernAndet].filter(Boolean).join(", ")||"Ingen valgt",f,10,M+10,BR-10,null,14);
+  const sider=pdf.getPages();sider.forEach((p,i)=>p.drawText(ren("Sag "+s.nr+" · Risikovurdering · Side "+(i+1)+" af "+sider.length),{x:M,y:26,size:8,font:f,color:grå}));
+  pdf.setTitle("Risikovurdering "+s.nr);const bytes=await pdf.save();
+  toast(await gemFil("Risikovurdering "+s.nr+".pdf",new Blob([bytes],{type:"application/pdf"})))}
 
 /* ---------- Billeder ---------- */
 function vBilleder(nr){
@@ -1666,8 +1708,9 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clear
 function gemBoks(form){
   const s=curSag(), key=form.dataset.box, d=D(s);
   if(key==="risiko"){
-    const ny=[...form.querySelectorAll("[data-risk]")].filter(c=>c.checked).map(c=>c.dataset.risk);
-    d.risiko=ny; d.risikoAf="Udfyldt af "+ME+" "+NOW.slice(0,10).replace(/-/g,".").replace(/^(\d+)\.(\d+)\.\d+$/,"$1/$2"); d.log.unshift({tid:NOW,af:ME,txt:"Risikovurdering opdateret"});
+    const ja=[],nej=[],T={};form.querySelectorAll("[data-rk]:checked").forEach(c=>{if(c.value==="ja")ja.push(c.dataset.rk);else if(c.value==="nej")nej.push(c.dataset.rk)});
+    form.querySelectorAll("[data-rkt]").forEach(i=>{const v=i.value.trim();if(v&&ja.includes(i.dataset.rkt))T[i.dataset.rkt]=v});
+    d.risiko=ja;d.risikoNej=nej;d.risikoT=T;d.vaern=[...form.querySelectorAll("[data-vaern]:checked")].map(c=>c.dataset.vaern);d.vaernAndet=($("rk-vandet")||{}).value?.trim()||""; d.risikoAf="Udfyldt af "+ME+" "+NOW.slice(0,10).replace(/-/g,".").replace(/^(\d+)\.(\d+)\.\d+$/,"$1/$2"); d.log.unshift({tid:NOW,af:ME,txt:"Risikovurdering opdateret"});
   } else {
     const b=BOXES[key]; const ændr=[];
     b.f.forEach(([k,l])=>{const el=$("e-"+k);if(!el)return;const nyV=el.value.trim(),gl=get(s,k);if(nyV!==String(gl)){put(s,k,nyV);ændr.push(l)}});
@@ -2723,6 +2766,8 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closes
   if(t.id==="pf-tvalg"){const eg=t.value==="__egen";$("pf-thl").classList.toggle("skjul",!eg);if(eg)$("pf-thvad").focus();const x=TILLAEG.find(x=>x.navn===t.value);if(x){$("pf-tk").value=fmtN(x.kost);$("pf-ts").value=fmtN(x.salg)}}
   if(t.id==="pf-pris"&&t.value.startsWith("egen:")){const x=MATERIALER.find(x=>"egen:"+x.navn===t.value);if(x){$("pf-navn").value=x.navn;$("pf-kost").value=fmtN(x.kost);$("pf-salg").value=fmtN(x.salg)}return}
   if(t.id==="pf-pris"&&t.value){const x=PRISER[t.value];if(x){if(!$("pf-navn").value)$("pf-navn").value=x[1];$("pf-salg").value=fmtN(x[3])}}});
+document.addEventListener("change",e=>{const r=e.target.closest&&e.target.closest("[data-rk]");if(!r)return;const t=r.closest("li").querySelector(".rk-t");if(t){t.classList.toggle("skjul",r.value!=="ja");if(r.value==="ja")t.focus()}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="riskpdf"]');if(!b)return;risikoPdf().catch(x=>{console.warn(x);toast("PDF kunne ikke laves.")})});
 document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="matlny")return;e.preventDefault();e.stopImmediatePropagation();const v=f.elements.navn.value.trim(),en=f.elements.enhed.value.trim();if(!v)return;if(MATERIALER.some(x=>x.navn.toLowerCase()===v.toLowerCase())){toast(v+" findes allerede.");return}MATERIALER.push({navn:v,enhed:en,kost:0,salg:0});rerender();toast(v+" er tilføjet. Skriv kost- og salgspris.");const n=document.querySelector(`[data-matlpris="${MATERIALER.length-1}~kost"]`);if(n){n.focus();n.select()}},true);
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-matlpris]");if(!t)return;const [i,k]=t.dataset.matlpris.split("~"),x=MATERIALER[+i];if(!x)return;x[k]=Math.max(0,pNum(t.value)||0);t.value=fmtN(x[k]);toast("Prisen er gemt.")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-matlslet]");if(!b)return;const i=+b.dataset.matlslet;if(ui.mlDel!==i){ui.mlDel=i;rerender();return}ui.mlDel=null;const x=MATERIALER.splice(i,1)[0];rerender();if(x)toast(x.navn+" er fjernet. Poster der allerede bruger det, beholder det.")});
