@@ -987,6 +987,7 @@ function matLinjer(nr){const l=[];
   MAT.filter(x=>x.ud&&x.ud.sag===nr).forEach(x=>{const n=arbDage(x.ud.dato,TODAY);l.push({x,n,kost:matPris(x,"kost"),salg:matPris(x,"salg")})});
   MRETUR.filter(r=>r.sag===nr).forEach(r=>{const m=MAT.find(x=>x.nr===r.nr)||{},n=arbDage(r.ud,r.ind);l.push({r,n,kost:r.kost!=null?matPris(r,"kost"):matPris(m,"kost"),salg:r.salg!=null?matPris(r,"salg"):matPris(m,"salg")})});return l}
 function matOko(nr){return matLinjer(nr).reduce((a,o)=>({kost:a.kost+o.kost*o.n,burde:a.burde+(o.salg||o.kost)*o.n}),{kost:0,burde:0})}
+const retAfHTML=r=>r.retAf?`<small class="sm-blk">bekræftet af ${esc(r.retAf)}${r.retTid?" · "+esc(r.retTid.slice(0,10))+" kl. "+esc(r.retTid.slice(11)):""}</small>`:"";
 const krDag=v=>v?(Math.round(v*100)/100).toLocaleString("da-DK")+" kr./dag":"";
 const MAT=[];const MRETUR=[];
 (function(){
@@ -1011,9 +1012,9 @@ const MAT=[];const MRETUR=[];
  add("IS-02","Industristøvsuger","Industristøvsuger, H-klasse");
  add("SM-01","Slibemaskine","Gulvslibemaskine",u("Emil T.","2026-0124-02","Stue","2026-11-10"));
  add("GE-01","Generator","Generator 5 kVA");
- MRETUR.push({nr:"RS-03",model:"Rullestillads 6 m",af:"Ali R.",sag:"2026-0118",ud:"2026-10-20",ind:"2026-11-04"});
- MRETUR.push({nr:"IS-02",model:"Industristøvsuger, H-klasse",af:"Sara K.",sag:"2026-0118",ud:"2026-10-18",ind:"2026-10-31"});
- MRETUR.unshift({nr:"GE-01",model:"Generator 5 kVA",af:"Jonas P.",sag:"2026-0131",ud:"2026-11-01",ind:"2026-11-10"});
+ MRETUR.push({nr:"RS-03",model:"Rullestillads 6 m",af:"Ali R.",sag:"2026-0118",ud:"2026-10-20",ind:"2026-11-04",retAf:"Mr. Kanstrup",retTid:"04-11-2026 15:20"});
+ MRETUR.push({nr:"IS-02",model:"Industristøvsuger, H-klasse",af:"Sara K.",sag:"2026-0118",ud:"2026-10-18",ind:"2026-10-31",retAf:"Mr. Kanstrup",retTid:"31-10-2026 15:20"});
+ MRETUR.unshift({nr:"GE-01",model:"Generator 5 kVA",af:"Jonas P.",sag:"2026-0131",ud:"2026-11-01",ind:"2026-11-10",retAf:"Mr. Kanstrup",retTid:"10-11-2026 15:20"});
 })();
 sager.forEach(sync);
 const matPaa=nr=>MAT.filter(x=>x.ud&&x.ud.sag===nr);
@@ -1022,7 +1023,7 @@ function matSagHTML(s){
   let h=ui.nyUdl?udlForm(s.nr):"";
   const kc=(x,n)=>{const k=matPris(x,"kost");return `<td class="r num">${k?kr(k*n):"–"}${k?`<small class="sm-blk">${krDag(k)}</small>`:`<small class="sm-blk">ingen kostpris</small>`}</td>`};
   h+=paa.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th class="r">Arbejdsdage</th><th class="r">Kostpris</th><th></th></tr></thead><tbody>${paa.map(x=>{const n=arbDage(x.ud.dato,TODAY);return `<tr><td class="num">${x.nr}</td><td>${esc(x.model)}</td><td>${esc(x.ud.af)}</td><td>${kort(x.ud.dato)}</td><td class="r num">${n}</td>${kc(x,n)}<td class="r"><button class="link" data-retur="${x.nr}">Leveret tilbage</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen lige nu.</p>`;
-  if(ret.length)h+=`<div class="tw"><table><thead><tr><th>Leveret tilbage</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th><th class="r">Kostpris</th></tr></thead><tbody>${ret.map(r=>{const n=arbDage(r.ud,r.ind),m=r.kost!=null?r:(MAT.find(x=>x.nr===r.nr)||{});return `<tr class="mret"><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td class="r num">${n}</td>${kc(m,n)}</tr>`}).join("")}</tbody></table></div>`;
+  if(ret.length)h+=`<div class="tw"><table><thead><tr><th>Leveret tilbage</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Arbejdsdage</th><th class="r">Kostpris</th></tr></thead><tbody>${ret.map(r=>{const n=arbDage(r.ud,r.ind),m=r.kost!=null?r:(MAT.find(x=>x.nr===r.nr)||{});return `<tr class="mret"><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}${retAfHTML(r)}</td><td class="r num">${n}</td>${kc(m,n)}</tr>`}).join("")}</tbody></table></div>`;
   const mo=matOko(s.nr);if(mo.kost)h+=`<p class="mat-sum">Materiel i alt <b class="num">${kr(mo.kost)}</b> <span>tæller med i Udgifter og i Burde sælges for under Økonomi${mo.burde!==mo.kost?` (salgspris ${kr(mo.burde)})`:""}.</span></p>`;
   return h;
 }
@@ -1046,8 +1047,8 @@ function matUdlaan(){
 }
 function matRetur(nr){
   const x=MAT.find(m=>m.nr===nr); if(!x||!x.ud)return;
-  MRETUR.unshift({nr:x.nr,model:x.model,af:x.ud.af,sag:x.ud.sag,ud:x.ud.dato,ind:TODAY,kost:matPris(x,"kost"),salg:matPris(x,"salg")});
-  if(x.ud.sag&&find(x.ud.sag))D(find(x.ud.sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel leveret tilbage: "+x.nr+" ("+x.model+")"});
+  MRETUR.unshift({nr:x.nr,model:x.model,af:x.ud.af,sag:x.ud.sag,ud:x.ud.dato,ind:TODAY,kost:matPris(x,"kost"),salg:matPris(x,"salg"),retAf:ME,retTid:NOW});
+  if(x.ud.sag&&find(x.ud.sag))D(find(x.ud.sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel leveret tilbage: "+x.nr+" ("+x.model+"), bekræftet af "+ME});
   x.ud=null;ui.retur=null;rerender();toast(nr+" er registreret som leveret tilbage.");
 }
 function matFiltrer(){
@@ -1097,7 +1098,7 @@ function vMateriel(){
     <div id="mliste"></div>
   </section>
   <section class="box"><div class="box-h"><h2>Seneste returneringer</h2></div>
-    ${MRETUR.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th>Leveret tilbage</th></tr></thead><tbody>${MRETUR.slice(0,8).map(r=>`<tr><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${r.sag?`<button class="link" data-sag="${r.sag}">${r.sag}</button>`:"–"}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet er leveret tilbage endnu.</p>`}
+    ${MRETUR.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Sag</th><th>Udlånt</th><th>Leveret tilbage</th><th>Bekræftet af</th></tr></thead><tbody>${MRETUR.slice(0,8).map(r=>`<tr><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${r.sag?`<button class="link" data-sag="${r.sag}">${r.sag}</button>`:"–"}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td>${r.retAf?esc(r.retAf)+(r.retTid?`<br><small>${esc(r.retTid.slice(0,10))} kl. ${esc(r.retTid.slice(11))}</small>`:""):"–"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet er leveret tilbage endnu.</p>`}
   </section>
   <p class="foot">Eksempeldata. Numre, navne og datoer er ikke rigtige. Standardudstyret i bilerne er ikke med her.</p>`;
 }
