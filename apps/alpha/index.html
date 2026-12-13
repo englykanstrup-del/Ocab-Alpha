@@ -291,6 +291,7 @@ td small{color:var(--muted);font-size:13px}
 .galgrp h3{margin:0;padding:14px 16px 0;font-family:var(--head);font-size:17px;font-weight:600}
 .galgrp h4{margin:0;padding:10px 16px 0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .galgrp .gal{padding-top:8px}
+.scr-ret{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.scr-ret input,.scr-ret select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:inherit;font-size:14.5px;color:var(--fg);background:var(--surface);min-width:0}.scr-ret input{font-weight:600}
 .scr-top{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;font-size:14px}
 .scr-top select{border:1px solid var(--line);border-radius:4px;padding:5px 8px;background:var(--surface)}
 .scr-top label{display:flex;gap:6px;align-items:center}
@@ -1305,7 +1306,7 @@ function timerHTML(d){
 function friHTML(sc){
   const r=beregnScr(sc), fri=sc.fri||(sc.fri=[]);
   const fmt=v=>v===""||v==null?"":(+v).toLocaleString("da-DK",{maximumFractionDigits:2});
-  return `<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span></div>
+  return `<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><label class="scr-ret">Navn<input id="scr-ret-navn" value="${esc(sc.navn)}"></label>${sc.model===FRI?`<span class="sub">Model: ${esc(sc.model)}</span>`:`<label class="scr-ret">Model<select id="scr-ret-model">${MODELLER.filter(m=>m!==FRI).map(m=>`<option ${m===sc.model?"selected":""}>${esc(m)}</option>`).join("")}</select></label>`}</div>
     <p class="obs">Opret dine egne kasser, fx "Nedrivning" eller "Udtørring", og skriv beløbene ind selv. Beløb er ekskl. moms.</p>
     ${fri.map((k,ki)=>`<div class="frik"><div class="frik-h"><input class="frik-n" data-frik="${ki}" value="${esc(k.navn)}" aria-label="Navn på kasse"><span class="num">${kr(friSum(k))}</span><button class="link" data-frikdel="${ki}">${ui.frikDel===ki?"Bekræft sletning":"Slet kasse"}</button></div>
       <div class="tw"><table><thead><tr><th>Beskrivelse</th><th class="r">Beløb</th><th></th></tr></thead><tbody>${k.linjer.map((l,li)=>`<tr><td><input class="fri-t" data-fri="${ki}.${li}.tekst" value="${esc(l.tekst)}" placeholder="Hvad dækker beløbet" aria-label="Beskrivelse"></td><td class="r"><input class="qty fri-b ${l.belob!==""?"has":""}" inputmode="decimal" data-fri="${ki}.${li}.belob" value="${fmt(l.belob)}" placeholder="0" aria-label="Beløb"></td><td class="r"><button class="link" data-fridel="${ki}.${li}">Fjern</button></td></tr>`).join("")}</tbody></table></div>
@@ -1316,13 +1317,13 @@ function friHTML(sc){
 }
 function screeningBox(s,b,dg){
   const d=D(s), open=ui.scrOpen;
-  const list=d.screeninger.map((sc,i)=>{const r=beregnScr(sc);return `<li class="scr-row ${open===i?"on":""}"><span><b>${esc(sc.navn)}</b><small>${esc(sc.model)}</small></span><span class="num">${kr(r.total)}</span><span class="actions"><button class="link" data-scropen="${i}">${open===i?"Luk":"Åbn"}</button><button class="link" data-scrdel="${i}">Slet</button></span></li>`}).join("");
+  const list=d.screeninger.map((sc,i)=>{const r=beregnScr(sc);return `<li class="scr-row ${open===i?"on":""}"><span><b>${esc(sc.navn)}</b><small>${esc(sc.model)}</small></span><span class="num">${kr(r.total)}</span><span class="actions"><button class="link" data-scropen="${i}">${open===i?"Luk":"Ret"}</button><button class="link" data-scrdel="${i}">Slet</button></span></li>`}).join("");
   let body="";
   if(open!=null&&d.screeninger[open]&&d.screeninger[open].model===FRI)body=friHTML(d.screeninger[open]);
   else if(open!=null&&d.screeninger[open]){
     const sc=d.screeninger[open], rab=rabat(sc), r=beregnScr(sc);
     const row=([k,n,e,p])=>{const q=sc.scr[k]||"";return `<tr><td class="n">${n}</td><td>${e}</td><td class="r num">${kr2(p*rab)}</td><td class="r"><input class="qty ${q?"has":""}" inputmode="decimal" data-scr="${k}" value="${q}" aria-label="Antal ${esc(n)}"></td><td class="r num" id="sb-${k}">${q?kr(q*p*rab):"–"}</td></tr>`};
-    body=`<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span></div>
+    body=`<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><label class="scr-ret">Navn<input id="scr-ret-navn" value="${esc(sc.navn)}"></label>${sc.model===FRI?`<span class="sub">Model: ${esc(sc.model)}</span>`:`<label class="scr-ret">Model<select id="scr-ret-model">${MODELLER.filter(m=>m!==FRI).map(m=>`<option ${m===sc.model?"selected":""}>${esc(m)}</option>`).join("")}</select></label>`}</div>
       <p class="obs">Tryk på et emne for at folde det ud og tast antal. Når du lukker et emne, står de valgte ydelser under det.</p>
       <div class="emner">${SCR.map(([t,l],bi)=>{const v=blkInfo(sc,l,rab);const op=ui.blk[t]!=null?ui.blk[t]:v.n>0;return `<div class="emne-w"><details class="emne" data-blk="${esc(t)}" ${op?"open":""}><summary><span class="et">${emneNavn(t)}</span><span class="ev" id="bv-${bi}">${v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt"}</span></summary><div class="tw"><table><thead><tr><th>Ydelse</th><th>Enhed</th><th class="r">Pris</th><th class="r">Antal</th><th class="r">Beløb</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table></div></details><ul class="valgt" id="vl-${bi}">${valgtHTML(sc,l,rab)}</ul></div>`}).join("")}</div>
       <div class="scr-sum"><dl><dt>Ydelser</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Små materialer (10 % af sanitørtimer)</dt><dd id="ss-s">${kr(r.smaa)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div></div>`;
@@ -1575,6 +1576,10 @@ function syncFri(){const s=curSag();sync(s);const y=scrollY;rerender();scrollTo(
 document.addEventListener("change",e=>{const t=e.target;
   const fi=t.closest("[data-fri]");if(fi){const [k,l,f]=fi.dataset.fri.split(".");const sc=D(curSag()).screeninger[ui.scrOpen];const L=sc.fri[+k].linjer[+l];if(f==="belob"){const n=parseFloat(fi.value.replace(/\./g,"").replace(",","."));L.belob=isNaN(n)?"":n}else L.tekst=fi.value;if(f==="belob")syncFri();return}
   const fk=t.closest("[data-frik]");if(fk){const sc=D(curSag()).screeninger[ui.scrOpen];sc.fri[+fk.dataset.frik].navn=fk.value.trim()||"Kasse";syncFri();return}
+  if(t.id==="scr-ret-navn"||t.id==="scr-ret-model"){const s=curSag(),sc=D(s).screeninger[ui.scrOpen];if(!sc)return;
+    if(t.id==="scr-ret-navn"){const n=t.value.trim();if(!n){t.value=sc.navn;return}if(n!==sc.navn){D(s).log.unshift({tid:NOW,af:ME,txt:"Master omdøbt: "+sc.navn+" → "+n});sc.navn=n}}
+    else if(t.value!==sc.model){D(s).log.unshift({tid:NOW,af:ME,txt:"Master "+sc.navn+": model ændret til "+t.value});sc.model=t.value}
+    const y=scrollY;rerender();scrollTo(0,y);return}
   if(t.id==="mange"){const sc=D(curSag()).screeninger[ui.scrOpen];if(sc){sc.mange=t.checked;opdaterScreening()}return}
   const c=t.closest("[data-rap]");if(c){const d=D(curSag());d.billeder[+c.dataset.rap][3]=c.checked?1:0;const l=$("blead");if(l)l.textContent=d.billeder.length+" billeder · "+d.billeder.filter(b=>b[3]).length+" med i rapport";return}
   const fu=t.closest("[data-fugt]");if(fu){const d=D(curSag()),[i,k,x]=fu.dataset.fugt.split("."),p=d.fugt[+i],v=fu.value.trim();
