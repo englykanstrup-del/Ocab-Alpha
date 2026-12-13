@@ -1239,7 +1239,7 @@ function miljoBox(s){
 function vKort(nr){
   const s=find(nr), d=D(s), b=BS(s), p=faerdig(b), f=frister(b), ah=affHoejest(b), m=b.miljo, h=s.parent?find(s.parent):s;
   const kv=(l,v)=>`<div><dt>${l}</dt><dd>${v||"–"}</dd></div>`;
-  return `<button class="back noprint" data-route="sag-${s.nr}">‹ Sag ${s.nr}</button>
+  return `<button class="back noprint" data-route="sag-${s.nr}">‹ Tilbage</button>
   <div class="head noprint"><div><h1>Lejlighedskort</h1><p class="lead">Udkast. Sådan kan kortet se ud, når det sendes til bygherre eller taksator.</p></div>
    <div class="actions"><button class="btn pri" data-act="print">Udskriv / gem som PDF</button><button class="btn" data-later>Send som sagsmail</button></div></div>
   <article class="a4">
@@ -1373,7 +1373,7 @@ function vBilleder(nr){
   const vis=d.billeder.map((b,i)=>[b,i]).filter(([b])=>(ui.rum==="Alle"||b[0]===ui.rum)&&(ui.bkat==="Alle"||b[1]===ui.bkat));
   const rumVis=ui.rum==="Alle"?d.rum:[ui.rum];
   return `
-  <button class="back" data-route="sag-${s.nr}">‹ Sag ${s.nr}, ${esc(s.adr)}</button>
+  <button class="back" data-route="sag-${s.nr}">‹ Tilbage</button>
   <div class="head"><div><h1>Billeder</h1><p class="lead" id="blead">${d.billeder.length} billeder · ${d.billeder.filter(b=>b[3]).length} med i rapport</p></div>
     </div></div>
   <section class="box">
@@ -1748,7 +1748,7 @@ function vRapport(){
   const hint=miljoTekst(R), sum=k=>R.rum.reduce((a,u)=>a+tal(u[k]),0);
   const fotos=d.billeder.filter(b=>b[4]||!SERVER);
   const typer=[...new Set([...SKADER,...R.skadetyper])];
-  return `<button class="back" data-route="sag-${s.nr}">‹ Sag ${s.nr}, ${esc(s.adr)}</button>
+  return `<button class="back" data-route="sag-${s.nr}">‹ Tilbage</button>
   <div class="head"><div><h1>Besigtigelsesrapport</h1><p class="lead">${esc(R.status)} · oprettet ${esc(String(R.oprettet).slice(0,10))} af ${esc(R.af)}. Alt gemmes automatisk.</p><p class="lead" id="pdfst" aria-live="polite" style="margin-top:4px"></p></div>
     <div class="actions"><button class="btn pri" data-act="lavpdf">Hent PDF</button>${ui.pdfFor===R.id&&ui.pdfUrl?`<a class="btn" href="${ui.pdfUrl}" target="_blank" rel="noopener" download="${esc(ui.pdfNavn)}">Åbn PDF</a>`:""}${R.status!=="Sendt"?`<button class="btn" data-act="rapsendt">Markér som sendt</button>`:`<button class="btn" data-act="rapkladde">Åbn igen</button>`}</div></div>
   ${sek("sag","Sag og besigtigelse",`<div class="form">
