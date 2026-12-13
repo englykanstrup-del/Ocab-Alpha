@@ -16,6 +16,7 @@ import { nyKode, tjekKodeFraMail, sendtFornylig, skjulMail, KODE_MIN, MAKS_MAILS
 import { lavMailSender, type SendMail } from "./auth/mail.ts";
 import { alphaApi } from "./api.ts";
 import { billedApi } from "./billeder.ts";
+import { dokumentApi } from "./dokumenter.ts";
 import { lavLager, type Lager } from "./lager.ts";
 import { nySession, hentSession, sletSession, type Bruger, MAKS_DAGE } from "./auth/session.ts";
 
@@ -352,7 +353,9 @@ export async function byggApp(ind: Indstillinger) {
   });
 
   alphaApi(app, db, kraevLogin);
-  billedApi(app, db, ind.lager ?? lavLager(process.env, db), kraevLogin);
+  const lager = ind.lager ?? lavLager(process.env, db);
+  billedApi(app, db, lager, kraevLogin);
+  dokumentApi(app, db, lager, kraevLogin);
 
   app.get("/api/mig", { preHandler: kraevLogin }, async (req) => {
     const { id, navn, rolle, email } = req.bruger!;

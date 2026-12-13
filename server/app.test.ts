@@ -318,3 +318,38 @@ test("billeder kan kun uploades som JPEG og hentes efter login", async () => {
   assert.equal(rows[0].n, 0, "filerne er slettet");
   await nulstil();
 });
+
+test("dokumenter: kun PDF/Office, ingen billeder, kræver login", async () => {
+  const c = cookie(await logInd(), "__Host-ocab_session");
+  const H2 = { cookie: c, "sec-fetch-site": "same-origin" };
+  const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(3000, 32)]);
+  const docx = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(500, 1)]);
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(500, 7)]);
+  const op = (navn: string, payload: Buffer, h: Record<string, string> = H2, nr = "2026-0001") =>
+    app.inject({ method: "POST", url: `/api/sager/${nr}/dokumenter?navn=${encodeURIComponent(navn)}`, headers: { ...h, "content-type": "application/octet-stream" }, payload });
+
+  assert.equal((await op("a.pdf", pdf, { "sec-fetch-site": "same-origin" })).statusCode, 401);
+  assert.equal((await op("foto.jpg", jpeg)).statusCode, 415, "billeder afvises");
+  assert.equal((await op("falsk.pdf", jpeg)).statusCode, 415, "indholdet skal passe til navnet");
+  assert.equal((await op("x.html", Buffer.from("<html><script>alert(1)</script>"))).statusCode, 415);
+  assert.equal((await op("a.pdf", pdf, H2, "2026-0999")).statusCode, 404);
+  const ny = await op("../../Analyse æ.pdf", pdf);
+  assert.equal(ny.statusCode, 201);
+  const { id, navn } = ny.json();
+  assert.equal(navn, "Analyse æ.pdf", "stien er fjernet");
+  assert.equal((await op("Tilbud.docx", docx)).statusCode, 201);
+
+  assert.equal((await app.inject({ url: `/api/dokumenter/${id}` })).statusCode, 401, "kræver login");
+  const hent = await app.inject({ url: `/api/dokumenter/${id}`, headers: { cookie: c } });
+  assert.equal(hent.statusCode, 200);
+  assert.equal(hent.headers["content-type"], "application/pdf");
+  assert.match(String(hent.headers["content-disposition"]), /^inline; filename="Analyse _.pdf"; filename\*=UTF-8''Analyse%20%C3%A6\.pdf$/);
+  assert.equal(hent.headers["x-content-type-options"], "nosniff");
+  assert.equal(hent.rawPayload.length, pdf.length);
+
+  const del = await app.inject({ method: "DELETE", url: `/api/dokumenter/${id}`, headers: H2 });
+  assert.equal(del.statusCode, 200);
+  assert.equal((await app.inject({ url: `/api/dokumenter/${id}`, headers: { cookie: c } })).statusCode, 404);
+  await db.query("DELETE FROM fil; DELETE FROM billede_fil;");
+  await nulstil();
+});
