@@ -511,6 +511,19 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .aff-far{background:#f8dfdb !important;border-color:#dc9a91 !important;color:#962c22}
 .affbadge{display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid;font-weight:600;font-size:13px}
 @media (max-width:1000px){.ek-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+/* Ekstraarbejde, punkt 4 */
+.ek-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ek-gk{margin-top:8px}
+.ek-tf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 80px auto;gap:8px}
+.ek-bl{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.ek-bt{width:110px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.ek-bt .thumb,.ek-bv .thumb{width:110px}
+.ek-bv{border:0;padding:0;background:none;cursor:pointer;width:110px}
+.ek-bv:hover .thumb{outline:2px solid var(--navy);outline-offset:-2px}
+.ek-up{cursor:pointer}
+.ek-p{margin:8px 0 0}
+@media (max-width:760px){.ek-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ek-tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:460px){.ek-g{grid-template-columns:minmax(0,1fr)}}
 /* Runde 12 */
 .muted{color:var(--muted)}
 .miljo-ja{color:#962c22;font-weight:600}
@@ -1245,6 +1258,7 @@ async function uploadBilleder(filer,rum,kat,o={}){
   if(o.facade&&ny.length){const R=curRap();if(R)R.facade=bkey(ny[0])}
   const y=scrollY;rerender();scrollTo(0,y);
   const e2=$(o.st||"upst");if(e2)e2.textContent=(ok?ok+" billede"+(ok>1?"r er":" er")+" gemt i "+rum+(o.rapport?" og sat med i rapporten":"")+". ":"")+(fejl?fejl+" kunne ikke læses eller gemmes.":"");
+  if(o.efter&&ny.length)o.efter(ny);
 }
 document.addEventListener("change",e=>{const mp=e.target.closest&&e.target.closest("[data-matpris]");if(!mp)return;const [nr,k]=mp.dataset.matpris.split("~"),x=MAT.find(m=>m.nr===nr);if(!x)return;
   const v=mp.value.replace(/\./g,"").replace(",",".").trim(),n=parseFloat(v);x[k]=v===""||isNaN(n)||n<0?"":n;mp.value=x[k]===""?"":String(x[k]).replace(".",",");sager.forEach(sync);toast((k==="kost"?"Kostpris":"Salgspris")+" for "+nr+" er gemt.")});
@@ -1254,6 +1268,8 @@ document.addEventListener("change",e=>{const t=e.target;
     if(m==="facade"){uploadBilleder(f,"Facade","Oversigt",{rapport:false,facade:true,st:"rst-facade"});return}
     if(m==="rum"){const n=(R.rum[+i].navn||"").trim();if(!n){toast("Skriv rummets navn først.");return}uploadBilleder(f,n,"Skade",{rapport:true,st:"rst-rum-"+i});return}
     uploadBilleder(f,$("rf-rum").value,$("rf-kat").value,{rapport:true,st:"rst-foto"});return}
+  if(t.dataset&&t.dataset.ekfil!==undefined){const f=[...t.files];t.value="";if(!f.length)return;const i=+t.dataset.ekfil,e=ekMig(BS(curSag()).ekstra[i]);
+    uploadBilleder(f,e.rum||"Uden rum","Skade",{st:"ekst-"+i,efter:ny=>{ny.forEach(b=>{const k=bkey(b);if(!e.bill.includes(k))e.bill.push(k)});const y=scrollY;rerender();scrollTo(0,y);const st=$("ekst-"+i);if(st)st.textContent=ny.length+" billede"+(ny.length>1?"r er":" er")+" vedhæftet og gemt under Billeder"+(e.rum?" i "+e.rum:"")+"."}});return}
   if(t.id==="up-rum"){ui.upRum=t.value;return} if(t.id==="up-kat"){ui.upKat=t.value;return}
   if(t.dataset&&t.dataset.btxt!==undefined){D(curSag()).billeder[+t.dataset.btxt][2]=t.value.trim();return}
   if(t.dataset&&t.dataset.bkatny!==undefined){D(curSag()).billeder[+t.dataset.bkatny][1]=t.value;rerender();return}
@@ -1384,26 +1400,54 @@ function undersagBox(s){
   ${opgListe(u)}
   <div class="bs-oko"><span>Ekstraarbejde: ${ekstra.length} i alt${afv.length?` · <b class="low">${afv.length} afventer godkendelse</b>`:""}</span></div></section>`;
 }
-function ekKort(s,e,i){
-  const aos=D(s).ao, reg=e.ao&&AOREG[e.ao];
-  const mat=e.mat||[], mb=e.matb||(mat.length?"Ja":"Nej");
+function ekMig(e){if(!e.tim){const t=+e.timer||0;e.tim=t?[["","san",t]]:[]}if(!e.bill)e.bill=[];if(!e.mat)e.mat=[];e.timer=e.tim.reduce((a,x)=>a+(+x[2]||0),0);return e}
+const EKHV=["Mail","Telefon","Mundtligt","SMS"];
+const ekGodk=e=>e.st==="Godkendt"||e.st==="Faktureret";
+function ekKort(s,e,i){ekMig(e);
+  const d=D(s),aos=d.ao,reg=e.ao&&AOREG[e.ao],mat=e.mat,mb=e.matb||(mat.length?"Ja":"Nej"),fn=k=>(PFAG.find(x=>x[0]===k)||PFAG[0])[1];
+  const rumL=[...new Set([...(d.rum||[]),e.rum].filter(Boolean))],afg=e.st!=="Afventer godkendelse",afv=e.st==="Afvist";
+  const ikkeP=ekGodk(e)&&(e.tim.some(x=>!x[3])||mat.some(x=>!x[3]));
+  const bl=e.bill.map(k=>{const bi=d.billeder.findIndex(b=>bkey(b)===k);return bi<0?"":`<div class="ek-bt">${thumb(d.billeder[bi],bi,"",d.billeder[bi][0])}<button class="link" data-ekbdel="${i}~${esc(k)}">Fjern</button></div>`}).join("");
+  const valg=ui.ekBill===i?d.billeder.map((b,bi)=>[b,bi]).filter(([b])=>!e.bill.includes(bkey(b))&&(!e.rum||b[0]===e.rum)):null;
   return `<div class="ek">
    <div class="ek-h"><b>${esc(e.besk)}</b><span class="sub">Oprettet ${e.dato||"–"}</span><select data-ek="${i}.st" aria-label="Status">${EKST.map(x=>`<option ${x===e.st?"selected":""}>${x}</option>`).join("")}</select></div>
    <div class="ek-g">
+    <label>Rum<select data-ek="${i}.rum"><option value="">Intet rum valgt</option>${rumL.map(r=>`<option ${r===e.rum?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
     ${AO_AKTIV?`<label>Arbejdsordre<select data-ek="${i}.ao"><option value="">Ingen</option>${aos.map(a=>`<option value="${a[0]}" ${a[0]===e.ao?"selected":""}>${a[0]} · ${esc(a[1])}</option>`).join("")}</select></label>`:""}
-    <label>Timer brugt<span class="ek-t"><input data-ek="${i}.timer" inputmode="decimal" value="${e.timer===""||e.timer==null?"":String(e.timer).replace(".",",")}" placeholder="0">${reg&&+e.timer===reg.timer?`<small>fra ${e.ao}</small>`:""}</span></label>
     ${AO_AKTIV?`<label>Udført iht. arbejdsordren<select data-ek="${i}.iht">${["Ikke vurderet","Ja","Nej, se bemærkning"].map(x=>`<option ${x===e.iht?"selected":""}>${x}</option>`).join("")}</select></label>`:""}
     <label>Materialer brugt<select data-ek="${i}.matb">${["Ja","Nej"].map(x=>`<option ${x===mb?"selected":""}>${x}</option>`).join("")}</select></label>
-    <label>Godkendt af<input data-ek="${i}.godk" value="${esc(e.godk)}" placeholder="Navn"></label>
+   </div>
+   ${afg?`<div class="ek-g ek-gk">
+    <label>${afv?"Afvist af":"Godkendt af"}<input data-ek="${i}.godk" value="${esc(e.godk||"")}" placeholder="Navn, fx kontaktperson hos forsikringen"></label>
+    <label>Dato<input type="date" data-ek="${i}.gdato" value="${esc(e.gdato||"")}"></label>
+    <label>Hvordan<select data-ek="${i}.ghv"><option value="">Vælg</option>${EKHV.map(x=>`<option ${x===e.ghv?"selected":""}>${x}</option>`).join("")}</select></label>
+   </div>`:""}
+   <div class="ek-m"><div class="ek-mh"><span>Timer${e.timer?" · "+fmtN(e.timer)+" i alt":""}</span></div>
+    ${e.tim.length?`<ul>${e.tim.map((x,k)=>`<li><span>${fmtN(x[2])} t · ${esc(x[0]||"Ikke angivet")}</span><small>${fn(x[1])}${x[3]?" · i Sagsposter":""}</small><button class="link" data-ektdel="${i}.${k}">Fjern</button></li>`).join("")}</ul>`:`<p class="empty" style="padding:4px 0 8px">Ingen timer endnu.</p>`}
+    <form class="ek-tf" data-ektim="${i}"><input placeholder="Medarbejder" aria-label="Medarbejder" list="ek-folk" autocomplete="off"><select aria-label="Faggruppe">${PFAG.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><input inputmode="decimal" placeholder="Timer" aria-label="Timer"><button class="btn sm" type="submit">Tilføj</button></form>
    </div>
    ${mb==="Nej"?"":`<div class="ek-m"><div class="ek-mh"><span>Materialer</span>${reg&&AO_AKTIV?`<button class="link" data-ekhent="${i}">Hent fra ${e.ao}</button>`:""}</div>
-    ${mat.length?`<ul>${mat.map((m,k)=>`<li><span>${String(m[1]).replace(".",",")} × ${esc(m[0])}</span><small>${m[2]==="ao"?"fra arbejdsordre":"tastet selv"}</small><button class="link" data-ekmdel="${i}.${k}">Fjern</button></li>`).join("")}</ul>`:`<p class="empty" style="padding:4px 0 8px">Ingen materialer endnu.</p>`}
-    <form class="ek-mf" data-ekmat="${i}"><input placeholder="Materiale" aria-label="Materiale"><input inputmode="decimal" placeholder="Antal" aria-label="Antal"><button class="btn sm" type="submit">Tilføj</button></form>
+    ${mat.length?`<ul>${mat.map((m,k)=>`<li><span>${fmtN(m[1])} × ${esc(m[0])}</span><small>${m[2]==="ao"?"fra arbejdsordre":"tastet selv"}${m[3]?" · i Sagsposter":""}</small><button class="link" data-ekmdel="${i}.${k}">Fjern</button></li>`).join("")}</ul>`:`<p class="empty" style="padding:4px 0 8px">Ingen materialer endnu.</p>`}
+    <form class="ek-mf" data-ekmat="${i}"><input placeholder="Materiale, vælg eller skriv" aria-label="Materiale" list="ek-mats" autocomplete="off"><input inputmode="decimal" placeholder="Antal" aria-label="Antal"><button class="btn sm" type="submit">Tilføj</button></form>
    </div>`}
+   <div class="ek-m"><div class="ek-mh"><span>Billeder${e.bill.length?" · "+e.bill.length:""}</span><span><button class="link" data-ekbv="${i}">${ui.ekBill===i?"Luk":"Vælg fra Billeder"}</button> · <label class="link ek-up">Tag eller upload billede<input type="file" accept="image/*" multiple data-ekfil="${i}" hidden></label></span></div>
+    ${bl?`<div class="ek-bl">${bl}</div>`:`<p class="empty" style="padding:4px 0 8px">Ingen billeder vedhæftet.</p>`}
+    ${valg?(valg.length?`<p class="sub" style="margin:6px 0 4px">Klik på et billede for at vedhæfte det${e.rum?" (viser billeder fra "+esc(e.rum)+")":""}.</p><div class="ek-bl">${valg.map(([b,bi])=>`<button class="ek-bv" data-ekbadd="${i}~${esc(bkey(b))}" type="button">${thumb(b,bi,"",b[0])}</button>`).join("")}</div>`:`<p class="empty" style="padding:4px 0 8px">Ingen billeder${e.rum?" i "+esc(e.rum):""} at vælge imellem.</p>`):""}
+    <p class="sub" id="ekst-${i}" style="margin:4px 0 0"></p>
+   </div>
+   ${e.postet?`<p class="sub ek-p">Timer og materialer er lagt i Sagsposter ${esc(e.postet.replace(/\.$/,""))}.</p>`:""}
+   ${ikkeP?`<p class="sub ek-p"><button class="link" data-ekpost="${i}">Læg timer og materialer i Sagsposter</button></p>`:""}
    ${e.iht&&e.iht.startsWith("Nej")?`<div class="ek-b"><input data-ek="${i}.bem" value="${esc(e.bem||"")}" placeholder="Hvad er udført anderledes end arbejdsordren?" aria-label="Bemærkning"></div>`:""}
   </div>`;
 }
-function hentAO(e){const r=AOREG[e.ao];if(!r)return;e.timer=r.timer;e.mat=(e.mat||[]).filter(m=>m[2]!=="ao").concat(r.mat.map(m=>[m[0],m[1],"ao"]))}
+/* Godkendt ekstraarbejde: timer og materialer lægges i Sagsposter (én gang pr. linje) */
+function postEkstra(s,e){ekMig(e);const d=D(s),meta=x=>Object.assign({iso:TODAY,af:ME,tid:NOW,ekstra:true,ek:e.besk},x);let n=0;
+  e.tim.forEach(x=>{if(x[3])return;const f=PFAG.find(p=>p[0]===x[1])||PFAG[0];
+    d.poster.Personale.push([IDAG(),x[0]||"Ikke angivet",f[1]+" – Ekstraarbejde: "+e.besk,+x[2]||0,TIMELON[f[0]]||0,(PRISER[f[0]]||[])[3]||0,meta({fag:f[0],ot:"Normal",note:"Ekstraarbejde: "+e.besk})]);x[3]=1;n++});
+  if((e.matb||"Ja")!=="Nej")e.mat.forEach(m=>{if(m[3])return;const x=MATERIALER.find(y=>y.navn.toLowerCase()===String(m[0]).toLowerCase()),mm={};if(x){mm.pris="egen:"+x.navn;if(x.enhed)mm.enhed=x.enhed}
+    d.poster.Materiale.push([IDAG(),m[0],"Ekstraarbejde: "+e.besk,+m[1]||0,x?+x.kost||0:0,x?+x.salg||0:0,meta(mm)]);m[3]=1;n++});
+  if(n){e.postet=IDAG();d.log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde lagt i Sagsposter: "+e.besk+" ("+n+" linje"+(n>1?"r":"")+")"});d.ny=false;sync(s)}return n}
+function hentAO(e){const r=AOREG[e.ao];if(!r)return;e.timer=r.timer;e.tim=[["","san",r.timer]];e.mat=(e.mat||[]).filter(m=>m[2]!=="ao").concat(r.mat.map(m=>[m[0],m[1],"ao"]))}
 /* Under-side pr. fund: tiltag og dokumentation for, at stedet er rent */
 function rensHTML(s,f,i){const r=f.rens||{},docs=r.dok||[],kv=D(s).diverse.dok.filter(x=>!docs.some(y=>y.id===x[4]&&y.navn===x[0]));
   return `<div class="rens"><h3>Afrensning: ${esc(f.stof)}${fHvor(f)?" · "+esc(fHvor(f)):""}</h3>
@@ -1450,7 +1494,7 @@ function vKort(nr){
    <h3>Miljøfarlige stoffer</h3>
    ${m.svar==="Ja"?`<ul class="a4-l">${m.fund.map(x=>`<li><b class="miljo-ja">${esc(x.stof)}</b> · ${esc(fHvor(x))}${x.kdok||x.kilde?" · "+esc([x.kdok,x.kilde].filter(Boolean).join(", ")):""}${erRent(x)?" · rent "+dk(x.rens.dato):""}</li>`).join("")}</ul>`:`<p>${m.svar==="Nej"?"Intet fundet.":"Ikke undersøgt."}</p>`}
    <h3>Ekstraarbejde</h3>
-   ${b.ekstra.length?`<ul class="a4-l">${b.ekstra.map(e=>`<li><b>${esc(e.besk)}</b> · ${e.st}${e.timer?` · ${String(e.timer).replace(".",",")} timer`:""}${e.mat&&e.mat.length?" · "+e.mat.map(x=>String(x[1]).replace(".",",")+" × "+esc(x[0])).join(", "):""}${e.godk?" · godkendt af "+esc(e.godk):""}</li>`).join("")}</ul>`:"<p>Intet ekstraarbejde.</p>"}
+   ${b.ekstra.length?`<ul class="a4-l">${b.ekstra.map(e=>(ekMig(e),`<li><b>${esc(e.besk)}</b>${e.rum?" ("+esc(e.rum)+")":""} · ${e.st}${e.timer?` · ${fmtN(e.timer)} timer`:""}${e.mat.length&&e.matb!=="Nej"?" · "+e.mat.map(x=>fmtN(x[1])+" × "+esc(x[0])).join(", "):""}${e.godk?" · "+(e.st==="Afvist"?"afvist":"godkendt")+" af "+esc(e.godk)+(e.gdato?" "+dk(e.gdato):"")+(e.ghv?" ("+e.ghv.toLowerCase()+")":""):""}${e.bill.length?" · "+e.bill.length+" billede"+(e.bill.length>1?"r":""):""}</li>`)).join("")}</ul>`:"<p>Intet ekstraarbejde.</p>"}
    <footer class="a4-f">Ocab ApS · Rugmarken 36, 3520 Farum · skade@ocab.dk · www.ocab.dk</footer>
   </article>`;
 }
@@ -1488,7 +1532,8 @@ function bsBox(s){
   <div class="bs-tjek"><label>VVS-tjek ${sel("vvs",["Ikke sat","Ja","Nej","Ingen tiltag"],b.vvs)}</label><label>EL-tjek ${sel("el",["Ikke sat","Ja","Nej","Ingen tiltag"],b.el)}</label><label>Afleveret ${dt("afl",b.afl)}</label><label>Modtaget af <input data-bs="modtaget" value="${esc(b.modtaget||"")}" placeholder="Fx beboer eller vicevært" maxlength="80"></label></div>
   </section>
   <section class="box" id="b-ekstra"><div class="box-h"><h2>Ekstraarbejde</h2><button class="link" data-act="nyEk">${ui.nyEk?"Luk":"Nyt ekstraarbejde"}</button></div>
-  ${ui.nyEk?`<form class="kform" id="ekform" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;border-top:0;border-bottom:1px solid var(--line2)"><input id="ek-b" placeholder="Beskriv ekstraarbejdet" aria-label="Beskrivelse">${AO_AKTIV?`<select id="ek-ao" aria-label="Arbejdsordre"><option value="">Ingen arbejdsordre</option>${D(s).ao.map(a=>`<option value="${a[0]}">${a[0]} · ${esc(a[1])}</option>`).join("")}</select>`:""}<button class="btn pri sm" type="submit">Tilføj</button></form>`:""}
+  <datalist id="ek-folk">${personNavne().map(n=>`<option value="${esc(n)}">`).join("")}</datalist><datalist id="ek-mats">${MATERIALER.map(x=>`<option value="${esc(x.navn)}">`).join("")}</datalist>
+  ${ui.nyEk?`<form class="kform" id="ekform" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)${AO_AKTIV?" minmax(0,1fr)":""} auto;border-top:0;border-bottom:1px solid var(--line2)"><input id="ek-b" placeholder="Beskriv ekstraarbejdet" aria-label="Beskrivelse"><select id="ek-rum" aria-label="Rum"><option value="">Intet rum valgt</option>${(D(s).rum||[]).map(r=>`<option>${esc(r)}</option>`).join("")}</select>${AO_AKTIV?`<select id="ek-ao" aria-label="Arbejdsordre"><option value="">Ingen arbejdsordre</option>${D(s).ao.map(a=>`<option value="${a[0]}">${a[0]} · ${esc(a[1])}</option>`).join("")}</select>`:""}<button class="btn pri sm" type="submit">Tilføj</button></form>`:""}
   ${b.ekstra.length?`<div class="eklist">${b.ekstra.map((e,i)=>ekKort(s,e,i)).join("")}</div>`:`<p class="empty">Intet ekstraarbejde på denne lejlighed.</p>`}
   </section>`;
 }
@@ -1807,7 +1852,12 @@ document.addEventListener("click",e=>{
   const fdd=t.closest("[data-fdatodel]");if(fdd){const i=+fdd.dataset.fdatodel;if(ui.fdDel!==i){ui.fdDel=i;fdd.textContent="Bekræft";return}const d=D(curSag());const dt=d.fugtDatoer.splice(i,1)[0];d.fugt.forEach(p=>p.m.splice(i,1));ui.fdDel=null;d.log.unshift({tid:NOW,af:ME,txt:"Måledag fjernet: "+dt});const y=scrollY;rerender();scrollTo(0,y);return}
   const mid=t.closest("[data-miljodel]");if(mid){BS(curSag()).miljo.fund.splice(+mid.dataset.miljodel,1);ui.miljoOpen=null;const y=scrollY;rerender();scrollTo(0,y);return}
   const eh=t.closest("[data-ekhent]");if(eh){hentAO(BS(curSag()).ekstra[+eh.dataset.ekhent]);const y=scrollY;rerender();scrollTo(0,y);toast("Timer og materialer er hentet.");return}
-  const emd=t.closest("[data-ekmdel]");if(emd){const [i,k]=emd.dataset.ekmdel.split(".");BS(curSag()).ekstra[+i].mat.splice(+k,1);const y=scrollY;rerender();scrollTo(0,y);return}
+  const emd=t.closest("[data-ekmdel]");if(emd){const [i,k]=emd.dataset.ekmdel.split(".");const m=BS(curSag()).ekstra[+i].mat.splice(+k,1)[0];const y=scrollY;rerender();scrollTo(0,y);if(m&&m[3])toast("Fjernet her. Posten ligger stadig i Sagsposter.");return}
+  const etd=t.closest("[data-ektdel]");if(etd){const [i,k]=etd.dataset.ektdel.split(".");const e=BS(curSag()).ekstra[+i],m=e.tim.splice(+k,1)[0];ekMig(e);const y=scrollY;rerender();scrollTo(0,y);if(m&&m[3])toast("Fjernet her. Posten ligger stadig i Sagsposter.");return}
+  const ebv=t.closest("[data-ekbv]");if(ebv){const i=+ebv.dataset.ekbv;ui.ekBill=ui.ekBill===i?null:i;const y=scrollY;rerender();scrollTo(0,y);return}
+  const eba=t.closest("[data-ekbadd]");if(eba){const v=eba.dataset.ekbadd,p=v.indexOf("~"),e=ekMig(BS(curSag()).ekstra[+v.slice(0,p)]),k=v.slice(p+1);if(!e.bill.includes(k))e.bill.push(k);const y=scrollY;rerender();scrollTo(0,y);return}
+  const ebd=t.closest("[data-ekbdel]");if(ebd){const v=ebd.dataset.ekbdel,p=v.indexOf("~"),e=ekMig(BS(curSag()).ekstra[+v.slice(0,p)]),k=v.slice(p+1);e.bill=e.bill.filter(x=>x!==k);const y=scrollY;rerender();scrollTo(0,y);return}
+  const ekp=t.closest("[data-ekpost]");if(ekp){const s=curSag(),n=postEkstra(s,BS(s).ekstra[+ekp.dataset.ekpost]);const y=scrollY;rerender();scrollTo(0,y);toast(n?n+" linje"+(n>1?"r er":" er")+" lagt i Sagsposter.":"Der var intet nyt at lægge i Sagsposter.");return}
   const fgd=t.closest("[data-fagdel]");if(fgd){const n=fgd.dataset.fagdel;if(ui.fagDel!==n){ui.fagDel=n;fgd.textContent="Bekræft";return}const b=BS(curSag());delete b.fag[n];ui.fagDel=null;D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Fag fjernet: "+n});const y=scrollY;rerender();scrollTo(0,y);return}
   const rr=t.closest("[data-rumret]");if(rr){ui.rumEdit=rr.dataset.rumret;ui.rumDel=null;rerender();const i=document.querySelector("[data-rumform] input");if(i){i.focus();i.select()}return}
   if(t.closest("[data-rumcancel]")){ui.rumEdit=null;rerender();return}
@@ -1870,13 +1920,15 @@ document.addEventListener("change",e=>{const t=e.target;
     if(k==="st"&&(bsI.value==="Udført"||bsI.value==="Kontrol udført")){if(!b.fag[a].udf)b.fag[a].udf=TODAY;if(!b.fag[a].udfAf)b.fag[a].udfAf=ME}
     if(k==="st"||!k||k==="frist"||k==="aff")D(s).log.unshift({tid:NOW,af:ME,txt:(k?a+": ":"")+(k==="st"?"status sat til "+bsI.value:(k||a)+" ændret")});
     const y=scrollY;rerender();scrollTo(0,y);return}
-  const ekI=t.closest("[data-ek]");if(ekI){const [i,k]=ekI.dataset.ek.split(".");const e=BS(curSag()).ekstra[+i];
-    if(k==="timer"){const n=parseFloat(ekI.value.replace(",","."));e.timer=isNaN(n)?"":n}else e[k]=ekI.value;
-    if(k==="ao"&&e.ao)hentAO(e);
-    if(k==="st")toast("Status: "+ekI.value);
+  const ekI=t.closest("[data-ek]");if(ekI){const s=curSag(),[i,k]=ekI.dataset.ek.split(".");const e=ekMig(BS(s).ekstra[+i]);
+    e[k]=ekI.value;
+    if(k==="ao"&&e.ao){hentAO(e);ekMig(e)}
+    if(k==="st"){D(s).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde "+e.besk+": status "+e.st});
+      if(e.st!=="Afventer godkendelse"&&!e.gdato)e.gdato=TODAY;
+      const n=ekGodk(e)?postEkstra(s,e):0;toast("Status: "+ekI.value+(n?". Timer og materialer er lagt i Sagsposter.":""));}
     if(k==="matb"&&e.matb==="Nej")e.mat=[];
     if(k==="ao"&&e.ao)e.matb="Ja";
-    if(k==="ao"||k==="iht"||k==="timer"||k==="matb"){const y=scrollY;rerender();scrollTo(0,y)}return}
+    if(k==="ao"||k==="iht"||k==="matb"||k==="st"||k==="rum"){const y=scrollY;rerender();scrollTo(0,y);if(k==="st"&&e.st==="Godkendt"&&!e.godk){const g=document.querySelector(`[data-ek="${i}.godk"]`);if(g)g.focus({preventScroll:true})}}return}
   const og=t.closest("[data-opg]");if(og){const d=D(curSag()),o=d.diverse.opgaver[+og.dataset.opg];o[3]=og.checked;if(og.checked){o[6]=TODAY;o[7]=ME}else{o.length=Math.min(o.length,6)}d.log.unshift({tid:NOW,af:ME,txt:"Opgave "+(og.checked?"udført":"genåbnet")+": "+o[0]});d.ny=false;const y=scrollY;rerender();scrollTo(0,y);return}
 });
 document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return;e.preventDefault();
@@ -1894,9 +1946,12 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     if(rum&&!(d.rum=d.rum||[]).includes(rum)){d.rum.push(rum);d.log.unshift({tid:NOW,af:ME,txt:"Rum oprettet: "+rum})}
     b.fag[n]={rum,fag,st:"Ikke sat",frist:"",plan:"",udf:"",udfAf:"",aff:"",bem:""};ui.fagRum=rum;d.log.unshift({tid:NOW,af:ME,txt:"Fag tilføjet: "+n});d.ny=false;const y=scrollY;rerender();scrollTo(0,y);const fi=$("fag-n");if(fi)fi.focus({preventScroll:true});toast(n+" er tilføjet.");return}
   if(f.hasAttribute("data-ekmat")){const e=BS(curSag()).ekstra[+f.dataset.ekmat],[a,c]=f.querySelectorAll("input"),n=a.value.trim(),q=parseFloat((c.value||"1").replace(",","."))||1;if(!n){toast("Skriv et materiale.");return}
-    e.mat=e.mat||[];e.mat.push([n,q,"selv"]);const y=scrollY;rerender();scrollTo(0,y);return}
+    ekMig(e);e.mat.push([n,q,"selv"]);const s=curSag();if(ekGodk(e)&&postEkstra(s,e))toast("Materialet er også lagt i Sagsposter.");const y=scrollY;rerender();scrollTo(0,y);const ni=document.querySelector(`[data-ekmat="${f.dataset.ekmat}"] input`);if(ni)ni.focus({preventScroll:true});return}
+  if(f.hasAttribute("data-ektim")){const s=curSag(),e=ekMig(BS(s).ekstra[+f.dataset.ektim]),[a,c]=f.querySelectorAll("input"),fag=f.querySelector("select").value,navn=a.value.trim(),t=pNum(c.value);
+    if(!t||t<0){toast("Skriv antal timer.");c.focus();return}
+    e.tim.push([navn,fag,t]);ekMig(e);D(s).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde "+e.besk+": "+fmtN(t)+" timer"+(navn?" ("+navn+")":"")});if(ekGodk(e)&&postEkstra(s,e))toast("Timerne er også lagt i Sagsposter.");const y=scrollY;rerender();scrollTo(0,y);return}
   if(f.id==="ekform"){const b=BS(curSag()),num=id=>parseFloat(($(id).value||"0").replace(",","."))||0,besk=$("ek-b").value.trim();if(!besk){toast("Skriv en beskrivelse.");return}
-    const e={besk,dato:IDAG(),ao:$("ek-ao")?$("ek-ao").value:"",timer:"",mat:[],iht:"Ikke vurderet",godk:"",st:"Afventer godkendelse"};if(e.ao)hentAO(e);b.ekstra.push(e);D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde tilføjet: "+besk});ui.nyEk=false;rerender();toast("Ekstraarbejde er tilføjet.");return}
+    const e={besk,dato:IDAG(),ao:$("ek-ao")?$("ek-ao").value:"",rum:$("ek-rum")?$("ek-rum").value:"",timer:0,tim:[],mat:[],bill:[],iht:"Ikke vurderet",godk:"",st:"Afventer godkendelse"};if(e.ao)hentAO(e);b.ekstra.push(e);D(curSag()).log.unshift({tid:NOW,af:ME,txt:"Ekstraarbejde tilføjet: "+besk});ui.nyEk=false;rerender();toast("Ekstraarbejde er tilføjet.");return}
   if(f.id==="uform"){const p=curSag(),adr=$("u-adr").value.trim(),navn=$("u-navn").value.trim();if(!adr||!navn){toast("Skriv lejlighed og skadelidte.");return}
     const n=under(p).length+1,nr=p.nr+"-"+String(n).padStart(2,"0");
     const s={nr,parent:p.nr,kunde:p.kunde,skadesnr:p.skadesnr,navn,adr:p.adr.split(",")[0]+", "+adr,by:p.by,skade:p.skade,aarsag:p.aarsag,status:"ny",ejer:p.ejer,oprettet:IDAG(),af:0,salg:0,udg:0,opd:"Lige nu",ao:0};
