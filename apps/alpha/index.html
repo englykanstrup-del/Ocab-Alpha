@@ -358,6 +358,7 @@ td small{color:var(--muted);font-size:13px}
 .scr-row span:first-child{display:flex;flex-direction:column}
 .scr-row small{color:var(--muted);font-size:13px}
 .scr-open{border-bottom:1px solid var(--line2)}
+.aco{border-top:1px solid var(--line2)}.aco-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}.aco-h h3{margin:0;font-size:14px;font-weight:600}.aco .empty{padding:4px 16px 8px;margin:0}.kform.aco-f{grid-template-columns:repeat(5,minmax(0,1fr));border-top:0}
 .oko-rk{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2)}
 .oko-forv{display:flex;align-items:center;gap:10px;font-size:14px}
 .oko-forv input{width:140px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:inherit}
@@ -1533,6 +1534,13 @@ function screeningBox(s,b,dg){
     ${d.screeninger.length?`<div class="pad actions" style="border-top:1px solid var(--line2)"><button class="btn sm" data-later>Overfør til fakturakladde</button></div>`:""}
   </section>`;
 }
+/* Aconto-fakturaer: trækkes fra det, der mangler at blive faktureret */
+function acontoHTML(s,b){const d=D(s),A=d.aconto||[],sum=A.reduce((a,x)=>a+(+x.belob||0),0);
+  const u=under(s),salgAlt=u.length?[s,...u].reduce((a,x)=>a+(+x.salg||0),0):b.salg,rest=salgAlt-sum;
+  return `<div class="aco"><div class="aco-h"><h3>Aconto-fakturaer</h3><button class="link" data-act="acony">${ui.acoNy?"Luk":"Tilføj aconto-faktura"}</button></div>
+    ${ui.acoNy?`<form class="kform aco-f" id="acoform"><label>Dato<input id="aco-d" type="date" value="${TODAY}" required></label><label>Fakturanr.<input id="aco-nr" maxlength="40" placeholder="Fx 10234"></label><label>Beløb ekskl. moms<input id="aco-b" inputmode="decimal" required placeholder="0"></label><label class="k2">Tekst<input id="aco-t" maxlength="200" placeholder="Fx aconto 1, udtørring uge 46"></label><div class="btns"><button class="btn pri sm" type="submit">Tilføj</button></div></form>`:""}
+    ${A.length?`<div class="tw"><table><thead><tr><th>Dato</th><th>Fakturanr.</th><th>Tekst</th><th class="r">Beløb</th><th></th></tr></thead><tbody>${A.map((x,i)=>`<tr><td class="nowrap">${kort(x.dato)}</td><td class="num">${esc(x.nr||"–")}</td><td>${esc(x.tekst||"")}<small class="sm-blk">oprettet af ${esc(x.af||"")} · ${esc(String(x.tid||"").slice(0,10))}</small></td><td class="r num">${kr2(x.belob)}</td><td class="r"><button class="link" data-acodel="${i}">${ui.acoDel===i?"Bekræft sletning":"Slet"}</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Ingen aconto-fakturaer sendt.</p>`}
+    <div class="scr-sum"><dl><dt>Salg${u.length?" (hele sagen inkl. undersager)":""}</dt><dd>${kr(salgAlt)}</dd><dt>Faktureret aconto</dt><dd>${kr2(sum)}</dd><dt class="tot">Mangler at blive faktureret</dt><dd class="tot ${rest<0?"ja":""}">${kr2(rest)}</dd></dl><div></div></div></div>`}
 /* Hovedsag: økonomi samlet for hovedsag og undersager */
 function okoUnder(s){const u=under(s);if(!u.length)return "";
   const r=[s,...u].map(x=>[x,+x.salg||0,+x.udg||0]),ts=r.reduce((a,x)=>a+x[1],0),tu=r.reduce((a,x)=>a+x[2],0);
@@ -1556,6 +1564,7 @@ function okonomiBox(s){
       <label class="oko-forv">Forventede omkostninger<input id="oko-forv" inputmode="decimal" value="${fv?fv.toLocaleString("da-DK"):""}" placeholder="0" aria-label="Forventede omkostninger"></label>
       ${fdg!=null?`<div class="oko-fdg"><span>Forventet dækningsgrad</span><b class="num ${fdg<maal?"ja":""}">${fdg} %</b><small>${kr(b.salg)} − ${kr(fv)} = ${kr(b.salg-fv)}</small></div>`:""}${fv?`<div class="oko-bar"><span class="tbar"><i class="${over?"over":""}" style="width:${Math.min(100,brugt)}%"></i></span><span class="num ${over?"ja":""}">${kr(b.udg)} af ${kr(fv)} brugt · ${Math.round(brugt)} %${over?" · "+kr(b.udg-fv)+" over":""}</span></div>`:`<p class="sub">Skriv hvad sagen forventes at koste, så kan du følge de reelle udgifter mod det.</p>`}
     </div>
+    ${acontoHTML(s,b)}
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
       <dl><dt>Burde sælges for (standardpriser × reelt forbrug, inkl. materiel)</dt><dd>${kr(burde)}</dd><dt>Solgt for (master)</dt><dd>${kr(b.salg)}</dd><dt class="tot">Forskel</dt><dd class="tot ${forskel<0?"ja":""}">${burde||b.salg?(forskel>0?"+":"")+kr(forskel):"–"}</dd></dl><div></div>
     </div>
@@ -2793,6 +2802,14 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closes
   if(t.id==="pf-pris"&&t.value){const x=PRISER[t.value];if(x){if(!$("pf-navn").value)$("pf-navn").value=x[1];$("pf-salg").value=fmtN(x[3])}}});
 document.addEventListener("change",e=>{const r=e.target.closest&&e.target.closest("[data-rk]");if(!r)return;const t=r.closest("li").querySelector(".rk-t");if(t){t.classList.toggle("skjul",r.value!=="ja");if(r.value==="ja")t.focus()}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="riskpdf"]');if(!b)return;risikoPdf().catch(x=>{console.warn(x);toast("PDF kunne ikke laves.")})});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('[data-act="acony"],[data-acodel]');if(!a)return;const s=curSag(),d=D(s);
+  if(a.dataset.act==="acony"){ui.acoNy=!ui.acoNy;ui.acoDel=null}
+  else{const i=+a.dataset.acodel;if(ui.acoDel!==i)ui.acoDel=i;else{const x=(d.aconto||[]).splice(i,1)[0];ui.acoDel=null;if(x){d.log.unshift({tid:NOW,af:ME,txt:"Aconto-faktura slettet: "+(x.nr||"")+" "+kr(x.belob)});toast("Aconto-fakturaen er slettet.")}}}
+  const y=scrollY;rerender();scrollTo(0,y)});
+document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="acoform")return;e.preventDefault();e.stopImmediatePropagation();const s=curSag(),d=D(s),b=pNum($("aco-b").value);
+  if(!b||b<=0){toast("Skriv beløbet.");return}const x={dato:$("aco-d").value||TODAY,nr:$("aco-nr").value.trim(),belob:b,tekst:$("aco-t").value.trim(),af:ME,tid:NOW};
+  (d.aconto=d.aconto||[]).push(x);d.aconto.sort((p,q)=>p.dato<q.dato?-1:1);d.log.unshift({tid:NOW,af:ME,txt:"Aconto-faktura tilføjet: "+(x.nr?x.nr+", ":"")+kr(b)});d.ny=false;ui.acoNy=false;
+  const y=scrollY;rerender();scrollTo(0,y);toast("Aconto-fakturaen er tilføjet.")},true);
 document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="matlny")return;e.preventDefault();e.stopImmediatePropagation();const v=f.elements.navn.value.trim(),en=f.elements.enhed.value.trim();if(!v)return;if(MATERIALER.some(x=>x.navn.toLowerCase()===v.toLowerCase())){toast(v+" findes allerede.");return}MATERIALER.push({navn:v,enhed:en,kost:0,salg:0});rerender();toast(v+" er tilføjet. Skriv kost- og salgspris.");const n=document.querySelector(`[data-matlpris="${MATERIALER.length-1}~kost"]`);if(n){n.focus();n.select()}},true);
 document.addEventListener("change",e=>{const t=e.target.closest&&e.target.closest("[data-matlpris]");if(!t)return;const [i,k]=t.dataset.matlpris.split("~"),x=MATERIALER[+i];if(!x)return;x[k]=Math.max(0,pNum(t.value)||0);t.value=fmtN(x[k]);toast("Prisen er gemt.")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-matlslet]");if(!b)return;const i=+b.dataset.matlslet;if(ui.mlDel!==i){ui.mlDel=i;rerender();return}ui.mlDel=null;const x=MATERIALER.splice(i,1)[0];rerender();if(x)toast(x.navn+" er fjernet. Poster der allerede bruger det, beholder det.")});
