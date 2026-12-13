@@ -799,11 +799,11 @@ function get(s,k){const v=k in s?s[k]:(D(s).f[k]??"");return k==="regres"&&v==="
 function put(s,k,v){if(k in s)s[k]=v;else D(s).f[k]=v}
 const rabat=sc=>sc.model==="Ocab standard −10 %"?0.9:1;
 function beregnScr(sc){
-  if(sc.model===FRI){const y=(sc.fri||[]).reduce((a,k)=>a+friSum(k),0),m=sc.mange?y*0.12:0;return {ydelser:y,smaa:0,mange:m,total:y+m}}
+  if(sc.model===FRI){const y=(sc.fri||[]).reduce((a,k)=>a+friSum(k),0),m=0;return {ydelser:y,smaa:0,mange:m,total:y+m}}
   const rab=rabat(sc); let ydelser=0;
   for(const k in sc.scr){const r=PRISER[k];if(r)ydelser+=(+sc.scr[k]||0)*r[3]*rab}
   const smaa=(+sc.scr.san||0)*PRISER.san[3]*rab*0.10;
-  const mange=sc.mange?(ydelser+smaa)*0.12:0;
+  const mange=0; /* mangeskadetillæg fjernet efter ønske */
   return {ydelser,smaa,mange,total:ydelser+smaa+mange};
 }
 function beregn(s){
@@ -1304,14 +1304,14 @@ function timerHTML(d){
 function friHTML(sc){
   const r=beregnScr(sc), fri=sc.fri||(sc.fri=[]);
   const fmt=v=>v===""||v==null?"":(+v).toLocaleString("da-DK",{maximumFractionDigits:2});
-  return `<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span><label><input type="checkbox" id="mange" ${sc.mange?"checked":""}> Mangeskadetillæg 12 %</label></div>
+  return `<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span></div>
     <p class="obs">Opret dine egne kasser, fx "Nedrivning" eller "Udtørring", og skriv beløbene ind selv. Beløb er ekskl. moms.</p>
     ${fri.map((k,ki)=>`<div class="frik"><div class="frik-h"><input class="frik-n" data-frik="${ki}" value="${esc(k.navn)}" aria-label="Navn på kasse"><span class="num">${kr(friSum(k))}</span><button class="link" data-frikdel="${ki}">${ui.frikDel===ki?"Bekræft sletning":"Slet kasse"}</button></div>
       <div class="tw"><table><thead><tr><th>Beskrivelse</th><th class="r">Beløb</th><th></th></tr></thead><tbody>${k.linjer.map((l,li)=>`<tr><td><input class="fri-t" data-fri="${ki}.${li}.tekst" value="${esc(l.tekst)}" placeholder="Hvad dækker beløbet" aria-label="Beskrivelse"></td><td class="r"><input class="qty fri-b ${l.belob!==""?"has":""}" inputmode="decimal" data-fri="${ki}.${li}.belob" value="${fmt(l.belob)}" placeholder="0" aria-label="Beløb"></td><td class="r"><button class="link" data-fridel="${ki}.${li}">Fjern</button></td></tr>`).join("")}</tbody></table></div>
       <div class="pad" style="padding-top:6px;padding-bottom:10px"><button class="link" data-frilinje="${ki}">Tilføj linje</button></div></div>`).join("")}
     ${fri.length?"":`<p class="empty">Ingen kasser endnu. Tilføj den første herunder.</p>`}
     <form class="kform" id="frikform" style="grid-template-columns:minmax(0,1fr) auto"><input id="frik-n" placeholder="Navn på ny kasse, fx Nedrivning" aria-label="Navn på ny kasse"><button class="btn pri sm" type="submit">Tilføj kasse</button></form>
-    <div class="scr-sum"><dl><dt>Kasser i alt</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Mangeskadetillæg 12 %</dt><dd id="ss-m">${r.mange?kr(r.mange):"–"}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div><span id="ss-s" hidden></span></div>`;
+    <div class="scr-sum"><dl><dt>Kasser i alt</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div><span id="ss-s" hidden></span></div>`;
 }
 function screeningBox(s,b,dg){
   const d=D(s), open=ui.scrOpen;
@@ -1321,10 +1321,10 @@ function screeningBox(s,b,dg){
   else if(open!=null&&d.screeninger[open]){
     const sc=d.screeninger[open], rab=rabat(sc), r=beregnScr(sc);
     const row=([k,n,e,p])=>{const q=sc.scr[k]||"";return `<tr><td class="n">${n}</td><td>${e}</td><td class="r num">${kr2(p*rab)}</td><td class="r"><input class="qty ${q?"has":""}" inputmode="decimal" data-scr="${k}" value="${q}" aria-label="Antal ${esc(n)}"></td><td class="r num" id="sb-${k}">${q?kr(q*p*rab):"–"}</td></tr>`};
-    body=`<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span><label><input type="checkbox" id="mange" ${sc.mange?"checked":""}> Mangeskadetillæg 12 %</label></div>
+    body=`<div class="scr-open"><div class="scr-top pad" style="border-bottom:1px solid var(--line2)"><b>${esc(sc.navn)}</b><span class="sub">Model: ${esc(sc.model)}</span></div>
       <p class="obs">Tryk på et emne for at folde det ud og tast antal. Når du lukker et emne, står de valgte ydelser under det.</p>
       <div class="emner">${SCR.map(([t,l],bi)=>{const v=blkInfo(sc,l,rab);const op=ui.blk[t]!=null?ui.blk[t]:v.n>0;return `<div class="emne-w"><details class="emne" data-blk="${esc(t)}" ${op?"open":""}><summary><span class="et">${emneNavn(t)}</span><span class="ev" id="bv-${bi}">${v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt"}</span></summary><div class="tw"><table><thead><tr><th>Ydelse</th><th>Enhed</th><th class="r">Pris</th><th class="r">Antal</th><th class="r">Beløb</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table></div></details><ul class="valgt" id="vl-${bi}">${valgtHTML(sc,l,rab)}</ul></div>`}).join("")}</div>
-      <div class="scr-sum"><dl><dt>Ydelser</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Små materialer (10 % af sanitørtimer)</dt><dd id="ss-s">${kr(r.smaa)}</dd><dt>Mangeskadetillæg 12 %</dt><dd id="ss-m">${r.mange?kr(r.mange):"–"}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div></div>`;
+      <div class="scr-sum"><dl><dt>Ydelser</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Små materialer (10 % af sanitørtimer)</dt><dd id="ss-s">${kr(r.smaa)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div></div>`;
   }
   return `<section class="box" id="b-screening"><div class="box-h"><h2>Screening</h2><button class="link" data-act="nyscr">${ui.nyScr?"Luk":"Ny screening"}</button></div>
     ${ui.nyScr?`<form class="newaft" id="scrform" style="flex-direction:row;flex-wrap:wrap;align-items:end"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 200px">Navn<input id="scr-navn" value="Screening ${d.screeninger.length+1}" style="border:1px solid var(--line);border-radius:4px;padding:7px 10px"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 220px">Vælg model<select id="scr-model">${MODELLER.map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn pri sm" type="submit">Opret screening</button></form>`:""}
@@ -1502,7 +1502,7 @@ function opdaterScreening(){
   if(sc){const rab=rabat(sc);
     SCR.forEach(([,l])=>l.forEach(([k,,,p])=>{const el=$("sb-"+k);if(el){const q=+sc.scr[k]||0;el.textContent=q?kr(q*p*rab):"–"}}));
     SCR.forEach(([t,l],bi)=>{const el=$("bv-"+bi);if(el){const v=blkInfo(sc,l,rab);el.textContent=v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt";if(v.n)ui.blk[t]=true};const vl=$("vl-"+bi);if(vl)vl.innerHTML=valgtHTML(sc,l,rab)});
-    const r=beregnScr(sc);$("ss-y").textContent=kr(r.ydelser);$("ss-s").textContent=kr(r.smaa);$("ss-m").textContent=r.mange?kr(r.mange):"–";$("ss-t").textContent=kr(r.total);
+    const r=beregnScr(sc);$("ss-y").textContent=kr(r.ydelser);$("ss-s").textContent=kr(r.smaa);$("ss-t").textContent=kr(r.total);
     const rows=document.querySelectorAll(".scr-row .num");if(rows[ui.scrOpen])rows[ui.scrOpen].textContent=kr(r.total);}
   const b=beregn(s); sync(s);
   $("se-scr").textContent=kr(b.scrTot);$("se-ue").textContent=b.ue?kr(b.ue):"–";$("se-s").textContent=kr(b.salg);$("se-s2").textContent=kr(b.salg);$("se-u").textContent=kr(b.udg);$("se-d").textContent=b.salg?kr(b.salg-b.udg)+" · "+pct(b.salg-b.udg,b.salg)+" %":"–";
