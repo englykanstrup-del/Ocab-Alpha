@@ -311,16 +311,22 @@ td small{color:var(--muted);font-size:13px}
 .scr-sum dt{color:var(--muted)}
 .scr-sum dd{margin:0;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums}
 .scr-sum .tot{border-top:1px solid var(--line);padding-top:7px;font-weight:600;color:var(--fg)}
-.risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 26px;padding:16px}
-.risk h3{margin:0 0 6px;font-size:14.5px;font-weight:600}
-.risk ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.risk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;padding:14px 16px}
+.risk h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.risk ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px}
 .risk li{display:flex;justify-content:space-between;gap:10px}
 .risk li b{font-weight:500;color:var(--muted)}
 .risk li b.ja{color:var(--warn);font-weight:600}
 .risk li b.ik{color:var(--line)}
-.rk-e li{flex-wrap:wrap;gap:3px 10px;padding:4px 0;border-bottom:1px solid var(--line2)}.rk-e li:last-child{border-bottom:0}
-.rk-n{flex:1 1 100%}.rk-v{display:flex;gap:12px;font-size:13px;color:var(--muted)}.rk-v label{gap:4px;font-size:13px}
-.rk-t{flex:1 1 100%;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:4px}
+.rk-e{gap:12px 26px}.rk-e ul{gap:0}
+.rk-e li{flex-wrap:wrap;align-items:center;gap:2px 8px;padding:3px 0;border-bottom:1px solid var(--line2)}.rk-e li:last-child{border-bottom:0}
+.rk-n{flex:1 1 0;min-width:0;font-size:13.5px;line-height:1.3}
+.rk-v{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.rk-v label{display:block;gap:0;font-size:12px;cursor:pointer}.rk-v input{position:absolute;opacity:0;pointer-events:none}
+.rk-v span{display:block;min-width:30px;padding:2px 7px;text-align:center;color:var(--muted);border-left:1px solid var(--line)}.rk-v label:first-child span{border-left:0}
+.rk-v input:checked+span{background:var(--line2);color:inherit;font-weight:600}.rk-v input[value=ja]:checked+span{color:var(--warn)}
+.rk-v input:focus-visible+span{outline:2px solid var(--accent,#2b6cb0);outline-offset:-2px}
+.rk-t{flex:1 1 100%;font:inherit;font-size:12.5px;padding:3px 7px;margin:2px 0 3px;border:1px solid var(--line);border-radius:4px}
 .rk-vaern{padding:4px 16px 16px;border-top:1px solid var(--line2)}.rk-vaern h3{margin:12px 0 8px;font-size:14.5px;font-weight:600}
 .rk-vl{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.rk-vl label{display:flex;gap:6px;align-items:center}
 .rk-va{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted);max-width:520px}.rk-va input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:var(--ink,inherit)}
@@ -1560,9 +1566,9 @@ function diverseBox(s){
 }
 function risikoBox(s){
   const d=D(s), editing=ui.edit==="risiko", st=riskTilst(d), T=d.risikoT||{}, V=d.vaern||[];
-  const radio=(x,n,v,l)=>`<label><input type="radio" name="${n}" value="${v}" data-rk="${esc(x)}" ${st(x)===v?"checked":""}> ${l}</label>`;
-  return `<section class="box" id="b-risiko"><div class="box-h"><h2>Risikovurdering</h2>${editing?'<span class="sub">Vælg Ikke vurderet, Nej eller Ja ved hvert punkt. Skriv tiltag ved Ja.</span>':`<span class="sub">${esc(d.risikoAf||"Ikke udfyldt endnu")} · <button class="link" data-act="riskpdf">Gem som PDF</button> · <button class="link" data-edit="risiko">Redigér</button></span>`}</div>
-    ${editing?`<form data-box="risiko"><div class="risk rk-e">${RISIKO.map(([g,l],gi)=>`<div><h3>${g}</h3><ul>${l.map((x,i)=>{const n="rk-"+gi+"-"+i;return `<li><span class="rk-n">${esc(x)}</span><span class="rk-v">${radio(x,n,"","Ikke vurderet")}${radio(x,n,"nej","Nej")}${radio(x,n,"ja","Ja")}</span><input class="rk-t ${st(x)==="ja"?"":"skjul"}" data-rkt="${esc(x)}" value="${esc(T[x]||"")}" maxlength="300" placeholder="Tiltag: hvad gør vi ved det" aria-label="Tiltag for ${esc(x)}"></li>`}).join("")}</ul></div>`).join("")}</div>
+  const radio=(x,n,v,l,t)=>`<label title="${t}"><input type="radio" name="${n}" value="${v}" data-rk="${esc(x)}" ${st(x)===v?"checked":""}><span>${l}</span></label>`;
+  return `<section class="box" id="b-risiko"><div class="box-h"><h2>Risikovurdering</h2>${editing?'<span class="sub">– er ikke vurderet. Skriv tiltag ved Ja.</span>':`<span class="sub">${esc(d.risikoAf||"Ikke udfyldt endnu")} · <button class="link" data-act="riskpdf">Gem som PDF</button> · <button class="link" data-edit="risiko">Redigér</button></span>`}</div>
+    ${editing?`<form data-box="risiko"><div class="risk rk-e">${RISIKO.map(([g,l],gi)=>`<div><h3>${g}</h3><ul>${l.map((x,i)=>{const n="rk-"+gi+"-"+i;return `<li><span class="rk-n">${esc(x)}</span><span class="rk-v">${radio(x,n,"","–","Ikke vurderet")}${radio(x,n,"nej","Nej","Nej")}${radio(x,n,"ja","Ja","Ja")}</span><input class="rk-t ${st(x)==="ja"?"":"skjul"}" data-rkt="${esc(x)}" value="${esc(T[x]||"")}" maxlength="300" placeholder="Tiltag: hvad gør vi ved det" aria-label="Tiltag for ${esc(x)}"></li>`}).join("")}</ul></div>`).join("")}</div>
       <div class="rk-vaern"><h3>Værnemidler</h3><div class="rk-vl">${VAERN.map(v=>`<label><input type="checkbox" data-vaern="${esc(v)}" ${V.includes(v)?"checked":""}> ${esc(v)}</label>`).join("")}</div><label class="rk-va">Andet<input id="rk-vandet" value="${esc(d.vaernAndet||"")}" maxlength="200" placeholder="Fx kemihandsker, åndedrætsværn med friskluft"></label></div>
       <div class="pad actions" style="justify-content:flex-end;border-top:1px solid var(--line2)"><button type="button" class="btn sm" data-cancel>Annullér</button><button type="submit" class="btn pri sm">Gem</button></div></form>`
     :`<div class="risk">${RISIKO.map(([g,l])=>`<div><h3>${g}</h3><ul>${l.map(x=>{const v=st(x);return `<li><span>${esc(x)}${v==="ja"&&T[x]?`<small class="sm-blk">Tiltag: ${esc(T[x])}</small>`:""}</span><b class="${v==="ja"?"ja":v===""?"ik":""}">${v==="ja"?"Ja":v==="nej"?"Nej":"–"}</b></li>`}).join("")}</ul></div>`).join("")}</div>
