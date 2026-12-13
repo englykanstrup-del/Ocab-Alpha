@@ -1855,7 +1855,7 @@ function brPanel(s){let R=ui.brap;const kv=ui.blej||"__h";if(R.kv!==kv){const g=
   const kort=valgte.map((o,n)=>`<div class="br-k"><div class="br-ki">${thumb(o.b,o.i,"")}<span class="br-nr num">${n+1}</span></div>
       <label class="br-kl">Billedtekst (valgfri)<input data-brcap="${o.key}" value="${esc(brCap(R,o))}" maxlength="300" placeholder="Fx Vandskade i køkken, nordvæg"></label>
       <div class="br-kk"><button type="button" class="btn sm" data-brmv="${o.key}~-1" ${n?"":"disabled"} aria-label="Flyt op">↑ Op</button><button type="button" class="btn sm" data-brmv="${o.key}~1" ${n<valgte.length-1?"":"disabled"} aria-label="Flyt ned">↓ Ned</button><button type="button" class="link br-fj" data-brsel="${o.key}">Fjern</button></div></div>`).join("");
-  return `<section class="box" id="brpanel"><div class="box-h"><h2>Billedrapport</h2><span class="sub">Vælg opsætning og billeder. Gem som PDF eller Word.</span></div><div class="br-in">
+  return `<section class="box" id="brpanel"><div class="box-h"><h2>Billedrapport</h2><span class="sub">Vælg opsætning og billeder, og gem som PDF.</span></div><div class="br-in">
     ${us.length?`<div class="tools"><span class="sub br-l">Billeder fra</span><div class="seg" role="group" aria-label="Billeder fra">${[["__h","Hovedsagen"],["__a","Alle lejligheder"],...us.map(x=>[x.nr,lejl(x)])].map(([v,t])=>`<button data-blej="${v}" class="${kv===v?"on":""}">${esc(t)}</button>`).join("")}</div></div>`:""}
     <div class="tools"><span class="sub br-l">Opsætning</span><div class="seg" role="group" aria-label="Opsætning"><button data-brtype="alle" class="${fe?"":"on"}">Billeder</button><button data-brtype="fe" class="${fe?"on":""}">Før og efter</button></div></div>
     <p class="sub br-hj">${fe?"Billederne står parvis side om side, Før til venstre og Efter til højre, så man kan se forskellen. Klik på et felt og derefter på billedet. Klikker du på billederne i rækkefølge, udfyldes Før og Efter på skift.":"Billederne står ét ad gangen i fuld bredde med nummer og billedtekst. Bruges når billederne bare skal sendes, fx til taksator."}</p>
@@ -1870,7 +1870,7 @@ function brPanel(s){let R=ui.brap;const kv=ui.blej||"__h";if(R.kv!==kv){const g=
       <details class="br-vl" ${R.vopen||!valgte.length?"open":""}><summary>Vælg billeder <span id="br-ant" class="num muted">${valgte.length} af ${pool.length} valgt</span></summary>
       <div class="br-bar"><button type="button" class="link" data-brall="1">Vælg alle</button><button type="button" class="link" data-brall="0">Fravælg alle</button></div>
       ${gal("data-brsel",o=>R.valgt.includes(o.key))}</details>`}
-    <div class="br-akt"><button class="btn pri" data-act="brlav">Gem som PDF</button><button class="btn" data-act="brword">Gem som Word</button><button class="btn" data-act="brluk">Luk</button></div>
+    <div class="br-akt"><button class="btn pri" data-act="brlav">Gem som PDF</button><button class="btn" data-act="brluk">Luk</button></div>
   </div></section>`}
 /* Fælles data til PDF og Word */
 async function brData(s,vis){const R=ui.brap,pool=brPool(s),byKey=new Map(pool.map(o=>[o.key,o])),fe=R.type==="fe";
@@ -1928,42 +1928,6 @@ async function buildBilledPdf(PDFLib,V,logoBytes){
   const fod=wa("Billedrapport · Sag "+(V.sag||"-")+" · "+(V.adresse||""));
   pages.forEach((pg,i)=>{const t="Side "+(i+1)+" af "+pages.length,tw=FN.widthOfTextAtSize(t,8);pg.drawText(fod,{x:M,y:M-20,size:8,font:FN,color:MUTED});pg.drawText(t,{x:W-M-tw,y:M-20,size:8,font:FN,color:MUTED})});
   pdf.setTitle(wa(V.titel+" "+V.sag));pdf.setProducer("Ocab");pdf.setAuthor("OCAB");return pdf.save()}
-/* Billedrapport som Word (.docx), samme opbygning som PDF'en */
-async function billedWord(){const s=curSag(),st=$("bst");const vis=t=>{if(st)st.textContent=t};if(!ui.brap)return;vis("Laver Word-fil …");
-  const V=await brData(s,vis);if(V.fejl){vis(V.fejl);return}
-  const logo=new Uint8Array(await (await fetch(RAP_LOGO)).arrayBuffer());
-  const b64=u=>{const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
-  const x=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"");
-  const F='<w:rFonts w:ascii="Fira Sans" w:hAnsi="Fira Sans" w:cs="Fira Sans"/>';
-  const run=(t,o={})=>`<w:r><w:rPr>${F}${o.b?"<w:b/>":""}<w:color w:val="${o.c||"1A2733"}"/><w:sz w:val="${o.sz||22}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
-  const filer=[],rels=[];let id=1;
-  const billede=(bytes,ext,wpx,hpx)=>{const n=id++,r="rIdImg"+n;filer.push(["word/media/b"+n+"."+ext,bytes]);rels.push(`<Relationship Id="${r}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/b${n}.${ext}"/>`);
-    const cx=Math.round(wpx*9525),cy=Math.round(hpx*9525);
-    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Billede ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="b${n}.${ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${r}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
-  const bd='<w:top w:val="single" w:sz="4" w:color="C9D4DE"/><w:left w:val="single" w:sz="4" w:color="C9D4DE"/><w:bottom w:val="single" w:sz="4" w:color="C9D4DE"/><w:right w:val="single" w:sz="4" w:color="C9D4DE"/>';
-  const celle=(pct,inner,fill)=>`<w:tc><w:tcPr><w:tcW w:w="${pct*50}" w:type="pct"/><w:tcBorders>${bd}</w:tcBorders>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:""}<w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${inner}</w:p></w:tc>`;
-  let body=`<w:p>${billede(logo,"png",150,52)}</w:p><w:p><w:pPr><w:spacing w:before="240" w:after="200"/></w:pPr>${run(V.titel,{b:1,sz:48,c:"00335A"})}</w:p>`;
-  body+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="2410"/><w:gridCol w:w="7228"/></w:tblGrid>${[["Sagsnummer",V.sag],["Adresse",V.adresse],["Dato",V.dato],["Antal billeder",String(V.antal)]].map(([k,v])=>`<w:tr>${celle(25,run(k.toUpperCase(),{b:1,sz:18,c:"00335A"}),"E8F2FA")}${celle(75,run(v||"–"))}</w:tr>`).join("")}</w:tbl>`;
-  if(V.note)V.note.split(/\n+/).forEach((p,i)=>{body+=`<w:p><w:pPr><w:spacing w:before="${i?60:240}" w:after="0"/></w:pPr>${run(p)}</w:p>`});
-  const cap=(n,t)=>`<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/></w:pPr>${run("Billede "+n,{b:1,c:"006CB7"})}${t?run("  ·  "+t):""}</w:p>`;
-  V.items.forEach((it,i)=>{body+=cap(i+1,it.tekst);
-    if(!V.fe){const k=Math.min(600/it.img.w,380/it.img.h,1.5);body+=`<w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr>${billede(b64(it.img.url),"jpeg",it.img.w*k,it.img.h*k)}</w:p>`}
-    else{const nb='<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/>',c=(inner)=>`<w:tc><w:tcPr><w:tcW w:w="2500" w:type="pct"/><w:tcBorders>${nb}</w:tcBorders></w:tcPr><w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="60"/></w:pPr>${inner}</w:p></w:tc>`;
-      const im=o=>{if(!o)return run("Intet billede",{c:"5B6B7A",sz:18});const k=Math.min(292/o.w,300/o.h);return billede(b64(o.url),"jpeg",o.w*k,o.h*k)};
-      body+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="4819"/><w:gridCol w:w="4819"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${c(run("FØR",{b:1,sz:18,c:"00335A"}))}${c(run("EFTER",{b:1,sz:18,c:"00335A"}))}</w:tr><w:tr><w:trPr><w:cantSplit/></w:trPr>${c(im(it.f))}${c(im(it.e))}</w:tr></w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="120"/></w:pPr></w:p>`}});
-  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
-  const fld=f=>`<w:r><w:rPr>${F}<w:b/><w:color w:val="5B6B7A"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr>${F}<w:b/><w:color w:val="5B6B7A"/><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> ${f} </w:instrText></w:r><w:r><w:rPr>${F}<w:b/><w:color w:val="5B6B7A"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr>${F}<w:b/><w:color w:val="5B6B7A"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr>${F}<w:b/><w:color w:val="5B6B7A"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;
-  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1134" w:bottom="1000" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-  const hdr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p>${run("Billedrapport · Sag "+(V.sag||"–")+" · "+(V.adresse||""),{sz:16,c:"5B6B7A"})}</w:p></w:hdr>`;
-  const ftr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:jc w:val="right"/></w:pPr>${run("Side ",{sz:16,c:"5B6B7A"})}${fld("PAGE")}${run(" af ",{sz:16,c:"5B6B7A"})}${fld("NUMPAGES")}</w:p></w:ftr>`;
-  const zip=zipStore([
-    ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`],
-    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`],
-    ["docProps/core.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${x(V.titel+" "+V.sag)}</dc:title><dc:creator>OCAB</dc:creator></cp:coreProperties>`],
-    ["word/document.xml",doc],["word/header1.xml",hdr],["word/footer1.xml",ftr],
-    ["word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${rels.join("")}</Relationships>`],
-    ...filer],"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-  vis(await gemFil(brFilnavn(V,"docx"),zip))}
 function vBilleder(nr){
   const s=find(nr), d=D(s);if(ui.brap&&ui.brap.nr!==s.nr)ui.brap=null;
   const rumF=["Alle",...d.rum], katF=["Alle",...BKATS];
@@ -2171,7 +2135,6 @@ document.addEventListener("click",e=>{
     if(a==="bzip"){billedZip();return}
     if(a==="bpdf"){ui.brap=ui.brap?null:brNy(curSag());rerender();if(ui.brap){const p=$("brpanel");p&&p.scrollIntoView({block:"start"})}return}
     if(a==="brluk"){ui.brap=null;rerender();return}
-    if(a==="brword"){billedWord().catch(err=>{console.warn(err);const e=$("bst");if(e)e.textContent="Word-filen kunne ikke laves. Prøv igen."});return}
     if(a==="brlav"){billedPdf().catch(err=>{console.warn(err);const e=$("bst");if(e)e.textContent="Billedrapporten kunne ikke laves."});return}
     if(a==="nyaft"){ui.nyAft=!ui.nyAft;if(ui.kat==="Undersager")ui.kat="Alle";ui.aftRet=null;rerender();const ta=$("aft-txt");ta&&ta.focus({preventScroll:true})}
     if(a==="nyk"){ui.nyK=!ui.nyK;rerender();const k=$("k-navn");k&&k.focus({preventScroll:true})}
