@@ -1115,7 +1115,7 @@ function vSag(nr){
   <div class="sag-top">
     <div class="t"><h1>${esc(s.adr)}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</h1>${stofAdv(s)}
       <div class="sag-meta"><span class="num">Sag ${s.nr}</span>${s.parent?`<span>Undersag til <button class="link" data-sag="${s.parent}">${s.parent}</button></span>`:""}<span>${esc(s.kunde)}</span><span>${esc(s.skade)}</span>${st(s.status,ST[s.status])}<span>Sagsejer: ${esc(s.ejer)}</span></div></div>
-    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn" data-route="billeder-${s.nr}">Billeder</button><button class="btn" data-later>Sagsmail</button><button class="btn ${ui.rapMenu?"on":""}" data-act="rapmenu">Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
+    <div class="actions">${AO_AKTIV?'<button class="btn pri" data-later>Ny arbejdsordre</button>':""}<button class="btn ${ui.rapMenu?"on":""}" data-act="rapmenu">Opret rapport</button>${s.parent?"":`<button class="btn" data-act="nyU">Ny undersag</button>`}<button class="btn" data-act="log">${ui.log?"Skjul ændringer":"Vis ændringer på sagen"}</button>${s.status!=="afsluttet"?`<button class="btn" data-act="afslut">${ui.afslut?"Luk":"Afslut sag"}</button>`:""}</div>
   </div>
   ${ui.rapMenu?rapMenu(s,d):""}
   ${(ui.afslut||d.godk==="afventer")&&s.status!=="afsluttet"?afslutBox(s,d):""}
