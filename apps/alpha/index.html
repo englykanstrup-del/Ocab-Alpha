@@ -341,6 +341,9 @@ td small{color:var(--muted);font-size:13px}
 .scr-row span:first-child{display:flex;flex-direction:column}
 .scr-row small{color:var(--muted);font-size:13px}
 .scr-open{border-bottom:1px solid var(--line2)}
+.scr-body{border-bottom:1px solid var(--line2);border-left:3px solid #d3e2ee}
+.scr-body .scr-open{border-bottom:0}
+.scr-pil{border:0;background:none;padding:0 6px 0 0;font:inherit;color:var(--muted);cursor:pointer}
 @media (max-width:1100px){.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:760px){.cols3{grid-template-columns:minmax(0,1fr)}}
 /* Runde 5: logo og screening-emner */
@@ -1320,7 +1323,6 @@ function friHTML(sc){
 }
 function screeningBox(s,b,dg){
   const d=D(s), open=ui.scrOpen;
-  const list=d.screeninger.map((sc,i)=>{const r=beregnScr(sc);return `<li class="scr-row ${open===i?"on":""}"><span><b>${esc(sc.navn)}</b><small>${esc(sc.model)}</small></span><span class="num">${kr(r.total)}</span><span class="actions"><button class="link" data-scropen="${i}">${open===i?"Luk":"Ret"}</button><button class="link" data-scrdel="${i}">Slet</button></span></li>`}).join("");
   let body="";
   if(open!=null&&d.screeninger[open]&&d.screeninger[open].model===FRI)body=friHTML(d.screeninger[open]);
   else if(open!=null&&d.screeninger[open]){
@@ -1331,10 +1333,10 @@ function screeningBox(s,b,dg){
       <div class="emner">${SCR.map(([t,l],bi)=>{const v=blkInfo(sc,l,rab);const op=ui.blk[t]!=null?ui.blk[t]:v.n>0;return `<div class="emne-w"><details class="emne" data-blk="${esc(t)}" ${op?"open":""}><summary><span class="et">${emneNavn(t)}</span><span class="ev" id="bv-${bi}">${v.n?v.n+" valgt · "+kr(v.sum):"Intet valgt"}</span></summary><div class="tw"><table><thead><tr><th>Ydelse</th><th>Enhed</th><th class="r">Pris</th><th class="r">Antal</th><th class="r">Beløb</th></tr></thead><tbody>${l.map(row).join("")}</tbody></table></div></details><ul class="valgt" id="vl-${bi}">${valgtHTML(sc,l,rab)}</ul></div>`}).join("")}</div>
       <div class="scr-sum"><dl><dt>Ydelser</dt><dd id="ss-y">${kr(r.ydelser)}</dd><dt>Små materialer (10 % af sanitørtimer)</dt><dd id="ss-s">${kr(r.smaa)}</dd><dt class="tot">${esc(sc.navn)} i alt</dt><dd class="tot" id="ss-t">${kr(r.total)}</dd></dl><div></div></div></div>`;
   }
+  const list=d.screeninger.map((sc,i)=>{const r=beregnScr(sc);return `<li class="scr-row ${open===i?"on":""}"><span><b><button type="button" class="scr-pil" data-scropen="${i}" aria-expanded="${open===i}" aria-label="${open===i?"Fold sammen":"Fold ud"}">${open===i?"▾":"▸"}</button>${esc(sc.navn)}</b><small>${esc(sc.model)}</small></span><span class="num">${kr(r.total)}</span><span class="actions"><button class="link" data-scropen="${i}">${open===i?"Luk":"Ret"}</button><button class="link" data-scrdel="${i}">Slet</button></span></li>${open===i&&body?`<li class="scr-body">${body}</li>`:""}`}).join("");
   return `<section class="box" id="b-screening"><div class="box-h"><h2>Master</h2><button class="link" data-act="nyscr">${ui.nyScr?"Luk":"Ny master"}</button></div>
     ${ui.nyScr?`<form class="newaft" id="scrform" style="flex-direction:row;flex-wrap:wrap;align-items:end"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 200px">Navn<input id="scr-navn" value="Master ${d.screeninger.length+1}" style="border:1px solid var(--line);border-radius:4px;padding:7px 10px"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 220px">Vælg model<select id="scr-model">${MODELLER.map(m=>`<option>${m}</option>`).join("")}</select></label><button class="btn pri sm" type="submit">Opret master</button></form>`:""}
     ${d.screeninger.length?`<ul class="scr-list">${list}</ul>`:`<p class="empty">Ingen master endnu. Tryk "Ny master" og vælg, hvilken model du vil bruge.</p>`}
-    ${body}
     ${d.screeninger.length&&d.screeninger.every(sc=>sc.model===FRI)?"":timerHTML(d)}
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
       <dl><dt>Master i alt</dt><dd id="se-scr">${kr(b.scrTot)}</dd><dt class="tot">Total for alle master</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl>
