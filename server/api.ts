@@ -104,7 +104,7 @@ export function alphaApi(app: FastifyInstance, db: pg.Pool, kraevLogin: (req: Fa
     schema: { body: { type: "object", required: ["version", "data"], properties: {
       version: { type: "integer", minimum: 0 },
       data: { type: "object", additionalProperties: false, properties: {
-        kunder: liste, skader: liste, ejere: liste, drift: liste, mtyper: liste, rum: liste,
+        kunder: liste, skader: liste, ejere: liste, drift: liste, mtyper: liste, rum: liste, fagl: liste,
         mig: { type: "object", additionalProperties: false, properties: { titel: { type: "string", maxLength: 120 }, tlf: { type: "string", maxLength: 60 }, mail: { type: "string", maxLength: 200 } } },
         kinfo: { type: "object", maxProperties: 2000, additionalProperties: { type: "object", additionalProperties: { type: "string", maxLength: 200 } } },
         driftleder: { type: "object", maxProperties: 50, additionalProperties: { type: "string", maxLength: 120 } },
