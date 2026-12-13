@@ -1002,7 +1002,7 @@ const matPaa=nr=>MAT.filter(x=>x.ud&&x.ud.sag===nr);
 function matSagHTML(s){
   const paa=matPaa(s.nr), ret=MRETUR.filter(r=>r.sag===s.nr);
   let h=ui.nyUdl?udlForm(s.nr):"";
-  h+=paa.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Placering</th><th>Udlånt</th><th class="r">Dage ude</th><th></th></tr></thead><tbody>${paa.map(x=>`<tr><td class="num">${x.nr}</td><td>${esc(x.model)}</td><td>${esc(x.ud.af)}</td><td>${esc(x.ud.plac)||"–"}</td><td>${kort(x.ud.dato)}</td><td class="r num">${dageUde(x.ud.dato)}</td><td class="r"><button class="link" data-retur="${x.nr}">Leveret tilbage</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen lige nu.</p>`;
+  h+=paa.length?`<div class="tw"><table><thead><tr><th>Nr.</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th class="r">Dage ude</th><th></th></tr></thead><tbody>${paa.map(x=>`<tr><td class="num">${x.nr}</td><td>${esc(x.model)}</td><td>${esc(x.ud.af)}</td><td>${kort(x.ud.dato)}</td><td class="r num">${dageUde(x.ud.dato)}</td><td class="r"><button class="link" data-retur="${x.nr}">Leveret tilbage</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Intet materiel er lånt ud til sagen lige nu.</p>`;
   if(ret.length)h+=`<div class="tw"><table><thead><tr><th>Leveret tilbage</th><th>Materiel</th><th>Lånt af</th><th>Udlånt</th><th>Retur</th><th class="r">Dage</th></tr></thead><tbody>${ret.map(r=>`<tr class="mret"><td class="num">${r.nr}</td><td>${esc(r.model)}</td><td>${esc(r.af)}</td><td>${kort(r.ud)}</td><td>${kort(r.ind)}</td><td class="r num">${dage(r.ind)-dage(r.ud)}</td></tr>`).join("")}</tbody></table></div>`;
   return h;
 }
@@ -1013,7 +1013,6 @@ function udlForm(fastSag){
     <label>Materiel<select id="u-mat">${mtyper().map(t=>{const l=ledig.filter(x=>x.type===t);return l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${x.nr}" ${x.nr===ui.udlNr?"selected":""}>${x.nr} · ${esc(x.model)}</option>`).join("")}</optgroup>`:""}).join("")}</select></label>
     <label>Lånt af<input id="u-af" list="u-af-l" placeholder="Sanitørens navn" required autocomplete="off"><datalist id="u-af-l">${laanere().map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
     ${fastSag?`<input type="hidden" id="u-sag" value="${fastSag}">`:`<label>Sag<select id="u-sag">${aab.map(s=>`<option value="${s.nr}">${s.nr} · ${esc(s.adr)}</option>`).join("")}</select></label>`}
-    <label>Placering<input id="u-plac" placeholder="Fx køkken"></label>
     <label>Udlånt<input id="u-dato" type="date" value="${TODAY}"></label>
     <button class="btn pri sm" type="submit">Registrér udlån</button></form>`;
 }
@@ -1021,7 +1020,7 @@ function matUdlaan(){
   const x=MAT.find(m=>m.nr===$("u-mat").value); if(!x){toast("Vælg materiel.");return}
   const sag=$("u-sag").value; if(!sag){toast("Vælg en sag.");return}
   const af=$("u-af").value.trim(); if(!af){toast("Skriv hvem der låner.");return}
-  x.ud={af,sag,plac:$("u-plac").value.trim(),dato:$("u-dato").value||TODAY,aflaest:""};
+  x.ud={af,sag,dato:$("u-dato").value||TODAY,aflaest:""};
   if(sag&&find(sag))D(find(sag)).log.unshift({tid:NOW,af:ME,txt:"Materiel udlånt: "+x.nr+" ("+x.model+") til "+x.ud.af});
   ui.nyUdl=false;ui.udlNr="";rerender();toast(x.nr+" er udlånt til "+x.ud.af+".");
 }
