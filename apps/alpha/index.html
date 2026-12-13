@@ -812,7 +812,7 @@ function beregn(s){
   const d=D(s);
   const scrTot=d.screeninger.reduce((a,sc)=>a+beregnScr(sc).total,0);
   const ueBilag=d.poster.Underleverandører.reduce((a,p)=>a+p[3]*p[4],0);
-  const ue=d.screeninger.length?ueBilag*1.12:0;
+  const ue=0; /* UE-gebyr lægges ikke længere automatisk på; tastes i masteren */
   const salg=scrTot+ue;
   const udg=PTABS.reduce((a,t)=>a+d.poster[t].reduce((b,p)=>b+p[3]*p[4],0),0);
   return {scrTot,ueBilag,ue,salg,udg};
@@ -1334,7 +1334,7 @@ function screeningBox(s,b,dg){
     ${body}
     ${d.screeninger.length&&d.screeninger.every(sc=>sc.model===FRI)?"":timerHTML(d)}
     <div class="scr-sum" style="border-top:1px solid var(--line2)">
-      <dl><dt>Master i alt</dt><dd id="se-scr">${kr(b.scrTot)}</dd><dt>Underleverandører inkl. 12 % gebyr</dt><dd id="se-ue">${b.ue?kr(b.ue):"–"}</dd><dt class="tot">Total for alle master</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl>
+      <dl><dt>Master i alt</dt><dd id="se-scr">${kr(b.scrTot)}</dd><dt class="tot">Total for alle master</dt><dd class="tot" id="se-s">${kr(b.salg)}</dd></dl>
       <dl><dt>Salg (fra master)</dt><dd id="se-s2">${kr(b.salg)}</dd><dt>Udgifter (fra sagsposter)</dt><dd id="se-u">${kr(b.udg)}</dd><dt class="tot">Dækning</dt><dd class="tot" id="se-d">${b.salg?kr(b.salg-b.udg)+" · "+dg+" %":"–"}</dd></dl>
     </div>
     ${d.screeninger.length?`<div class="pad actions" style="border-top:1px solid var(--line2)"><button class="btn sm" data-later>Overfør til fakturakladde</button></div>`:""}
@@ -1507,7 +1507,7 @@ function opdaterScreening(){
     const r=beregnScr(sc);$("ss-y").textContent=kr(r.ydelser);$("ss-s").textContent=kr(r.smaa);$("ss-t").textContent=kr(r.total);
     const rows=document.querySelectorAll(".scr-row .num");if(rows[ui.scrOpen])rows[ui.scrOpen].textContent=kr(r.total);}
   const b=beregn(s); sync(s);
-  $("se-scr").textContent=kr(b.scrTot);$("se-ue").textContent=b.ue?kr(b.ue):"–";$("se-s").textContent=kr(b.salg);$("se-s2").textContent=kr(b.salg);$("se-u").textContent=kr(b.udg);$("se-d").textContent=b.salg?kr(b.salg-b.udg)+" · "+pct(b.salg-b.udg,b.salg)+" %":"–";
+  $("se-scr").textContent=kr(b.scrTot);$("se-s").textContent=kr(b.salg);$("se-s2").textContent=kr(b.salg);$("se-u").textContent=kr(b.udg);$("se-d").textContent=b.salg?kr(b.salg-b.udg)+" · "+pct(b.salg-b.udg,b.salg)+" %":"–";
 }
 
 document.addEventListener("click",e=>{
