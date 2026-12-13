@@ -13,6 +13,28 @@ ul.todo:not(:has(li))::after{content:"Intet venter på dig lige nu.";display:blo
 .tw.nye:has(tbody:not(:has(tr)))::after{content:"Ingen nye sager.";display:block;padding:12px 16px;color:#6b7a86;font-size:14px}
 .mig{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
 .mig:hover .name{text-decoration:underline}
+.kgrid{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:22px;align-items:start}
+.kmain{display:flex;flex-direction:column;gap:22px;min-width:0}.kmain>.box{margin:0}
+@media(max-width:1024px){.kgrid{grid-template-columns:minmax(0,1fr)}.klist .lst{max-height:260px}}
+.klist .lst{max-height:560px;overflow:auto;padding:0}.klist .lst li{padding:0}.klist li.on{background:var(--info);box-shadow:inset 3px 0 0 var(--navy)}
+.kli{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px 16px}.kli b{font-weight:500;display:block}.kli small{margin:0;color:var(--muted);font-size:12.5px}.kli:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+label.chk{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--fg);cursor:pointer}label.chk.kli{display:flex;align-items:flex-start}label.chk.kli input{margin-top:4px}
+.kmapw{border-bottom:1px solid var(--line2)}.kmap{background:#eef2f5}.kmap svg{display:block;width:100%;height:auto;max-height:420px}.kmap.leaf{height:420px}.kmap.tom{padding:24px}
+.kmap-l{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:7px 16px;margin:0}.kmap-l i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.kmap-l i.sq{border-radius:0;background:var(--navy)}
+.kform.kbem{grid-template-columns:repeat(5,minmax(0,1fr));border-top:0;border-bottom:1px solid var(--line2);align-items:end}
+.kform.kbem>label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}.kform.kbem>label.chk{flex-direction:row;font-size:14px;color:var(--fg)}
+.kform.kbem select,.kform.kbem input{border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0;background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px}
+.kkrav{grid-column:1/-1;border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px}.kkrav legend{font-size:12.5px;color:var(--muted);padding:0;margin-bottom:4px}
+.ktab tr.off td{color:var(--grey)}.ktab td{vertical-align:top}.kk{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin:1px 0;white-space:nowrap;color:var(--muted)}.kk.on{border-color:var(--navy);color:var(--navy)}
+.kmu li{align-items:flex-start}.kmu li.on{background:var(--info)}.kmu-l{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-width:0}.kmu-l input{margin-top:5px}.kmu-n{text-align:right;white-space:nowrap}.kmu .kbest{color:var(--ok);font-weight:500}
+.ksave{padding:10px 16px;margin:0;border-top:1px solid var(--line2);font-size:14.5px}
+.kwarn{padding:8px 16px;margin:0;color:#7a5200;background:#fbf5e8;border-bottom:1px solid var(--line2);font-size:14px}
+.kmain a.btn{text-decoration:none;color:var(--fg)}
+.kinfo{padding:10px 14px;background:var(--info);border:1px solid var(--line);border-radius:4px;margin:0 0 14px}
+.mwt input,.mwt select{border:1px solid var(--line);border-radius:4px;padding:5px 7px;min-width:0;background:var(--surface);color:var(--fg);font:inherit;font-size:14px}.mwt td{vertical-align:top}.mwt tr.off input{color:var(--grey)}
+.mwk{display:flex;flex-wrap:wrap;gap:2px 12px;max-width:360px}.mwk .chk{font-size:13px}
+.addl select{border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--surface);color:var(--fg);min-width:0}.addl.kfi{flex-wrap:wrap}.addl.kfi input{flex:1 1 110px}
+@media(max-width:700px){.kform.kbem{grid-template-columns:repeat(2,minmax(0,1fr))}.kmap.leaf{height:300px}}
 .lst{list-style:none;margin:0;padding:6px 0}
 .lst li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 16px;font-size:14.5px}
 .lst li+li{border-top:1px solid var(--line2)}
@@ -779,7 +801,7 @@ tr.mret td{color:var(--muted)}
     <button data-route="sager">Sager</button>
     <button data-later data-ao hidden>Arbejdsordrer</button><!-- standby: vises når AO_AKTIV=true -->
     <button data-route="materiel">Materiel</button>
-    <button data-later>Kort</button>
+    <button data-route="kort">Kort</button>
   </nav>
   <div class="gemstatus" id="gemstatus" aria-live="polite"></div>
   <div class="me"><button class="mig" data-route="profil" title="Min profil"><span class="av" id="av">MK</span><span class="name" id="mignavn">Mr. Kanstrup</span></button><form id="logud" class="logud" method="post" action="/logout"><button type="submit">Log ud</button></form></div>
@@ -1181,8 +1203,7 @@ function opdDage(t){t=String(t||"");if(/^(Lige nu|I dag)/.test(t))return 0;if(/^
 function opdKey(s){return Math.min(opdDage(s.opd),...under(s).map(x=>opdDage(x.opd)))}
 
 /* ---------- Materiel (udlån og retur fra lageret) ---------- */
-const SANITORER=SERVER?[]:["Mads H.","Sara K.","Ali R.","Jonas P.","Emil T."];
-const laanere=()=>[...new Set([...SANITORER,...alleLaan().map(r=>r.ud.af),...MRETUR.map(r=>r.af)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,"da"));
+const laanere=()=>[...new Set([...MEDARB.filter(m=>!m.ude).map(m=>m.navn),...alleLaan().map(r=>r.ud.af),...MRETUR.map(r=>r.af)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,"da"));
 const MTYPER=["Rullestillads","Turboværn","Stige","Byggelampe","Støvvæg","Industristøvsuger","Slibemaskine","Generator","Afdækningsplade","Stålstempel"];
 const mtyper=()=>[...new Set([...MTYPER,...MAT.map(x=>x.type)])];
 const MDRN=["","jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
@@ -2337,6 +2358,7 @@ function render(keepScroll){
   else if(r==="materiel"||r.startsWith("materiel~")){if(r.startsWith("materiel~")){const n=decodeURIComponent(r.slice(9));if(MAT.some(m=>m.nr===n)&&ui.mvisR!==r){ui.mvis=n;ui.mvisR=r}}html=vMateriel();nav="materiel"}
   else if(r==="ny-sag"){html=vNy();nav="sager"}
   else if(r==="profil"){html=vProfil();nav="profil"}
+  else if(r==="kort"){html=vKortSide();nav="kort"}
   else if(/^rap-/.test(r)&&curRap()){html=vRapport();nav="sager"}
   else if(r.startsWith("sag-")&&find(r.slice(4))){html=vSag(r.slice(4));nav="sager"}
   else if(r.startsWith("billeder-")&&find(r.slice(9))){html=vBilleder(r.slice(9));nav="sager"}
@@ -2351,6 +2373,7 @@ function render(keepScroll){
   if(r==="materiel"||r.startsWith("materiel~")){opdaterMat();
     $("mq").oninput=e=>{ui.mq=e.target.value;opdaterMat()};
     [["m-ty","mty"],["m-af","maf"]].forEach(([id,k])=>{const el=$(id);if(el)el.onchange=e=>{ui[k]=e.target.value;e.target.classList.toggle("set",!!e.target.value);opdaterMat()}});}
+  if(r==="kort")kortEfter();else if(KMAP){KMAP.remove();KMAP=null}
   if(keepScroll)window.scrollTo(0,y);
 }
 function rerender(){render(true)}
@@ -2587,6 +2610,274 @@ document.addEventListener("submit",e=>{const f=e.target;if(f.id==="logud")return
     if(ny!==gl)d.log.unshift({tid:NOW,af:ME,txt:"Rum omdøbt: "+gl+" til "+ny});rerender();toast("Gemt.");return}
   if(f.hasAttribute("data-addrum")){const i=f.querySelector("input");const n=i.value.trim();const d=D(curSag());if(!n)return;if(d.rum.includes(n)){toast(n+" findes allerede.");return}d.rum.push(n);d.log.unshift({tid:NOW,af:ME,txt:"Rum tilføjet: "+n});rerender();toast(n+" er tilføjet.");return}
 });
+/* ---------- Kort: bemanding, samkørsel, rute og km-rapport ---------- */
+/* Formål: færre kørte km. Medarbejdere gemmes kun med postnummer (aldrig vej). Afstand: vejafstand fra OSRM via serveren, ellers luftlinje × 1,3. */
+const POSTGEO={"1000":[12.575,55.68,"København K"],"1620":[12.545,55.672,"København V"],"1650":[12.553,55.669,"København V"],"2000":[12.53,55.68,"Frederiksberg"],
+ "2100":[12.58,55.71,"København Ø"],"2200":[12.55,55.695,"København N"],"2300":[12.6,55.66,"København S"],"2400":[12.52,55.71,"København NV"],"2450":[12.53,55.65,"København SV"],
+ "2500":[12.51,55.66,"Valby"],"2600":[12.4,55.665,"Glostrup"],"2605":[12.42,55.65,"Brøndby"],"2610":[12.45,55.68,"Rødovre"],"2620":[12.36,55.68,"Albertslund"],"2625":[12.36,55.65,"Vallensbæk"],
+ "2630":[12.3,55.65,"Taastrup"],"2635":[12.35,55.615,"Ishøj"],"2640":[12.19,55.65,"Hedehusene"],"2650":[12.475,55.63,"Hvidovre"],"2660":[12.42,55.62,"Brøndby Strand"],"2665":[12.39,55.61,"Vallensbæk Strand"],
+ "2670":[12.35,55.6,"Greve"],"2680":[12.29,55.55,"Solrød Strand"],"2700":[12.49,55.705,"Brønshøj"],"2720":[12.5,55.69,"Vanløse"],"2730":[12.44,55.724,"Herlev"],"2740":[12.4,55.72,"Skovlunde"],
+ "2750":[12.363,55.731,"Ballerup"],"2760":[12.32,55.75,"Måløv"],"2765":[12.3,55.74,"Smørum"],"2770":[12.63,55.63,"Kastrup"],"2791":[12.67,55.59,"Dragør"],"2800":[12.505,55.771,"Kongens Lyngby"],
+ "2820":[12.54,55.75,"Gentofte"],"2830":[12.475,55.795,"Virum"],"2840":[12.47,55.81,"Holte"],"2860":[12.47,55.735,"Søborg"],"2880":[12.45,55.76,"Bagsværd"],"2900":[12.57,55.73,"Hellerup"],
+ "2920":[12.58,55.75,"Charlottenlund"],"2930":[12.59,55.77,"Klampenborg"],"2950":[12.56,55.85,"Vedbæk"],"2970":[12.5,55.88,"Hørsholm"],"3000":[12.59,56.03,"Helsingør"],"3400":[12.3,55.927,"Hillerød"],
+ "3450":[12.358,55.871,"Allerød"],"3460":[12.425,55.846,"Birkerød"],"3500":[12.375,55.782,"Værløse"],"3520":[12.367,55.808,"Farum"],"3600":[12.07,55.84,"Frederikssund"],"3660":[12.19,55.77,"Stenløse"],
+ "4000":[12.08,55.64,"Roskilde"],"4600":[12.18,55.46,"Køge"]};
+function pgeo(p){p=String(p||"").trim().slice(0,4);if(POSTGEO[p])return POSTGEO[p];const n=+p;if(n>=1000&&n<1500)return POSTGEO["1000"];if(n>=1500&&n<1800)return POSTGEO["1620"];if(n>=1800&&n<2000)return POSTGEO["2000"];return null}
+const pby=p=>{const g=pgeo(p);return g?g[2]:""};
+const KOMP=["Trailerkørekort (BE)","Asbestkursus","Liftcertifikat","Stilladsbevis"];
+const MEDARB=SERVER?[]:[
+ {navn:"Mads H.",postnr:"2610",afd:"Storskade",bil:"hjem",komp:["Trailerkørekort (BE)","Stilladsbevis"]},
+ {navn:"Sara K.",postnr:"2500",afd:"Storskade",bil:"hjem",komp:["Asbestkursus"]},
+ {navn:"Ali R.",postnr:"2730",afd:"Fugt og skimmel",bil:"hjem",komp:[]},
+ {navn:"Jonas P.",postnr:"2630",afd:"Storskade",bil:"hjem",komp:["Trailerkørekort (BE)"]},
+ {navn:"Emil T.",postnr:"2300",afd:"Storskade",bil:"firma",komp:["Liftcertifikat"]},
+ {navn:"Line D.",postnr:"2750",afd:"Løsøre",bil:"hjem",komp:[]},
+ {navn:"Kasper V.",postnr:"2605",afd:"Storskade",bil:"hjem",komp:["Asbestkursus","Trailerkørekort (BE)"]},
+ {navn:"Rasmus E.",postnr:"2900",afd:"Multiservice",bil:"firma",komp:[]}];
+const FIRMAER=SERVER?[]:[{navn:"Ocab, Farum",adr:"Rugmarken 36",postnr:"3520"}];
+const FRAVAER=SERVER?[]:[{navn:"Jonas P.",type:"Fravær",fra:"2026-11-14",til:"2026-11-15"},{navn:"Emil T.",type:"Vagt",fra:"2026-11-10",til:"2026-11-16"}];
+const BIL={hjem:"Har bilen med hjem",firma:"Bilen holder i firmaet"};
+const KM_FAKTOR=1.3, PLADSER=3;
+/* Positioner */
+function jit(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return [((h%97)/97-.5)*.012,(((h>>8)%89)/89-.5)*.008]}
+function sagPos(s){const g=D(s).geo;if(g&&isFinite(g.lon))return {lon:g.lon,lat:g.lat,vej:1};const p=pgeo((s.by||"").slice(0,4));if(!p)return null;const [a,b]=jit(s.nr);return {lon:p[0]+a,lat:p[1]+b}}
+function mwPos(m){const p=pgeo(m.postnr);return p?{lon:p[0],lat:p[1]}:null}
+function firmaPos(f){if(!f)return null;if(f.geo&&isFinite(f.geo.lon))return {lon:f.geo.lon,lat:f.geo.lat,vej:1};const p=pgeo(f.postnr);return p?{lon:p[0],lat:p[1]}:null}
+const fAdr=f=>f?`${f.adr}, ${f.postnr} ${pby(f.postnr)}`.trim():"";
+const sAdr=s=>`${s.adr}, ${s.by}`;
+/* Afstande */
+const KMC={};let kmVentende=null;const kmTjek=new Set(),geoTjek=new Set();
+const pk=p=>p.lon.toFixed(4)+","+p.lat.toFixed(4);
+function luft(a,b){const r=Math.PI/180,h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
+function km(a,b){if(!a||!b)return null;const k=pk(a)+"|"+pk(b);if(KMC[k]!=null)return KMC[k];const d=luft(a,b);return d<.05?0:Math.round(Math.max(2,d*KM_FAKTOR)*10)/10}
+const vejKm=(a,b)=>a&&b&&KMC[pk(a)+"|"+pk(b)]!=null;
+function kmHent(pts){if(!SERVER)return;const u=[...new Map(pts.filter(Boolean).map(p=>[pk(p),p])).values()].slice(0,40);if(u.length<2)return;
+  const mangler=u.some(a=>u.some(b=>a!==b&&KMC[pk(a)+"|"+pk(b)]==null));if(!mangler)return;const sig=u.map(pk).sort().join(";");if(kmTjek.has(sig))return;kmTjek.add(sig);
+  api("POST","/api/geo/matrix",{p:u.map(p=>[+p.lon.toFixed(5),+p.lat.toFixed(5)])}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.km))return;
+    u.forEach((a,i)=>u.forEach((b,n)=>{const v=j.km[i]&&j.km[i][n];if(typeof v==="number")KMC[pk(a)+"|"+pk(b)]=v}));if(route()==="kort")rerender()}).catch(()=>{})}
+function geoHent(nogle,q,saet){if(!SERVER||geoTjek.has(nogle))return;geoTjek.add(nogle);
+  api("GET","/api/geo/sted?q="+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(j=>{if(j&&isFinite(j.lon)&&isFinite(j.lat)){saet({lon:j.lon,lat:j.lat});if(route()==="kort")rerender()}}).catch(()=>{})}
+/* Data og hjælpere */
+const kAabne=()=>sager.filter(s=>!s.parent&&["ny","venter","aktiv"].includes(s.status)&&(ui.kAlle||s.ejer===ME));
+const kFirma=()=>FIRMAER[Math.min(ui.kFi||0,Math.max(0,FIRMAER.length-1))];
+function kStatus(m,dato,dage){const til=isoPlus(dato,Math.max(1,dage)-1),fr=FRAVAER.filter(f=>f.navn===m.navn&&f.fra<=til&&f.til>=dato);return {fravaer:fr.some(f=>f.type==="Fravær"),vagt:fr.some(f=>f.type==="Vagt")}}
+const r1=n=>Math.round(n*10)/10, kmF=n=>n==null?"–":fmtN(r1(n))+" km";
+function kKand(s){const sp=sagPos(s),f=kFirma(),fp=firmaPos(f),o=kOpts();
+  return MEDARB.filter(m=>!m.ude).map(m=>{const hp=mwPos(m),dHS=km(hp,sp),dHF=km(hp,fp),dFS=km(fp,sp),st=kStatus(m,o.dato,o.dage);
+    const dir=m.bil==="hjem"?(dHS==null?null:2*dHS):(dFS==null?null:2*dFS), via=m.bil==="hjem"?(dHF==null||dFS==null?null:2*(dHF+dFS)):(dFS==null?null:2*dFS);
+    return {m,hp,dHS,dHF,dFS,dir,via,...st}}).sort((a,b)=>(a.dHS??999)-(b.dHS??999))}
+function kOpts(){return {dato:ui.kDato||TODAY,dage:Math.max(1,+ui.kDage||1),antal:Math.max(1,+ui.kAntal||2),krav:ui.kKrav||[],pl:Math.max(1,+ui.kPl||PLADSER)}}
+function kAuto(k,o){const frie=k.filter(c=>!c.fravaer&&c.hp);let valgt=frie.slice(0,o.antal);
+  o.krav.forEach(kr=>{if(valgt.some(c=>c.m.komp.includes(kr)))return;const ny=frie.find(c=>!valgt.includes(c)&&c.m.komp.includes(kr));if(!ny)return;
+    const ud=[...valgt].reverse().find(c=>!o.krav.some(x=>c.m.komp.includes(x)))||valgt[valgt.length-1];valgt=valgt.filter(c=>c!==ud).concat(ny)});
+  return valgt.map(c=>c.m.navn)}
+function perms(a){if(a.length<2)return [a];return a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]))}
+/* Kørselsmuligheder for et hold. Km gælder én dag (ud og hjem). */
+function kMuligheder(P,s,pl){const sp=sagPos(s),fp=firmaPos(kFirma()),n=P.length;if(!n||!sp)return [];const ud=[];
+  const hjem=P.filter(c=>c.m.bil==="hjem");
+  if(P.every(c=>c.dir!=null))ud.push({k:"A",navn:"Hver kører direkte",txt:`${n} bil${n>1?"er":""}. ${hjem.length?hjem.length+" kører hjemmefra":""}${hjem.length&&hjem.length<n?", ":""}${hjem.length<n?(n-hjem.length)+" henter bil i firmaet":""}.`,km:P.reduce((a,c)=>a+c.dir,0),biler:n,
+    ture:P.map(c=>({forer:c.m.navn,stop:[c.m.bil==="hjem"?{t:"mw",c}:{t:"firma"}],km:c.dir}))});
+  if(fp){const biler=Math.ceil(n/pl),dFS=km(fp,sp),komm=hjem.reduce((a,c)=>a+2*(c.dHF||0),0);
+    ud.push({k:"B",navn:"Mødes i firmaet",txt:`Alle mødes i firmaet og kører i ${biler} bil${biler>1?"er":""} derfra.${hjem.length?" "+hjem.length+" kører hjemmefra til firmaet i firmabil.":""}`,km:komm+biler*2*dFS,biler,
+      ture:[{forer:"Fra firmaet",stop:[{t:"firma"}],km:biler*2*dFS},...hjem.map(c=>({forer:c.m.navn,stop:[{t:"mw",c},{t:"firma"}],km:2*(c.dHF||0),komm:1}))]})}
+  if(hjem.length){let rest=[...P];const grp=[];
+    while(rest.some(c=>c.m.bil==="hjem")){const seed=rest.filter(c=>c.m.bil==="hjem").sort((a,b)=>(b.dHS||0)-(a.dHS||0))[0],g=[seed];rest=rest.filter(c=>c!==seed);
+      rest.sort((a,b)=>km(seed.hp,a.hp)-km(seed.hp,b.hp));while(g.length<pl&&rest.length)g.push(rest.shift());grp.push(g)}
+    rest.forEach(c=>{const g=grp.filter(g=>g.length<pl).sort((a,b)=>km(a[0].hp,c.hp)-km(b[0].hp,c.hp))[0];if(g)g.push(c)});
+    if(grp.length&&grp.flat().length===n){let tot=0;const ture=grp.map(g=>{let best=null;
+      g.filter(c=>c.m.bil==="hjem").forEach(dr=>perms(g.filter(c=>c!==dr)).forEach(o=>{let cur=dr.hp,l=0;o.forEach(c=>{l+=km(cur,c.hp);cur=c.hp});l+=km(cur,sp);if(!best||l<best.l)best={dr,o,l}}));
+      tot+=2*best.l;return {forer:best.dr.m.navn,stop:[{t:"mw",c:best.dr},...best.o.map(c=>({t:"mw",c}))],km:2*best.l}});
+      if(n>1)ud.push({k:"C",navn:"Samkørsel hjemmefra",txt:`${grp.length} bil${grp.length>1?"er":""}. ${ture.map(t=>t.forer+" henter "+(t.stop.length>1?t.stop.slice(1).map(x=>x.c.m.navn).join(" og "):"ingen")).join(". ")}.`.replace(/\.\./g,"."),km:tot,biler:grp.length,ture})}}
+  const min=Math.min(...ud.map(x=>x.km));ud.forEach(x=>x.bedst=x.km===min);return ud}
+/* Gmaps-link: kun adresser og postnumre */
+const gDir=st=>"https://www.google.com/maps/dir/"+st.map(encodeURIComponent).join("/");
+const stopTxt=x=>x.t==="firma"?fAdr(kFirma()):x.c.m.postnr+" "+pby(x.c.m.postnr);
+/* Skitsekort (SVG). På serveren lægges OpenStreetMap over. */
+function kortSvg(pk_,linjer){const pts=pk_.filter(p=>p&&p.pos);if(!pts.length)return `<div class="kmap tom"><p class="empty">Ingen positioner endnu. Tilføj postnumre under Min profil.</p></div>`;
+  let x0=Math.min(...pts.map(p=>p.pos.lon)),x1=Math.max(...pts.map(p=>p.pos.lon)),y0=Math.min(...pts.map(p=>p.pos.lat)),y1=Math.max(...pts.map(p=>p.pos.lat));
+  const px=Math.max(.02,(x1-x0)*.12),py=Math.max(.012,(y1-y0)*.12);x0-=px;x1+=px;y0-=py;y1+=py;const W=640,H=400,kx=Math.cos(55.7*Math.PI/180);
+  const sc=Math.min(W/((x1-x0)*kx),H/(y1-y0)),ox=(W-(x1-x0)*kx*sc)/2,oy=(H-(y1-y0)*sc)/2,X=p=>(ox+(p.lon-x0)*kx*sc).toFixed(1),Y=p=>(H-oy-(p.lat-y0)*sc).toFixed(1);
+  const farve={sag:"#b8483e",anden:"#9aa7b0",mw:"#006cb7",mwv:"#0f2a3d",firma:"#0f2a3d"};
+  return `<div class="kmapw"><div class="kmap" id="kmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Skitse over sag, medarbejdere og firma">
+    ${linjer.map(l=>`<polyline points="${l.p.filter(Boolean).map(p=>X(p)+","+Y(p)).join(" ")}" fill="none" stroke="${l.c||"#0f2a3d"}" stroke-width="2" ${l.stip?'stroke-dasharray="5 4"':""} opacity=".75"/>`).join("")}
+    ${pts.map(p=>p.t==="firma"?`<rect x="${X(p.pos)-6}" y="${Y(p.pos)-6}" width="12" height="12" fill="${farve.firma}"><title>${esc(p.navn)}</title></rect>`:`<circle cx="${X(p.pos)}" cy="${Y(p.pos)}" r="${p.t==="sag"?8:p.t==="anden"?5:6}" fill="${p.t==="mw"&&p.valgt?farve.mwv:farve[p.t]}" ${p.t==="mw"&&!p.valgt?'fill-opacity=".45"':""} stroke="#fff" stroke-width="1.5"><title>${esc(p.navn)}</title></circle>`).join("")}
+    ${pts.filter(p=>p.t!=="anden"&&(p.t!=="mw"||p.valgt)).map(p=>`<text x="${+X(p.pos)+10}" y="${+Y(p.pos)+4}" font-size="12" fill="#1c2830">${esc(p.kort||p.navn)}</text>`).join("")}
+  </svg></div><p class="kmap-l"><span><i style="background:#b8483e"></i>Sag</span><span><i style="background:#0f2a3d"></i>Valgt medarbejder</span><span><i style="background:#006cb7;opacity:.45"></i>Andre medarbejdere (postnr.)</span><span><i class="sq"></i>Firma</span><span><i style="background:#9aa7b0"></i>Andre åbne sager</span></p></div>`}
+let KMAP=null,KDATA=null;const LEAF_URL="/assets/leaflet.js";
+function hentLeaflet(){if(window.L)return Promise.resolve(window.L);return new Promise((ok,fejl)=>{if(!document.querySelector("link[data-leaf]")){const l=document.createElement("link");l.rel="stylesheet";l.href="/assets/leaflet.css";l.dataset.leaf=1;document.head.appendChild(l)}
+  const sc=document.createElement("script");const n=document.querySelector("script[nonce]");if(n)sc.nonce=n.nonce;sc.src=LEAF_URL;sc.onload=()=>ok(window.L);sc.onerror=()=>fejl(new Error("leaflet"));document.head.appendChild(sc)})}
+function kortEfter(){if(!SERVER||!KDATA)return;const el=$("kmap");if(!el)return;const data=KDATA;
+  hentLeaflet().then(L=>{if(!document.body.contains(el))return;if(KMAP){KMAP.remove();KMAP=null}el.innerHTML="";el.classList.add("leaf");
+    const m=L.map(el,{scrollWheelZoom:false});KMAP=m;L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+    const ll=p=>[p.lat,p.lon],b=[];
+    data.linjer.forEach(l=>{const p=l.p.filter(Boolean).map(ll);if(p.length>1)L.polyline(p,{color:l.c||"#0f2a3d",weight:3,opacity:.7,dashArray:l.stip?"6 5":null}).addTo(m)});
+    data.pkt.filter(p=>p&&p.pos).forEach(p=>{b.push(ll(p.pos));const c={sag:"#b8483e",anden:"#9aa7b0",mw:p.valgt?"#0f2a3d":"#006cb7",firma:"#0f2a3d"}[p.t];
+      L.circleMarker(ll(p.pos),{radius:p.t==="sag"?9:p.t==="anden"?5:7,color:"#fff",weight:2,fillColor:c,fillOpacity:p.t==="mw"&&!p.valgt?.5:1}).bindTooltip(esc(p.navn)).addTo(m)});
+    if(b.length)m.fitBounds(b,{padding:[30,30],maxZoom:14})}).catch(()=>{})}
+/* Eksempel-hold i prøven, så km-rapporten ikke er tom */
+function kortEks(){if(SERVER||kortEks.ok)return;kortEks.ok=1;const mk=(nr,dato,dage,folk,valg,kmv,kmf)=>{const s=find(nr);if(!s)return;(D(s).hold=D(s).hold||[]).push({id:nyId(),dato,dage,folk,krav:[],valg,km:kmv,kmFirma:kmf,firma:"Ocab, Farum",af:ME,tid:"11-11-2026 08:10"})};
+  mk("2026-0139","2026-11-10",3,["Sara K.","Mads H."],"Samkørsel hjemmefra",12.4,136.0);mk("2026-0133","2026-11-11",2,["Sara K."],"Hver kører direkte",4.0,100.0);mk("2026-0120","2026-11-12",1,["Line D.","Jonas P."],"Hver kører direkte",32.0,121.0)}
+function vKortSide(){kortEks();const fane=ui.kfane||"bemand";
+  const fn=[["bemand","Bemand en sag"],["rute","Rute over flere sager"],["rapport","Km-rapport"]];
+  const mangler=!MEDARB.length||!FIRMAER.length?`<p class="kinfo">${!MEDARB.length?"Opret medarbejdere med postnummer":"Tilføj firmaets adresse"} under <button class="link" data-route="profil">Min profil</button>, før Kort kan foreslå folk og km.</p>`:"";
+  return `<div class="head"><div><h1>Kort</h1><p class="lead">Find de nærmeste folk til en sag, og vælg den kørsel, der giver færrest km.</p></div></div>
+  ${mangler}
+  <div class="cats" style="padding:0 0 14px;border:0"><div class="seg" style="display:inline-flex" role="group" aria-label="Vis">${fn.map(([v,t])=>`<button data-kfane="${v}" class="${fane===v?"on":""}">${t}</button>`).join("")}</div></div>
+  ${fane==="rute"?vKortRute():fane==="rapport"?vKortRapport():vKortBemand()}
+  <p class="foot">Afstande er ${SERVER?"vejafstande fra OpenStreetMap (OSRM), når de kan hentes, ellers ":""}luftlinje × 1,3 mellem postnumre. Medarbejdere gemmes kun med postnummer. Kort: © OpenStreetMap-bidragydere.</p>`}
+function vKortBemand(){const L_=kAabne();KDATA=null;
+  if(!L_.length)return `<section class="box"><p class="empty" style="padding:16px">Ingen åbne sager. ${ui.kAlle?"":`<button class="link" data-act="kalle">Vis alle afdelingens sager</button>`}</p></section>`;
+  if(!ui.kSag||!L_.some(s=>s.nr===ui.kSag))ui.kSag=L_[0].nr;const s=find(ui.kSag),o=kOpts(),f=kFirma();
+  if(SERVER&&!D(s).geo)geoHent("s:"+s.nr,sAdr(s),g=>{D(s).geo=g});FIRMAER.forEach((x,i)=>{if(SERVER&&!x.geo)geoHent("f:"+i+x.adr,fAdr(x),g=>{x.geo=g})});
+  const k=kKand(s),nk=s.nr+"|"+o.dato+"|"+o.dage+"|"+o.antal+"|"+o.krav.join(",")+"|"+(ui.kFi||0);if(ui.kNk!==nk){ui.kNk=nk;ui.kValgt=kAuto(k,o)}
+  const valgt=new Set(ui.kValgt),P=k.filter(c=>valgt.has(c.m.navn)&&!c.fravaer&&c.hp),mu=kMuligheder(P,s,o.pl),B=mu.find(x=>x.k==="B"),best=mu.find(x=>x.bedst);
+  if(!ui.kValg||!mu.some(x=>x.k===ui.kValg))ui.kValg=best?best.k:null;const valg=mu.find(x=>x.k===ui.kValg);
+  const sp=sagPos(s),fp=firmaPos(f);kmHent([sp,fp,...k.map(c=>c.hp)]);
+  const kravMangler=o.krav.filter(kr=>!P.some(c=>c.m.komp.includes(kr)));
+  const naer=L_.filter(x=>x!==s).map(x=>({x,d:km(sp,sagPos(x))})).filter(o=>o.d!=null&&o.d<=10).sort((a,b)=>a.d-b.d);
+  const farver=["#0f2a3d","#3f8f5f","#c98a1b","#6b4fa0"];
+  const linjer=valg?valg.ture.filter(t=>!t.komm).map((t,i)=>({p:[...t.stop.map(x=>x.t==="firma"?fp:x.c.hp),sp],c:farver[i%4]})).concat(valg.ture.filter(t=>t.komm).map(t=>({p:[t.stop[0].c.hp,fp],c:"#9aa7b0",stip:1}))):[];
+  const pkt=[...naer.map(o=>({t:"anden",pos:sagPos(o.x),navn:o.x.nr+" "+o.x.adr})),...k.filter(c=>c.hp).map(c=>({t:"mw",pos:c.hp,navn:c.m.navn+" ("+c.m.postnr+")",kort:c.m.navn,valgt:valgt.has(c.m.navn)})),fp?{t:"firma",pos:fp,navn:f.navn}:null,{t:"sag",pos:sp,navn:s.nr+" "+s.adr,kort:s.adr}];
+  KDATA={pkt,linjer};
+  const holds=(D(s).hold||[]).slice().sort((a,b)=>b.dato.localeCompare(a.dato));
+  return `<div class="kgrid"><section class="box klist"><div class="box-h"><h2>Åbne sager</h2><span class="sub">${L_.length}</span></div>
+    <ul class="lst">${L_.map(x=>`<li class="${x.nr===s.nr?"on":""}"><button class="kli" data-ksag="${x.nr}"><b>${esc(x.adr)}</b><small>${esc(x.by)} · ${x.nr} · ${esc(ST[x.status])}</small></button></li>`).join("")}</ul>
+    <p class="sub" style="padding:8px 16px;margin:0"><label class="chk"><input type="checkbox" data-act="kalle" ${ui.kAlle?"checked":""}> Vis alle afdelingens sager</label></p></section>
+  <div class="kmain"><section class="box"><div class="box-h"><h2>${esc(s.adr)}, ${esc(s.by)}</h2><span class="sub"><button class="link" data-route="sag-${s.nr}">Sag ${s.nr}</button> · ${esc(s.skade)} · ${esc(s.kunde)}</span></div>
+    <div class="kform kbem" id="kbem">
+      <label>Dato<input type="date" id="kb-dato" value="${o.dato}"></label>
+      <label>Antal dage<input type="number" id="kb-dage" min="1" max="60" value="${o.dage}"></label>
+      <label>Antal folk<input type="number" id="kb-antal" min="1" max="12" value="${o.antal}"></label>
+      <label>Pladser pr. bil<input type="number" id="kb-pl" min="1" max="9" value="${o.pl}"></label>
+      <label>Kør fra firma${FIRMAER.length>1?`<select id="kb-fi">${FIRMAER.map((x,i)=>`<option value="${i}" ${i===(ui.kFi||0)?"selected":""}>${esc(x.navn)}</option>`).join("")}</select>`:`<input value="${esc(f?f.navn:"Ingen adresse")}" disabled>`}</label>
+      <fieldset class="kkrav"><legend>Krav til holdet</legend>${KOMP.map(kr=>`<label class="chk"><input type="checkbox" data-kkrav="${esc(kr)}" ${o.krav.includes(kr)?"checked":""}> ${esc(kr)}</label>`).join("")||'<span class="sub">Tilføj kompetencer under Min profil.</span>'}</fieldset>
+    </div>
+    ${kortSvg(pkt,linjer)}
+    ${naer.length?`<p class="sub" style="padding:8px 16px;margin:0">Andre åbne sager inden for 10 km: ${naer.slice(0,5).map(o=>`<button class="link" data-ksag="${o.x.nr}">${esc(o.x.adr)}</button> (${kmF(o.d)})`).join(", ")}. Overvej at samle kørslen.</p>`:""}
+  </section>
+  <section class="box"><div class="box-h"><h2>Forslag til holdet</h2><span class="sub">Nærmeste først. ${P.length} af ${o.antal} valgt. Sæt og fjern flueben for at ændre holdet.</span></div>
+    ${kravMangler.length?`<p class="kwarn">Ingen på holdet har ${kravMangler.map(esc).join(" eller ")}.</p>`:""}
+    <div class="tw"><table class="sl ktab"><thead><tr><th></th><th>Medarbejder</th><th>Postnr.</th><th>Kompetencer</th><th class="r">Hjem til sag</th><th class="r">Direkte (t/r)</th><th class="r">Via firma (t/r)</th><th class="r">Sparer direkte</th></tr></thead><tbody>
+    ${k.map(c=>{const sp_=c.via!=null&&c.dir!=null?c.via-c.dir:null,off=c.fravaer||!c.hp;return `<tr class="${off?"off":""}"><td><input type="checkbox" data-kmw="${esc(c.m.navn)}" ${valgt.has(c.m.navn)&&!off?"checked":""} ${off?"disabled":""} aria-label="Vælg ${esc(c.m.navn)}"></td>
+      <td>${esc(c.m.navn)}${c.fravaer?'<small class="sm-blk">Fravær</small>':""}${c.vagt?'<small class="sm-blk">Har vagt</small>':""}${!c.hp?'<small class="sm-blk">Mangler postnr.</small>':""}</td><td>${esc(c.m.postnr||"–")}<small class="sm-blk">${esc(pby(c.m.postnr))}</small></td>
+      <td>${c.m.komp.length?c.m.komp.map(x=>`<span class="${o.krav.includes(x)?"kk on":"kk"}">${esc(x)}</span>`).join(" "):"–"}</td>
+      <td class="r num">${kmF(c.dHS)}</td><td class="r num">${c.m.bil==="hjem"?kmF(c.dir):'<span class="sub" title="Bilen holder i firmaet">Henter bil</span>'}</td><td class="r num">${kmF(c.via)}</td>
+      <td class="r num">${c.m.bil==="hjem"&&sp_!=null?(sp_>0?"<b>"+kmF(sp_)+"</b>":kmF(sp_)):"–"}</td></tr>`}).join("")}</tbody></table></div></section>
+  <section class="box"><div class="box-h"><h2>Sådan kører holdet</h2><span class="sub">Km pr. dag, ud og hjem${o.dage>1?" · "+o.dage+" dage":""}</span></div>
+    ${mu.length?`<ul class="lst kmu">${mu.map(x=>`<li class="${x.k===ui.kValg?"on":""}"><label class="kmu-l"><input type="radio" name="kvalg" data-kvalg="${x.k}" ${x.k===ui.kValg?"checked":""}><span><b>${esc(x.navn)}</b>${x.bedst?'<small class="kbest">Færrest km</small>':""}<small class="sm-blk">${esc(x.txt)}</small></span></label>
+      <span class="kmu-n num"><b>${kmF(x.km)}</b><small class="sm-blk">${o.dage>1?kmF(x.km*o.dage)+" i alt":x.biler+" bil"+(x.biler>1?"er":"")}</small></span></li>`).join("")}</ul>
+      ${valg&&B&&valg.k!=="B"?`<p class="ksave">${B.km-valg.km>0?`Sparer <b>${kmF((B.km-valg.km)*o.dage)}</b> (ca. ${kr(Math.round((B.km-valg.km)*o.dage*KM_KOST))}) i forhold til at mødes i firmaet.`:`Giver ${kmF((valg.km-B.km)*o.dage)} mere end at mødes i firmaet.`}</p>`:""}
+      ${valg?`<div class="pad actions" style="border-top:1px solid var(--line2)"><button class="btn pri" data-act="kgem">Gem holdet på sagen</button>${valg.ture.filter(t=>!t.komm).map((t,i)=>`<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(gDir([...t.stop.map(stopTxt),sAdr(s)]))}">Rute${valg.ture.filter(t=>!t.komm).length>1?" "+(i+1):""} i Google Maps</a>`).join("")}</div>`:""}`
+      :`<p class="empty" style="padding:16px">Vælg mindst én medarbejder.</p>`}</section>
+  <section class="box"><div class="box-h"><h2>Planlagte hold på sagen</h2><span class="sub">Km gemmes til km-rapporten</span></div>
+    ${holds.length?`<div class="tw"><table class="sl"><thead><tr><th>Dato</th><th>Folk</th><th>Kørsel</th><th class="r">Km i alt</th><th class="r">Via firma</th><th></th></tr></thead><tbody>${holds.map(h=>`<tr><td class="nowrap">${dk(h.dato)}${h.dage>1?`<small class="sm-blk">${h.dage} dage</small>`:""}</td><td>${h.folk.map(esc).join(", ")}</td><td>${esc(h.valg)}</td><td class="r num">${kmF(h.km*h.dage)}</td><td class="r num">${kmF(h.kmFirma*h.dage)}</td>
+      <td class="r nowrap">${h.post?'<span class="sub">I Sagsposter</span>':`<button class="link" data-khpost="${h.id}">Læg kørsel i Sagsposter</button>`} &nbsp; <button class="link" data-khslet="${h.id}">${ui.khDel===h.id?"Bekræft":"Slet"}</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty" style="padding:12px 16px">Ingen hold gemt endnu.</p>`}</section></div></div>`}
+/* Rute: rækkefølge der giver færrest km (nærmeste nabo + 2-opt) */
+function ruteBedst(start,st,retur){const pos=st.map(sagPos);let rest=st.map((_,i)=>i),cur=start,ord=[];
+  while(rest.length){rest.sort((a,b)=>km(cur,pos[a])-km(cur,pos[b]));const n=rest.shift();ord.push(n);cur=pos[n]}
+  const len=o=>{let l=0,c=start;o.forEach(i=>{l+=km(c,pos[i]);c=pos[i]});return l+(retur?km(c,start):0)};let bedre=true,g=0;
+  while(bedre&&g++<50){bedre=false;for(let i=0;i<ord.length-1;i++)for(let j=i+1;j<ord.length;j++){const n=[...ord.slice(0,i),...ord.slice(i,j+1).reverse(),...ord.slice(j+1)];if(len(n)<len(ord)-.01){ord=n;bedre=true}}}
+  return {ord,len:len(ord),len0:len(st.map((_,i)=>i))}}
+function vKortRute(){const L_=kAabne();KDATA=null;const valgt=(ui.kRute||[]).filter(n=>L_.some(s=>s.nr===n)),st=valgt.map(find);
+  const starts=[...FIRMAER.map((f,i)=>({k:"f"+i,navn:f.navn,pos:firmaPos(f),adr:fAdr(f)})),...MEDARB.filter(m=>!m.ude&&mwPos(m)).map(m=>({k:"m"+m.navn,navn:m.navn+" (hjem, "+m.postnr+")",pos:mwPos(m),adr:m.postnr+" "+pby(m.postnr)}))];
+  const S=starts.find(x=>x.k===ui.kStart)||starts[0],retur=ui.kRetur!==false;
+  if(SERVER)L_.forEach(s=>{if(!D(s).geo)geoHent("s:"+s.nr,sAdr(s),g=>{D(s).geo=g})});
+  let res=null;if(S&&st.length){kmHent([S.pos,...st.map(sagPos)]);res=ruteBedst(S.pos,st,retur)}
+  const pts=res?[S.pos,...res.ord.map(i=>sagPos(st[i])),...(retur?[S.pos]:[])]:[];
+  KDATA={pkt:[...L_.filter(s=>!valgt.includes(s.nr)).map(s=>({t:"anden",pos:sagPos(s),navn:s.nr+" "+s.adr})),...(S?[{t:"firma",pos:S.pos,navn:S.navn,kort:"Start"}]:[]),...st.map((s,i)=>({t:"sag",pos:sagPos(s),navn:s.nr+" "+s.adr,kort:res?(res.ord.indexOf(i)+1)+". "+s.adr:s.adr}))],linjer:res?[{p:pts}]:[]};
+  let c=S&&S.pos,akk=0;
+  return `<div class="kgrid"><section class="box klist"><div class="box-h"><h2>Vælg sager</h2><span class="sub">${valgt.length} valgt</span></div>
+    <ul class="lst">${L_.map(x=>`<li><label class="chk kli"><input type="checkbox" data-krute="${x.nr}" ${valgt.includes(x.nr)?"checked":""}><span><b>${esc(x.adr)}</b><small class="sm-blk">${esc(x.by)} · ${x.nr}</small></span></label></li>`).join("")}</ul>
+    <p class="sub" style="padding:8px 16px;margin:0"><label class="chk"><input type="checkbox" data-act="kalle" ${ui.kAlle?"checked":""}> Vis alle afdelingens sager</label></p></section>
+  <div class="kmain"><section class="box"><div class="box-h"><h2>Rute</h2><span class="sub">Rækkefølgen med færrest km</span></div>
+    <div class="kform kbem"><label>Start<select id="kr-start">${starts.map(x=>`<option value="${esc(x.k)}" ${S&&x.k===S.k?"selected":""}>${esc(x.navn)}</option>`).join("")}</select></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="kr-retur" ${retur?"checked":""}> Tilbage til start</label></div>
+    ${kortSvg(KDATA.pkt,KDATA.linjer)}
+    ${res?`<div class="tw"><table class="sl"><thead><tr><th>#</th><th>Stop</th><th class="r">Km fra forrige</th><th class="r">Km i alt</th></tr></thead><tbody>
+      <tr><td></td><td>Start: ${esc(S.navn)}</td><td></td><td></td></tr>
+      ${res.ord.map((i,n)=>{const p=sagPos(st[i]),d=km(c,p);c=p;akk+=d;return `<tr><td class="num">${n+1}</td><td>${esc(st[i].adr)}, ${esc(st[i].by)}<small class="sm-blk">${st[i].nr}</small></td><td class="r num">${kmF(d)}</td><td class="r num">${kmF(akk)}</td></tr>`}).join("")}
+      ${retur?`<tr><td></td><td>Tilbage til start</td><td class="r num">${kmF(km(c,S.pos))}</td><td class="r num">${kmF(akk+km(c,S.pos))}</td></tr>`:""}</tbody></table></div>
+      <p class="ksave">${res.len0-res.len>.05?`Sparer <b>${kmF(res.len0-res.len)}</b> i forhold til rækkefølgen, du satte flueben i.`:"Rækkefølgen, du valgte, er allerede den korteste."}</p>
+      <div class="pad actions" style="border-top:1px solid var(--line2)"><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(gDir([S.adr,...res.ord.map(i=>sAdr(st[i])),...(retur?[S.adr]:[])]))}">Åbn ruten i Google Maps</a></div>`
+      :`<p class="empty" style="padding:12px 16px">Sæt flueben ved de sager, der skal køres til.</p>`}</section></div></div>`}
+/* Km-rapport pr. måned */
+function kHoldAlle(){return sager.flatMap(s=>(D(s).hold||[]).map(h=>({s,h})))}
+function vKortRapport(){KDATA=null;const alle=kHoldAlle(),mdr=[...new Set([TODAY.slice(0,7),...alle.map(x=>x.h.dato.slice(0,7))])].sort().reverse(),md=ui.kMd&&mdr.includes(ui.kMd)?ui.kMd:mdr[0];
+  const r=alle.filter(x=>x.h.dato.slice(0,7)===md).sort((a,b)=>a.h.dato.localeCompare(b.h.dato)),sum=k=>r.reduce((a,x)=>a+x.h[k]*x.h.dage,0),km_=sum("km"),kf=sum("kmFirma"),sp=kf-km_;
+  const mnavn=m=>{const [y,n]=m.split("-");return ["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"][+n-1]+" "+y};
+  return `<section class="strip" aria-label="Nøgletal"><div><b>${fmtN(r1(km_))}</b><small>km planlagt</small></div><div><b>${fmtN(r1(kf))}</b><small>km hvis alle mødtes i firmaet</small></div><div><b>${fmtN(r1(sp))}</b><small>km sparet</small></div><div><b>${kr(Math.round(sp*KM_KOST))}</b><small>sparet i kørsel (kostpris)</small></div></section>
+  <section class="box"><div class="box-h"><h2>Km-rapport</h2><span class="sub" style="margin-right:auto">Fra de hold, der er gemt på sagerne</span>
+    <label class="sub">Måned <select id="kr-md">${mdr.map(m=>`<option value="${m}" ${m===md?"selected":""}>${mnavn(m)}</option>`).join("")}</select></label> &nbsp; <button class="link" data-act="kmexcel">Hent Excel</button></div>
+    ${r.length?`<div class="tw"><table class="sl"><thead><tr><th>Dato</th><th>Sag</th><th>Folk</th><th>Kørsel</th><th class="r">Dage</th><th class="r">Km</th><th class="r">Via firma</th><th class="r">Sparet</th></tr></thead><tbody>
+    ${r.map(({s,h})=>`<tr><td class="nowrap">${dk(h.dato)}</td><td><button class="link" data-route="sag-${s.nr}">${s.nr}</button><small class="sm-blk">${esc(s.adr)}</small></td><td>${h.folk.map(esc).join(", ")}</td><td>${esc(h.valg)}</td><td class="r num">${h.dage}</td><td class="r num">${kmF(h.km*h.dage)}</td><td class="r num">${kmF(h.kmFirma*h.dage)}</td><td class="r num">${kmF((h.kmFirma-h.km)*h.dage)}</td></tr>`).join("")}
+    </tbody></table></div>`:`<p class="empty" style="padding:12px 16px">Ingen hold i ${mnavn(md)}. Gem et hold under Bemand en sag.</p>`}</section>`}
+async function kmExcel(){const md=($("kr-md")||{}).value||TODAY.slice(0,7),r=kHoldAlle().filter(x=>x.h.dato.slice(0,7)===md).sort((a,b)=>a.h.dato.localeCompare(b.h.dato));
+  const rows=[{cells:["Km-rapport "+md],fed:1},{cells:["Udskrevet "+NOW+" af "+ME]},{cells:[]},{cells:["Dato","Sag","Adresse","Folk","Kørsel","Dage","Km","Km via firma","Sparet km","Sparet kr. (kostpris)"],fed:1},
+    ...r.map(({s,h})=>({cells:[dk(h.dato),s.nr,sAdr(s),h.folk.join(", "),h.valg,h.dage,r1(h.km*h.dage),r1(h.kmFirma*h.dage),r1((h.kmFirma-h.km)*h.dage),Math.round((h.kmFirma-h.km)*h.dage*KM_KOST)]}))];
+  const t=k=>r1(r.reduce((a,x)=>a+x.h[k]*x.h.dage,0));rows.push({cells:["I alt","","","","","",t("km"),t("kmFirma"),r1(t("kmFirma")-t("km")),Math.round((t("kmFirma")-t("km"))*KM_KOST)],fed:1});
+  toast(await gemFil("Km-rapport "+md+".xlsx",lavXlsx(rows,"Km",[12,12,30,26,22,7,10,12,11,16])))}
+function kGemHold(){const s=find(ui.kSag);if(!s)return;const o=kOpts(),k=kKand(s),valgt=new Set(ui.kValgt),P=k.filter(c=>valgt.has(c.m.navn)&&!c.fravaer&&c.hp),mu=kMuligheder(P,s,o.pl),v=mu.find(x=>x.k===ui.kValg),B=mu.find(x=>x.k==="B");if(!v)return;
+  const h={id:nyId(),dato:o.dato,dage:o.dage,folk:P.map(c=>c.m.navn),krav:o.krav,valg:v.navn,km:r1(v.km),kmFirma:r1(B?B.km:v.km),firma:(kFirma()||{}).navn||"",ture:v.ture.filter(t=>!t.komm).map(t=>({forer:t.forer,km:r1(t.km)})),af:ME,tid:NOW};
+  (D(s).hold=D(s).hold||[]).push(h);D(s).log.unshift({tid:NOW,af:ME,txt:"Hold planlagt "+dk(h.dato)+(h.dage>1?" ("+h.dage+" dage)":"")+": "+h.folk.join(", ")+". "+h.valg+", "+kmF(h.km)+" pr. dag"});rerender();toast("Holdet er gemt på sag "+s.nr+".")}
+function kHoldPost(id){const s=find(ui.kSag),h=s&&(D(s).hold||[]).find(x=>x.id===id);if(!h||h.post)return;const d=D(s);d.poster["Kørsel"]=d.poster["Kørsel"]||[];
+  const ture=h.ture&&h.ture.length?h.ture:[{forer:h.folk.join(", "),km:h.km}];
+  ture.forEach(t=>{const kmT=r1(t.km*h.dage);d.poster["Kørsel"].push([kort(h.dato),t.forer==="Fra firmaet"?"Firmabil":t.forer,"Kørsel til sagen, "+h.valg.toLowerCase()+(h.dage>1?", "+h.dage+" dage":"")+", tur/retur",kmT,KM_KOST,PRISER.km[3],{iso:h.dato,af:ME,tid:NOW,km:kmT,hold:h.id}])});
+  h.post=NOW;d.log.unshift({tid:NOW,af:ME,txt:"Kørsel fra hold "+dk(h.dato)+" lagt i Sagsposter"});sync(s);rerender();toast("Kørslen er lagt i Sagsposter.")}
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.closest("button[data-act=kalle]")){ui.kAlle=true;rerender();return}
+  const kf=t.closest("[data-kfane]");if(kf){ui.kfane=kf.dataset.kfane;rerender();return}
+  const ks=t.closest("[data-ksag]");if(ks){ui.kSag=ks.dataset.ksag;ui.kfane="bemand";ui.kValg=null;render();return}
+  if(t.closest("[data-act=kgem]")){kGemHold();return}
+  if(t.closest("[data-act=kmexcel]")){kmExcel();return}
+  const hp=t.closest("[data-khpost]");if(hp){kHoldPost(hp.dataset.khpost);return}
+  const hs=t.closest("[data-khslet]");if(hs){const id=hs.dataset.khslet;if(ui.khDel!==id){ui.khDel=id;rerender();return}const s=find(ui.kSag);D(s).hold=(D(s).hold||[]).filter(h=>h.id!==id);ui.khDel=null;rerender();toast("Holdet er slettet.");return}
+});
+document.addEventListener("change",e=>{const t=e.target;if(route()!=="kort")return;
+  if(t.matches("[data-act=kalle]")){ui.kAlle=t.checked;rerender();return}
+  if(t.dataset.kmw){const n=t.dataset.kmw,v=new Set(ui.kValgt);t.checked?v.add(n):v.delete(n);ui.kValgt=[...v];ui.kValg=null;rerender();return}
+  if(t.dataset.kkrav){const v=new Set(ui.kKrav||[]);t.checked?v.add(t.dataset.kkrav):v.delete(t.dataset.kkrav);ui.kKrav=[...v];rerender();return}
+  if(t.dataset.kvalg){ui.kValg=t.dataset.kvalg;rerender();return}
+  if(t.dataset.krute){const v=(ui.kRute||[]).filter(n=>n!==t.dataset.krute);if(t.checked)v.push(t.dataset.krute);ui.kRute=v;rerender();return}
+  const m={"kb-dato":"kDato","kb-dage":"kDage","kb-antal":"kAntal","kb-pl":"kPl","kb-fi":"kFi","kr-start":"kStart","kr-md":"kMd"}[t.id];
+  if(m){ui[m]=t.id==="kb-fi"?+t.value:t.value;rerender();return}
+  if(t.id==="kr-retur"){ui.kRetur=t.checked;rerender();return}
+});
+/* Min profil: medarbejdere, firmaets adresser, fravær og vagt */
+function vProfilKort(){const fr=FRAVAER.map((f,i)=>({f,i})).filter(x=>x.f.til>=TODAY).sort((a,b)=>a.f.fra.localeCompare(b.f.fra));
+  return `<section class="box"><div class="box-h"><h2>Medarbejdere</h2><span class="sub">Bruges på Kort og under Lånt af. Vi gemmer kun postnummer, aldrig vej og husnummer.</span></div>
+    <div class="tw"><table class="mwt"><thead><tr><th>Navn</th><th>Postnr.</th><th>Afdeling</th><th>Bil</th><th>Kompetencer</th><th></th></tr></thead><tbody>
+    ${MEDARB.map((m,i)=>`<tr class="${m.ude?"off":""}"><td><input data-mw="${i}~navn" value="${esc(m.navn)}" maxlength="60" aria-label="Navn"></td><td><input data-mw="${i}~postnr" value="${esc(m.postnr)}" inputmode="numeric" maxlength="4" style="width:64px" aria-label="Postnummer"><small class="sm-blk">${esc(pby(m.postnr)||(m.postnr?"Ukendt postnr.":""))}</small></td>
+      <td><select data-mw="${i}~afd" aria-label="Afdeling"><option value="">–</option>${AFD.map(a=>`<option ${m.afd===a?"selected":""}>${esc(a)}</option>`).join("")}</select></td>
+      <td><select data-mw="${i}~bil" aria-label="Bil">${Object.entries(BIL).map(([k,v])=>`<option value="${k}" ${m.bil===k?"selected":""}>${v}</option>`).join("")}</select></td>
+      <td class="mwk">${KOMP.map(k=>`<label class="chk"><input type="checkbox" data-mwk="${i}" value="${esc(k)}" ${m.komp.includes(k)?"checked":""}> ${esc(k)}</label>`).join("")}</td>
+      <td class="r nowrap"><label class="chk" title="Fratrådte vises ikke på Kort"><input type="checkbox" data-mw="${i}~ude" ${m.ude?"checked":""}> Fratrådt</label> &nbsp; <button class="link" data-mwslet="${i}">${ui.mwDel===i?"Bekræft":"Fjern"}</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty">Ingen medarbejdere endnu.</td></tr>'}
+    </tbody></table></div>
+    <form class="addl" id="mwny"><input name="navn" placeholder="Navn" aria-label="Navn på ny medarbejder" maxlength="60" autocomplete="off"><input name="postnr" placeholder="Postnr." aria-label="Postnummer" inputmode="numeric" maxlength="4" style="max-width:90px" autocomplete="off"><select name="bil" aria-label="Bil">${Object.entries(BIL).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><button class="btn sm">Tilføj</button></form></section>
+  <div class="cols3"><section class="box"><div class="box-h"><h2>Firmaets adresser</h2><span class="sub">Kort regner kørsel via firma herfra. Den første bruges som standard.</span></div>
+    <ul class="lst">${FIRMAER.map((f,i)=>`<li><span>${esc(f.navn)}<small>${esc(fAdr(f))}</small></span><button class="link" data-fislet="${i}">${ui.fiDel===i?"Bekræft":"Fjern"}</button></li>`).join("")||'<li class="empty">Ingen endnu.</li>'}</ul>
+    <form class="addl kfi" id="finy"><input name="navn" placeholder="Navn, fx Ocab Farum" aria-label="Navn" maxlength="60" autocomplete="off"><input name="adr" placeholder="Vej og nr." aria-label="Adresse" maxlength="80" autocomplete="off"><input name="postnr" placeholder="Postnr." aria-label="Postnummer" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn sm">Tilføj</button></form></section>
+  <section class="box span2"><div class="box-h"><h2>Fravær og vagt</h2><span class="sub">Fraværende foreslås ikke på Kort. Skriv aldrig årsagen.</span></div>
+    <ul class="lst">${fr.map(({f,i})=>`<li><span>${esc(f.navn)}<small>${esc(f.type)} · ${dk(f.fra)}${f.til!==f.fra?" til "+dk(f.til):""}</small></span><button class="link" data-frslet="${i}">Fjern</button></li>`).join("")||'<li class="empty">Intet fravær eller vagt.</li>'}</ul>
+    <form class="addl kfi" id="frny"><select name="navn" aria-label="Medarbejder">${MEDARB.filter(m=>!m.ude).map(m=>`<option>${esc(m.navn)}</option>`).join("")}</select><select name="type" aria-label="Type"><option>Fravær</option><option>Vagt</option></select><input type="date" name="fra" value="${TODAY}" aria-label="Fra"><input type="date" name="til" value="${TODAY}" aria-label="Til"><button class="btn sm">Tilføj</button></form></section></div>`}
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset&&t.dataset.mw){const [i,k]=t.dataset.mw.split("~"),m=MEDARB[+i];if(!m)return;
+    if(k==="navn"){const v=t.value.trim();if(!v||MEDARB.some((x,n)=>n!==+i&&x.navn===v)){t.value=m.navn;toast(v?v+" findes allerede.":"Skriv et navn.");return}FRAVAER.forEach(f=>{if(f.navn===m.navn)f.navn=v});m.navn=v}
+    else if(k==="postnr"){const v=t.value.replace(/\D/g,"").slice(0,4);m.postnr=v;rerender();if(v&&!pgeo(v))toast("Postnummeret kendes ikke af kortet endnu. Afstande vises ikke for "+m.navn+".");return}
+    else if(k==="ude"){m.ude=t.checked||undefined;rerender();return}else m[k]=t.value;toast("Gemt.");return}
+  if(t.dataset&&t.dataset.mwk!==undefined){const m=MEDARB[+t.dataset.mwk];if(!m)return;const v=new Set(m.komp);t.checked?v.add(t.value):v.delete(t.value);m.komp=KOMP.filter(k=>v.has(k));return}
+});
+document.addEventListener("click",e=>{const t=e.target;
+  const ms=t.closest("[data-mwslet]");if(ms){const i=+ms.dataset.mwslet;if(ui.mwDel!==i){ui.mwDel=i;rerender();return}const m=MEDARB.splice(i,1)[0];ui.mwDel=null;rerender();toast(m.navn+" er fjernet.");return}
+  const fs=t.closest("[data-fislet]");if(fs){const i=+fs.dataset.fislet;if(ui.fiDel!==i){ui.fiDel=i;rerender();return}FIRMAER.splice(i,1);ui.fiDel=null;ui.kFi=0;rerender();return}
+  const rs=t.closest("[data-frslet]");if(rs){FRAVAER.splice(+rs.dataset.frslet,1);rerender();return}
+});
+document.addEventListener("submit",e=>{const f=e.target,v=n=>(f.elements[n]&&f.elements[n].value||"").trim();
+  if(f.id==="mwny"){e.preventDefault();const navn=v("navn"),p=v("postnr").replace(/\D/g,"").slice(0,4);if(!navn){toast("Skriv et navn.");return}if(MEDARB.some(m=>m.navn===navn)){toast(navn+" findes allerede.");return}
+    MEDARB.push({navn,postnr:p,afd:"",bil:v("bil")||"hjem",komp:[]});MEDARB.sort((a,b)=>a.navn.localeCompare(b.navn,"da"));rerender();toast(navn+" er tilføjet."+(p&&!pgeo(p)?" Postnummeret kendes ikke af kortet endnu.":""));return}
+  if(f.id==="finy"){e.preventDefault();const navn=v("navn"),adr=v("adr"),p=v("postnr").replace(/\D/g,"").slice(0,4);if(!navn||!adr||p.length!==4){toast("Skriv navn, adresse og postnummer.");return}FIRMAER.push({navn,adr,postnr:p});rerender();toast(navn+" er tilføjet.");return}
+  if(f.id==="frny"){e.preventDefault();const navn=v("navn"),fra=v("fra"),til=v("til")||fra;if(!navn||!fra){toast("Vælg medarbejder og dato.");return}if(til<fra){toast("Til-datoen er før fra-datoen.");return}
+    FRAVAER.push({navn,type:v("type")==="Vagt"?"Vagt":"Fravær",fra,til});rerender();toast(navn+": "+v("type").toLowerCase()+" er gemt.");return}
+},true);
 /* ---------- Min profil: kunder og lister ---------- */
 const DFELT=[["debnr","Debitornr."],["dadr","Adresse"],["dby","Postnr. og by"],["dtlf","Tlf."],["dmail","Mail"]];
 function fyldDebitor(s,f,alle){const k=KINFO[s.kunde];if(!k)return;DFELT.forEach(([x])=>{if(k[x]&&(alle||!f[x]))f[x]=k[x]})}
@@ -2595,7 +2886,7 @@ const LISTER=[
   ["ejere","Sagsejere","Dig og dine kolleger",EJERE,"Navn"],
   ["drift","Driftsupportere","Vælges under Ocab information",DRIFT,"Navn"],
   ["mtyper","Materieltyper","Forslag når du opretter materiel",MTYPER,"Fx Rullestillads"],
-  ["sanit","Sanitører","Vælges under Lånt af, når materiel lånes ud",SANITORER,"Navn"],
+  ["komp","Kompetencer","Krav du kan stille, når du bemander en sag på Kort",KOMP,"Fx Truckcertifikat"],
   ["rum","Standardrum","Forslag når du opretter rum til billeder",STD_RUM,"Fx Carport"],
   ["fagl","Standardfag","Nye undersager får disse fag. Forslag når du tilføjer rum og fag",FAGL,"Fx Væg"]];
 const listeAf=n=>LISTER.find(x=>x[0]===n);
@@ -2619,6 +2910,7 @@ function vProfil(){
       return ke===k?`<tr><td colspan="8" style="padding:0">${kform}</td></tr>`:`<tr><td>${esc(k)}</td><td>${esc(i.debnr||"–")}</td><td>${esc(i.dadr||"–")}</td><td>${esc(i.dby||"–")}</td><td>${esc(i.dtlf||"–")}</td><td>${esc(i.dmail||"–")}</td><td class="r num">${n}</td>
       <td class="r"><button class="link" data-kunderet="${esc(k)}">Ret</button> &nbsp; <button class="link" data-kundeslet="${esc(k)}">${ui.kDel===k?(n?"Bekræft (sagerne beholder navnet)":"Bekræft sletning"):"Slet"}</button></td></tr>`}).join("")}
     </tbody></table></div></section>
+  ${vProfilKort()}
   <div class="cols3">${LISTER.map(([n,t,sub,l,ph])=>`<section class="box"><div class="box-h"><h2>${t}</h2><span class="sub">${sub}</span></div>
     <ul class="lst">${l.map(v=>{const b=n==="drift"&&v==="Ikke valgt"?0:brugt(n,v);return `<li><span>${esc(v)}${v===ME&&n==="ejere"?"<small>dig</small>":""}${b?`<small>${b} sag${b>1?"er":""}</small>`:""}</span>${fast(n,v)?"":`<button class="link" data-listeslet="${n}" data-v="${esc(v)}">${ui.lDel===n+"|"+v?"Bekræft":"Fjern"}</button>`}</li>`}).join("")||'<li class="empty">Ingen endnu.</li>'}</ul>
     <form class="addl" data-listeny="${n}"><input placeholder="${ph}" aria-label="Ny i ${t}" maxlength="80" autocomplete="off"><button class="btn sm">Tilføj</button></form></section>`).join("")}
@@ -2664,10 +2956,12 @@ document.addEventListener("submit",e=>{const f=e.target;
     l.push(v);rerender();toast(v+" er tilføjet til "+t.toLowerCase()+".");const ni=document.querySelector(`[data-listeny="${n}"] input`);ni&&ni.focus();return}
   if(f.id==="dlform"){e.preventDefault();AFD.forEach((a,i)=>DRIFTLEDER[a]=$("dl-"+i).value.trim());rerender();toast("Driftledere er gemt.");return}
 },true);
-const listerData=()=>({kost:{timelon:{...TIMELON},ot50:OT[1][1],ot100:OT[2][1],km:KM_KOST},fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,sanit:SANITORER,rum:STD_RUM,driftleder:DRIFTLEDER});
+const listerData=()=>({kost:{timelon:{...TIMELON},ot50:OT[1][1],ot100:OT[2][1],km:KM_KOST},fagl:FAGL,materialer:MATERIALER,tillaeg:TILLAEG,mig:MIG,kunder:KUNDER,kinfo:KINFO,skader:SKADER,ejere:EJERE,drift:DRIFT,mtyper:MTYPER,medarb:MEDARB,komp:KOMP,firma:FIRMAER,fravaer:FRAVAER,rum:STD_RUM,driftleder:DRIFTLEDER});
 function brugLister(d){const sæt=(a,b)=>{if(Array.isArray(b)){a.length=0;a.push(...b)}};
   if(d.kost&&typeof d.kost==="object"){const k=d.kost;if(k.timelon)Object.keys(TIMELON).forEach(f=>{if(typeof k.timelon[f]==="number")TIMELON[f]=k.timelon[f]});if(typeof k.ot50==="number")OT[1][1]=k.ot50;if(typeof k.ot100==="number")OT[2][1]=k.ot100;if(typeof k.km==="number")KM_KOST=k.km}
-  sæt(TILLAEG,d.tillaeg);sæt(FAGL,d.fagl);sæt(MATERIALER,d.materialer);sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(SANITORER,d.sanit);sæt(STD_RUM,d.rum);
+  sæt(TILLAEG,d.tillaeg);sæt(FAGL,d.fagl);sæt(MATERIALER,d.materialer);sæt(KUNDER,d.kunder);sæt(SKADER,d.skader);sæt(EJERE,d.ejere);sæt(DRIFT,d.drift);sæt(MTYPER,d.mtyper);sæt(KOMP,d.komp);sæt(FIRMAER,d.firma);sæt(FRAVAER,d.fravaer);
+  if(Array.isArray(d.medarb))sæt(MEDARB,d.medarb.filter(m=>m&&m.navn).map(m=>({navn:String(m.navn),postnr:String(m.postnr||""),afd:m.afd||"",bil:m.bil==="firma"?"firma":"hjem",komp:Array.isArray(m.komp)?m.komp:[],...(m.ude?{ude:true}:{})})));
+  else if(Array.isArray(d.sanit))sæt(MEDARB,d.sanit.map(n=>({navn:n,postnr:"",afd:"",bil:"hjem",komp:[]})));sæt(STD_RUM,d.rum);
   if(!EJERE.includes(ME))EJERE.unshift(ME);if(!DRIFT.includes("Ikke valgt"))DRIFT.unshift("Ikke valgt");
   Object.keys(KINFO).forEach(k=>delete KINFO[k]);Object.assign(KINFO,d.kinfo||{});Object.assign(DRIFTLEDER,d.driftleder||{});Object.assign(MIG,d.mig||{});}
 /* ---------- Besigtigelsesrapport (opbygget som den gamle V8) ---------- */
