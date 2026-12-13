@@ -578,6 +578,11 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .st-v select{field-sizing:content;appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;color:inherit;padding:0 2px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .st-pil{font-size:11px;margin-left:-4px}
 .st-v select:focus-visible{outline:2px solid var(--navy)}
+.aft-rv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.aft-rl{font-size:13px;color:var(--muted);margin-right:4px}.aft-rl small{font-size:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 11px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.aft-ny{display:inline-flex;gap:6px;align-items:center}.aft-ny input{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font:inherit;font-size:13px;width:130px}
 .rk-top{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line2);font-size:14px;color:var(--muted)}
 /* Billedrapport */
 .br-in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -1461,7 +1466,7 @@ function kvBox(s,key,extraCls="",extra=""){
 const lejl=x=>{const t=x.adr.split(", ").slice(1).join(", ")||x.adr;return t.charAt(0).toUpperCase()+t.slice(1)};
 function aftLi(a,o={}){return `<li><div class="h"><span><b>${esc(a.kat)}</b>${a.rum?" · "+esc(a.rum):""} · af ${esc(a.af)}${o.fra?` · <button class="link" data-sag="${o.fra.nr}">${esc(lejl(o.fra))}</button>`:""}</span><span class="num">${a.tid}${a.ret?` · rettet ${a.ret.tid}`:""}</span></div><p>${esc(a.txt)}</p>${a.kat==="Privat"?'<span class="priv">Kun synlig for sagsejer og driftsupporter</span>':""}${o.i!=null&&a.af===ME?`<span class="aft-k"><button class="link" data-aftret="${o.i}">Ret</button> · <button class="link" data-aftdel="${o.i}">${ui.aftDel===o.i?"Bekræft sletning":"Slet"}</button></span>`:""}</li>`}
 function aftForm(d,a,i){const k=a?a.kat:(KATS.includes(ui.kat)?ui.kat:"Andet"),rl=[...new Set([...(d.rum||[]).filter(r=>r!=="Uden rum"),a&&a.rum].filter(Boolean))];
-  return `<form class="newaft" id="aftform" ${i!=null?`data-i="${i}"`:""}><input type="hidden" id="aft-kat" value="${esc(k)}"><input type="hidden" id="aft-rum" value="${esc(a&&a.rum||"")}"><textarea id="aft-txt" placeholder="Skriv aftalen …" aria-label="Tekst">${a?esc(a.txt):""}</textarea><div class="actions"><button class="btn pri sm" type="submit">${a?"Gem ændring":"Gem aftale"}</button>${a?'<button class="link" type="button" data-aftret="">Annullér</button>':""}</div></form>`}
+  return `<form class="newaft" id="aftform" ${i!=null?`data-i="${i}"`:""}><input type="hidden" id="aft-kat" value="${esc(k)}"><input type="hidden" id="aft-rum" value="${esc(a&&a.rum||"")}">${(()=>{const valgt=(a&&a.rum||"").split(", ").filter(Boolean);return `<div class="aft-rv" role="group" aria-label="Rum (valgfrit)"><span class="aft-rl">Rum <small>(valgfrit)</small></span>${[...new Set([...rl,...valgt])].map(r=>`<button type="button" class="chip ${valgt.includes(r)?"on":""}" data-aftrum="${esc(r)}" aria-pressed="${valgt.includes(r)}">${esc(r)}</button>`).join("")}<span class="aft-ny"><input id="aft-nyrum" placeholder="Nyt rum" aria-label="Nyt rum" list="stdrum-aft" maxlength="60"><datalist id="stdrum-aft">${STD_RUM.filter(r=>!rl.includes(r)).map(r=>`<option value="${esc(r)}">`).join("")}</datalist><button type="button" class="link" data-aftrumny>Tilføj</button></span></div>`})()}<textarea id="aft-txt" placeholder="Skriv aftalen …" aria-label="Tekst">${a?esc(a.txt):""}</textarea><div class="actions"><button class="btn pri sm" type="submit">${a?"Gem ændring":"Gem aftale"}</button>${a?'<button class="link" type="button" data-aftret="">Annullér</button>':""}</div></form>`}
 function aftBox(s,d,maaSe){const ok=a=>(ui.kat==="Alle"||a.kat===ui.kat)&&(a.kat!=="Privat"||maaSe);
   const us=s.parent?[]:under(s),katF=["Alle",...(us.length?["Undersager"]:[]),...KATS];if(!katF.includes(ui.kat))ui.kat="Alle";
   let liste;
@@ -2609,6 +2614,15 @@ function besData(R){
 
 
 
+/* Sagsaftale: rum til og fra uden at miste teksten */
+function aftRumSaet(){const v=[...document.querySelectorAll("#aftform [data-aftrum].on")].map(b=>b.dataset.aftrum);const h=$("aft-rum");if(h)h.value=v.join(", ")}
+function aftNytRum(){const i=$("aft-nyrum");if(!i)return;const r=i.value.trim();if(!r)return;const d=D(curSag());
+  let b=[...document.querySelectorAll("#aftform [data-aftrum]")].find(x=>x.dataset.aftrum.toLowerCase()===r.toLowerCase());
+  if(!b){if(!d.rum.includes(r)){d.rum.push(r);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Rum oprettet: "+r})}b=document.createElement("button");b.type="button";b.className="chip";b.dataset.aftrum=r;b.textContent=r;i.closest(".aft-ny").before(b)}
+  b.classList.add("on");b.setAttribute("aria-pressed","true");i.value="";aftRumSaet()}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const c=t.closest("#aftform [data-aftrum]");if(c){const on=!c.classList.contains("on");c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);aftRumSaet();return}
+  if(t.closest("#aftform [data-aftrumny]"))aftNytRum()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="aft-nyrum"){e.preventDefault();aftNytRum()}});
 /* Status skiftes i toppen af sagen */
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("[data-sagstatus]"))return;const s=curSag();if(!s)return;const gl=s.status,v=t.value;if(v===gl)return;
   put(s,"status",v);const d=D(s);d.ny=false;d.log.unshift({tid:NOW,af:ME,txt:"Status ændret fra "+ST[gl]+" til "+ST[v]});rerender();toast("Status: "+ST[v])});
