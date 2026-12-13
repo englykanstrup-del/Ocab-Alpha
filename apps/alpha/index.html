@@ -497,7 +497,7 @@ tr.mailvis td{background:#f8fafc;white-space:normal}.mailvis dl{display:grid;gri
 .kform.miljo-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
 .kform.miljo-f .k2{grid-column:span 2}
 .kform.miljo-f select,.kform.miljo-f input{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px;min-width:0;height:36px;box-sizing:border-box}
-.kform.miljo-f .btn{justify-self:start}.mi-btns{display:flex;gap:14px;align-items:center}tr.mi-rens>td{background:var(--bg,#f7f8f9);padding:0}.rens{padding:14px 16px;display:grid;gap:12px}.rens h3{margin:0;font-size:14px;font-weight:600}.rens-t{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.rens-t textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg)}.rens-l{font-size:12.5px;color:var(--muted)}.rens-d ul{list-style:none;margin:4px 0;padding:0}.rens-d li{display:flex;gap:10px;align-items:baseline;padding:3px 0}.rens-d li small{color:var(--muted)}.rens-add{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}.rens-add select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--surface)}.rens-add small{color:var(--muted)}.rens-ved{border:1px solid var(--line2);border-radius:4px;background:var(--surface);padding:10px 12px;display:grid;gap:6px;max-width:560px}.rens-vh{display:flex;justify-content:space-between}.rens-ved ul{list-style:none;margin:0;padding:0}.rens-ved li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line2)}.rens-ved li span{flex:1}.rens-ved li small{color:var(--muted)}.rens-b .btn:disabled{opacity:.4;cursor:default}.rens-b{display:flex;gap:14px;align-items:center}.rens-b p{margin:0}.mi-tbl .scr-pil{color:var(--muted);font-size:11px}.mi-add{margin:0;padding:10px 16px 14px}
+.kform.miljo-f .btn{justify-self:start}.mi-btns{display:flex;gap:14px;align-items:center}.kform.postform{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;border-top:0;border-bottom:1px solid var(--line2)}.postform label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}.postform .k2{grid-column:span 2}.postform input,.postform select{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px;min-width:0;height:36px;box-sizing:border-box}.postform input[type=checkbox]{height:auto}.postform .pf-chk span{display:flex;gap:6px;align-items:center;height:36px;color:var(--fg);font-size:14px}.postform .pf-b{display:flex;gap:14px;align-items:center;grid-column:1/-1}tr.post-ret>td{padding:0}tr.post-ret .kform.postform{border-bottom:0;background:var(--bg,#f7f8f9)}@media (max-width:900px){.kform.postform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.postform .k2{grid-column:1/-1}}tr.mi-rens>td{background:var(--bg,#f7f8f9);padding:0}.rens{padding:14px 16px;display:grid;gap:12px}.rens h3{margin:0;font-size:14px;font-weight:600}.rens-t{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}.rens-t textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:var(--surface);color:var(--fg)}.rens-l{font-size:12.5px;color:var(--muted)}.rens-d ul{list-style:none;margin:4px 0;padding:0}.rens-d li{display:flex;gap:10px;align-items:baseline;padding:3px 0}.rens-d li small{color:var(--muted)}.rens-add{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}.rens-add select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:4px 6px;background:var(--surface)}.rens-add small{color:var(--muted)}.rens-ved{border:1px solid var(--line2);border-radius:4px;background:var(--surface);padding:10px 12px;display:grid;gap:6px;max-width:560px}.rens-vh{display:flex;justify-content:space-between}.rens-ved ul{list-style:none;margin:0;padding:0}.rens-ved li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line2)}.rens-ved li span{flex:1}.rens-ved li small{color:var(--muted)}.rens-b .btn:disabled{opacity:.4;cursor:default}.rens-b{display:flex;gap:14px;align-items:center}.rens-b p{margin:0}.mi-tbl .scr-pil{color:var(--muted);font-size:11px}.mi-add{margin:0;padding:10px 16px 14px}
 @media (max-width:900px){.kform.miljo-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kform.miljo-f .k2{grid-column:1/-1}}
 .opgl{border-top:1px solid var(--line2)}
 .opgl summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;list-style:none}
@@ -1530,14 +1530,6 @@ function diverseBox(s){
   return `<section class="box" id="b-diverse"><div class="box-h"><h2>Diverse</h2>${t==="mails"?`<span class="hd-acts"><label class="link" title="Gem en mail fra din indbakke (.eml, .msg eller PDF) på sagen">Tilføj mail fra indbakke<input type="file" id="mailin-up" multiple accept="${MAILIND_ACCEPT}" hidden></label><span class="dot">·</span><button class="link" data-act="nymail">${ui.nyMail?"Luk":"Ny mail"}</button></span>`:t==="dok"?`<label class="link">Upload dokument<input type="file" id="dok-up" multiple accept="${DOK_ACCEPT}" hidden></label>`:t==="rekv"?`<button class="link" data-act="nyrekv">${ui.nyRekv?"Luk":"Ny rekvisition"}</button>`:t==="opgaver"?`<button class="link" data-act="nyopg">${ui.nyOpg?"Luk":"Ny opgave"}</button>`:t==="materiel"?`<button class="link" data-act="nyudl">${ui.nyUdl?"Luk":"Lån materiel ud til sagen"}</button>`:""}</div>
     <div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${t===k}" data-dtab="${k}" class="${t===k?"on":""}">${l}<small>(${n})</small></button>`).join("")}</div>${body}</section>`;
 }
-function posterBox(s){
-  const p=D(s).poster, t=ui.ptab, rows=p[t];
-  const ks=rows.reduce((a,r)=>a+r[3]*r[4],0), ss=rows.reduce((a,r)=>a+r[3]*r[5],0);
-  return `<section class="box" id="b-poster"><div class="box-h"><h2>Sagsposter</h2><div class="actions"><button class="link" data-later>Tilføj post</button><button class="link" data-later>Eksportér til Excel</button></div></div>
-    <div class="tabs" role="tablist">${PTABS.map(k=>`<button role="tab" aria-selected="${t===k}" data-ptab="${k}" class="${t===k?"on":""}">${k}<small>(${p[k].length})</small></button>`).join("")}</div>
-    ${rows.length?`<div class="tw"><table><thead><tr><th>Dato</th><th>Navn</th><th>Beskrivelse</th><th class="r">Antal</th><th class="r">Kostpris</th><th class="r">Salgspris</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td style="white-space:normal">${esc(r[2])}</td><td class="r num">${r[3]}</td><td class="r num">${kr(r[3]*r[4])}</td><td class="r num">${kr(r[3]*r[5])}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="4">I alt</td><td class="r num">${kr(ks)}</td><td class="r num">${kr(ss)}</td></tr></tfoot></table></div>`:`<p class="empty">Ingen ${t.toLowerCase()}-poster.</p>`}
-  </section>`;
-}
 function risikoBox(s){
   const d=D(s), editing=ui.edit==="risiko", ja=new Set(d.risiko);
   return `<section class="box" id="b-risiko"><div class="box-h"><h2>Risikovurdering</h2>${editing?'<span class="sub">Sæt flueben ved det, der er en risiko</span>':`<span class="sub">${esc(d.risikoAf||"Ikke udfyldt endnu")} · <button class="link" data-edit="risiko">Redigér</button></span>`}</div>
@@ -1654,7 +1646,7 @@ document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
-  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.nyMail=false;ui.mailOpen=null;ui.mailDel=null;ui.miljoNy=false;ui.miljoOpen=null;ui.rensVed=null;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
+  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.nyMail=false;ui.mailOpen=null;ui.mailDel=null;ui.miljoNy=false;ui.miljoOpen=null;ui.rensVed=null;ui.nyPost=false;ui.postRet=null;ui.postDel=null;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
@@ -1700,7 +1692,7 @@ document.addEventListener("click",e=>{
   if(t.closest("[data-cancel]")){ui.edit=null;rerender();return}
   const kt=t.closest("[data-kat]"); if(kt){ui.kat=kt.dataset.kat;rerender();return}
   const dt=t.closest("[data-dtab]"); if(dt){ui.dtab=dt.dataset.dtab;rerender();return}
-  const pt=t.closest("[data-ptab]"); if(pt){ui.ptab=pt.dataset.ptab;rerender();return}
+  const pt=t.closest("[data-ptab]"); if(pt){ui.ptab=pt.dataset.ptab;ui.nyPost=false;ui.postRet=null;ui.postDel=null;const y=scrollY;rerender();scrollTo(0,y);return}
   const so2=t.closest("[data-scropen]"); if(so2){const i=+so2.dataset.scropen;ui.scrOpen=ui.scrOpen===i?null:i;ui.blk={};rerender();return}
   const sd=t.closest("[data-scrdel]"); if(sd){const i=+sd.dataset.scrdel;if(ui.scrDel!==i){ui.scrDel=i;sd.textContent="Bekræft sletning";return}const d=D(curSag());const n=d.screeninger[i].navn;d.screeninger.splice(i,1);d.log.unshift({tid:NOW,af:ME,txt:"Master slettet: "+n});ui.scrDel=null;ui.scrOpen=null;sync(curSag());rerender();return}
   const nr2=t.closest("[data-nret]"); if(nr2){ui.nAfl=+nr2.dataset.nret;const y=scrollY;rerender();scrollTo(0,y);const e=$("na-til");e&&e.focus();return}
@@ -2589,6 +2581,115 @@ async function tilfoejIndbakke(filer){const s=curSag(),d=D(s),h=s.parent?find(s.
 document.addEventListener("dragover",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&ui.dtab==="mails"&&e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();b.classList.add("drop")}});
 document.addEventListener("dragleave",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&!b.contains(e.relatedTarget))b.classList.remove("drop")});
 document.addEventListener("drop",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&ui.dtab==="mails"&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();b.classList.remove("drop");tilfoejIndbakke([...e.dataTransfer.files])}});
+/* ---------- Sagsposter: tilføj, ret, slet, personale, kørsel, materiel og Excel ---------- */
+const TIMELON={san:385,fugt:450,skim:450,ssl:550,pl:500};
+const OT=[["Normal",1],["Overtid 50 %",1.5],["Overtid 100 %",2]];
+const KM_KOST=3.5;
+const PFAG=[["san","Sanitør"],["fugt","Fugttekniker"],["skim","Skimmeltekniker"],["ssl","Storskadeleder"],["pl","Projektledelse"]];
+const PLISTE={Materiale:["MATERIALER","KEMI"],Maskiner:["MASKINER"],Affald:["AFFALD OG KØRSEL"],Vikar:["TIMER"]};
+const PNAVN={Materiale:"Vare",Vikar:"Vikar eller bureau",Underleverandører:"Firma",Maskiner:"Maskine eller nr.",Køretøjsomkostninger:"Køretøj",Lageromkostninger:"Navn",Affald:"Affald eller modtager"};
+function prisValg(t){const g=PLISTE[t];return g?SCR.filter(([n])=>g.includes(n)).flatMap(([,l])=>l).filter(r=>r[0]!=="km"):[]}
+const pNum=v=>{v=String(v==null?"":v).replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?null:n};
+const fmtN=v=>v==null||v===""?"":String(Math.round(v*100)/100).replace(".",",");
+const postMeta=r=>(r&&r[6])||{};
+const personNavne=()=>[...new Set([ME,...EJERE,...laanere()])].filter(Boolean);
+function postForm(s,t,i){const d=D(s),r=i!=null?d.poster[t][i]:null,m=postMeta(r),dato=m.iso||TODAY,nl=`<datalist id="pf-nl">${personNavne().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  const inp=(id,l,v,o={})=>`<label class="${o.cls||""}">${l}<input id="${id}" value="${esc(v==null?"":v)}" ${o.attr||""} autocomplete="off"></label>`;
+  const knapper=`<span class="pf-b"><button class="btn pri sm" type="submit">${r?"Gem":"Tilføj post"}</button><button class="link" type="button" data-postx>Annullér</button></span>`;
+  let h;
+  if(t==="Personale"){const fag=m.fag||"san",ot=m.ot||"Normal",fak=(OT.find(x=>x[0]===ot)||OT[0])[1];
+    h=`${inp("pf-dato","Dato",dato,{attr:'type="date"'})}${inp("pf-navn","Medarbejder",r?r[1]:"",{attr:'list="pf-nl" required'})}${nl}
+    <label>Fag<select id="pf-fag">${PFAG.map(([k,n])=>`<option value="${k}" ${k===fag?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label>Type<select id="pf-ot">${OT.map(([n])=>`<option ${n===ot?"selected":""}>${n}</option>`).join("")}</select></label>
+    ${inp("pf-antal","Timer",r?fmtN(r[3]):"",{attr:'inputmode="decimal" required'})}
+    ${inp("pf-kost","Kostpris pr. time",r?fmtN(r[4]):fmtN(TIMELON[fag]*fak),{attr:'inputmode="decimal"'})}
+    ${inp("pf-salg","Salgspris pr. time",r?fmtN(r[5]):fmtN(PRISER[fag][3]*fak),{attr:'inputmode="decimal"'})}
+    ${inp("pf-besk","Note",m.note||"",{cls:"k2",attr:'placeholder="Fx fugtmåling dag 3"'})}`}
+  else if(t==="Kørsel"){h=`${inp("pf-dato","Dato",dato,{attr:'type="date"'})}${inp("pf-navn","Medarbejder",r?r[1]:"",{attr:'list="pf-nl" required'})}${nl}
+    ${inp("pf-fra","Fra",m.fra||"",{attr:'placeholder="Fx lager"'})}${inp("pf-til","Til",m.til!=null?m.til:(r?"":s.adr),{attr:'placeholder="Adresse"'})}
+    ${inp("pf-km","Km (en vej)",m.km!=null?fmtN(m.km):(r?fmtN(r[3]):""),{attr:'inputmode="decimal" required'})}
+    <label class="pf-chk"><span><input type="checkbox" id="pf-tr" ${m.tr?"checked":""}> Tur/retur</span></label>
+    ${inp("pf-kost","Kostpris pr. km",r?fmtN(r[4]):fmtN(KM_KOST),{attr:'inputmode="decimal"'})}${inp("pf-salg","Salgspris pr. km",r?fmtN(r[5]):fmtN(PRISER.km[3]),{attr:'inputmode="decimal"'})}`}
+  else{const pv=prisValg(t);h=`${inp("pf-dato","Dato",dato,{attr:'type="date"'})}
+    ${pv.length?`<label class="k2">Fra prislisten (valgfri)<select id="pf-pris"><option value="">Vælg en ydelse fra MASTER</option>${pv.map(x=>`<option value="${x[0]}" ${m.pris===x[0]?"selected":""}>${esc(x[1])} · ${kr2(x[3])} pr. ${x[2].toLowerCase()}</option>`).join("")}</select></label>`:""}
+    ${inp("pf-navn",PNAVN[t]||"Navn",r?r[1]:"",{attr:"required"})}${inp("pf-besk","Beskrivelse",r?r[2]:"",{cls:"k2"})}
+    ${inp("pf-antal","Antal",r?fmtN(r[3]):"1",{attr:'inputmode="decimal" required'})}${inp("pf-kost","Kostpris pr. stk.",r?fmtN(r[4]):"",{attr:'inputmode="decimal"'})}${inp("pf-salg","Salgspris pr. stk.",r?fmtN(r[5]):"",{attr:'inputmode="decimal"'})}`}
+  return `<form class="kform postform" id="postform" data-pt="${esc(t)}" ${i!=null?`data-pi="${i}"`:""}>${h}${knapper}</form>`}
+function gemPost(f){const s=curSag(),d=D(s),t=f.dataset.pt,i=f.dataset.pi!=null?+f.dataset.pi:null,v=id=>{const e=$(id);return e?e.value.trim():""};
+  const dato=v("pf-dato")||TODAY,kost=pNum(v("pf-kost"))||0,salg=pNum(v("pf-salg"))||0,gl=i!=null?postMeta(d.poster[t][i]):{};
+  const meta={iso:dato,af:gl.af||ME,tid:gl.tid||NOW};if(i!=null)meta.ret={af:ME,tid:NOW};let row;
+  if(t==="Personale"){const navn=v("pf-navn"),timer=pNum(v("pf-antal"));if(!navn||!timer){toast("Skriv medarbejder og timer.");return}
+    const fag=v("pf-fag"),ot=v("pf-ot"),note=v("pf-besk");Object.assign(meta,{fag,ot,note});
+    row=[kort(dato),navn,(PFAG.find(x=>x[0]===fag)||PFAG[0])[1]+(ot!=="Normal"?", "+ot.toLowerCase():"")+(note?" – "+note:""),timer,kost,salg,meta]}
+  else if(t==="Kørsel"){const navn=v("pf-navn"),km=pNum(v("pf-km"));if(!navn||!km){toast("Skriv medarbejder og km.");return}
+    const fra=v("pf-fra"),til=v("pf-til"),tr=$("pf-tr").checked;Object.assign(meta,{fra,til,km,tr});
+    row=[kort(dato),navn,[fra,til].filter(Boolean).join(" – ")+(tr?", tur/retur":"")||"Kørsel",tr?km*2:km,kost,salg,meta]}
+  else{const navn=v("pf-navn"),antal=pNum(v("pf-antal"));if(!navn||antal==null){toast("Skriv navn og antal.");return}
+    const pr=v("pf-pris");if(pr)meta.pris=pr;row=[kort(dato),navn,v("pf-besk"),antal,kost,salg,meta]}
+  if(i!=null)d.poster[t][i]=row;else d.poster[t].push(row);
+  d.log.unshift({tid:NOW,af:ME,txt:"Sagspost "+(i!=null?"rettet":"tilføjet")+" ("+t+"): "+row[1]+", "+row[2]});d.ny=false;sync(s);
+  ui.nyPost=false;ui.postRet=null;const y=scrollY;rerender();scrollTo(0,y);toast(i!=null?"Posten er rettet.":"Posten er tilføjet.")}
+function matPosterRows(s){return matLinjer(s.nr).map(o=>{const x=o.x||MAT.find(m=>m.nr===o.r.nr)||{},nr=o.x?o.x.nr:o.r.nr,model=o.x?o.x.model:o.r.model,ud=o.x?o.x.ud.dato:o.r.ud,ind=o.r?o.r.ind:"";
+  return [kort(ud)+(ind?" – "+kort(ind):" – nu"),nr+" "+model,o.n+" arbejdsdage"+(ind?"":", stadig udlånt"),o.n,o.kost,o.salg||o.kost]})}
+/* Excel (.xlsx) uden eksterne biblioteker: et lille zip-arkiv med regnearkets XML */
+function crc32(b){let crc=-1;for(let i=0;i<b.length;i++){let c=(crc^b[i])&255;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;crc=(crc>>>8)^c}return (crc^-1)>>>0}
+function zipStore(files,type){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  files.forEach(([name,data])=>{const nb=enc.encode(name),db=enc.encode(data),crc=crc32(db);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,db.length,true);lh.setUint32(22,db.length,true);lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,db);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,db.length,true);ch.setUint32(24,db.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+db.length});
+  const cdLen=cd.reduce((a,x)=>a+x.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdLen,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(end.buffer)],{type})}
+function lavXlsx(rows,ark,bredder){const x=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"");
+  const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const data=rows.map((r,ri)=>`<row r="${ri+1}">${r.cells.map((c,ci)=>{if(c===""||c==null)return "";const ref=col(ci)+(ri+1),st=(r.fed?2:0)+(typeof c==="number"?1:0);return typeof c==="number"?`<c r="${ref}"${st?` s="${st}"`:""}><v>${c}</v></c>`:`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:""}><is><t xml:space="preserve">${x(c)}</t></is></c>`}).join("")}</row>`).join("");
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${bredder.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${data}</sheetData></worksheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>`;
+  return zipStore([
+    ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${x(ark)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/worksheets/sheet1.xml",sheet],["xl/styles.xml",styles]],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
+async function gemFil(navn,blob){const dl=window.claude&&typeof window.claude.use==="function"?await window.claude.use("downloads").catch(()=>null):null;
+  if(dl){try{await dl.save({filename:navn,data:blob});return "Filen er gemt."}catch(e){return e&&e.code==="declined"?"Filen blev ikke gemt.":"Filen kan ikke gemmes her."}}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=navn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return "Filen er hentet."}
+async function eksporterPoster(){const s=curSag(),d=D(s),rows=[{cells:["Sagsposter – sag "+s.nr+", "+s.adr],fed:1},{cells:["Udskrevet "+NOW+" af "+ME]},{cells:[]},
+  {cells:["Fane","Dato","Navn","Beskrivelse","Antal","Kostpris pr. stk.","Kostpris i alt","Salgspris pr. stk.","Salgspris i alt","Oprettet af"],fed:1}];let K=0,S=0;
+  const add=(t,r)=>{const k=r[3]*r[4],sa=r[3]*(+r[5]||0);K+=k;S+=sa;const m=postMeta(r);rows.push({cells:[t,r[0],r[1],r[2]||"",r[3],r[4],k,+r[5]||0,sa,m.af?m.af+" "+(m.tid||""):""]})};
+  PTABS.forEach(t=>d.poster[t].forEach(r=>add(t,r)));matPosterRows(s).forEach(r=>add("Materiel",r));
+  rows.push({cells:[]},{cells:["I alt","","","","","",K,"",S],fed:1});
+  const st=$("postst");if(st)st.textContent="Laver Excel-fil …";
+  const msg=await gemFil("Sagsposter "+s.nr+".xlsx",lavXlsx(rows,"Sagsposter",[22,16,26,44,8,16,16,16,16,26]));if($("postst"))$("postst").textContent=msg}
+function posterBox(s){
+  const d=D(s),p=d.poster,t=ui.ptab,erMat=t==="Materiel",rows=erMat?matPosterRows(s):p[t]||[];
+  const ks=rows.reduce((a,r)=>a+r[3]*r[4],0), ss=rows.reduce((a,r)=>a+r[3]*(+r[5]||0),0), mn=matLinjer(s.nr).length;
+  const enh=t==="Personale"?"time":t==="Kørsel"?"km":erMat?"dag":"stk.";
+  const tabs=[...PTABS.map(k=>[k,p[k].length]),["Materiel",mn]];
+  const tom=erMat?`<p class="empty">Intet materiel på sagen. Materiel lånes ud under Diverse – Materiel.</p>`:`<p class="empty">Ingen ${t.toLowerCase()}-poster.</p>`;
+  return `<section class="box" id="b-poster"><div class="box-h"><h2>Sagsposter</h2><div class="actions">${erMat?"":`<button class="link" data-act="nypost">${ui.nyPost?"Luk":"Tilføj post"}</button>`}<button class="link" data-act="postxlsx">Eksportér til Excel</button></div></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${t===k}" data-ptab="${k}" class="${t===k?"on":""}">${k}<small>(${n})</small></button>`).join("")}</div>
+    <p class="dokst" id="postst"></p>
+    ${ui.nyPost&&!erMat?postForm(s,t,null):""}
+    ${rows.length?`<div class="tw"><table><thead><tr><th>Dato</th><th>Navn</th><th>Beskrivelse</th><th class="r">${t==="Personale"?"Timer":t==="Kørsel"?"Km":erMat?"Dage":"Antal"}</th><th class="r">Kostpris</th><th class="r">Salgspris</th>${erMat?"":"<th></th>"}</tr></thead><tbody>${rows.map((r,i)=>{const m=postMeta(r);
+      if(!erMat&&ui.postRet===i)return `<tr class="post-ret"><td colspan="7">${postForm(s,t,i)}</td></tr>`;
+      return `<tr><td class="nowrap">${esc(r[0])}</td><td>${esc(r[1])}</td><td style="white-space:normal">${esc(r[2]||"")}${m.af?`<small class="sm-blk">oprettet af ${esc(m.af)} · ${esc(String(m.tid||"").slice(0,10))}${m.ret?` · rettet af ${esc(m.ret.af)}`:""}</small>`:""}</td><td class="r num">${fmtN(r[3])}</td><td class="r num">${kr(r[3]*r[4])}<small class="sm-blk">${fmtN(r[4])} kr. pr. ${enh}</small></td><td class="r num">${kr(r[3]*(+r[5]||0))}<small class="sm-blk">${fmtN(+r[5]||0)} kr. pr. ${enh}</small></td>${erMat?"":`<td class="r nowrap"><button class="link" data-postret="${i}">Ret</button> <button class="link" data-postdel="${i}">${ui.postDel===i?"Bekræft sletning":"Slet"}</button></td>`}</tr>`}).join("")}</tbody><tfoot><tr><td colspan="4">I alt</td><td class="r num">${kr(ks)}</td><td class="r num">${kr(ss)}</td>${erMat?"":"<td></td>"}</tr></tfoot></table></div>`:tom}
+    ${erMat&&rows.length?`<p class="sub" style="padding:8px 16px 12px;margin:0">Beregnes automatisk fra Diverse – Materiel (kostpris pr. dag × arbejdsdage). Salgspris er materiellets salgspris, ellers kostprisen.</p>`:""}
+  </section>`;
+}
+document.addEventListener("click",e=>{const t=e.target;
+  const a=t.closest('[data-act="nypost"],[data-act="postxlsx"],[data-postret],[data-postdel],[data-postx]');if(!a)return;
+  if(a.dataset.act==="postxlsx"){eksporterPoster();return}
+  if(a.dataset.act==="nypost"){ui.nyPost=!ui.nyPost;ui.postRet=null;ui.postDel=null}
+  else if(a.dataset.postret!=null){ui.postRet=+a.dataset.postret;ui.nyPost=false;ui.postDel=null}
+  else if(a.dataset.postx!=null){ui.nyPost=false;ui.postRet=null}
+  else if(a.dataset.postdel!=null){const i=+a.dataset.postdel;if(ui.postDel!==i)ui.postDel=i;else{const s=curSag(),d=D(s),r=d.poster[ui.ptab].splice(i,1)[0];ui.postDel=null;if(r){d.log.unshift({tid:NOW,af:ME,txt:"Sagspost slettet ("+ui.ptab+"): "+r[1]+", "+(r[2]||"")});d.ny=false;sync(s)}}}
+  const y=scrollY;rerender();scrollTo(0,y);if(ui.nyPost||ui.postRet!=null){const f=document.querySelector("#postform input:not([type=date]):not([type=checkbox])");if(f)f.focus()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#postform"))return;
+  if(t.id==="pf-fag"||t.id==="pf-ot"){const fag=$("pf-fag").value,fak=(OT.find(x=>x[0]===$("pf-ot").value)||OT[0])[1];$("pf-kost").value=fmtN(TIMELON[fag]*fak);$("pf-salg").value=fmtN(PRISER[fag][3]*fak)}
+  if(t.id==="pf-pris"&&t.value){const x=PRISER[t.value];if(x){if(!$("pf-navn").value)$("pf-navn").value=x[1];$("pf-salg").value=fmtN(x[3])}}});
+document.addEventListener("submit",e=>{const f=e.target;if(f.id!=="postform")return;e.preventDefault();e.stopImmediatePropagation();gemPost(f)},true);
 /* ---------- Sagsmails ---------- */
 async function sendSagsmail(){
   const s=curSag(),d=D(s),st=$("ml-st"),vis=x=>{if(st)st.textContent=x};
