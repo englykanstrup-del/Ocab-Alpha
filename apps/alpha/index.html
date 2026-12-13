@@ -350,7 +350,7 @@ td small{color:var(--muted);font-size:13px}
 .oko-fdg{display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-width:180px}.oko-fdg b{font-size:18px}.oko-fdg b.ja{color:var(--warn)}.oko-fdg small{color:var(--muted)}
 .rk-pris{width:100px;text-align:right;border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit}
 .opg-over{color:var(--warn);font-weight:600;font-size:12.5px;margin-left:8px}
-.dokst{margin:0;padding:0 16px;font-size:13.5px;color:var(--muted)}.dokst:empty{display:none}.dokst{padding-top:10px}
+.hd-acts{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.hd-acts .dot{color:var(--muted)}#b-diverse.drop{outline:2px dashed var(--line2);outline-offset:-6px}.dokst{margin:0;padding:0 16px;font-size:13.5px;color:var(--muted)}.dokst:empty{display:none}.dokst{padding-top:10px}
 .mailform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--line2)}
 .mailform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mailform input:not([type=checkbox]),.mailform textarea{border:1px solid var(--line);border-radius:4px;padding:7px 10px;font:inherit;color:var(--ink,#1d2a33)}
@@ -1477,7 +1477,7 @@ function diverseBox(s){
   const tabs=[["mails","Sagsmails",d.mails.length],["dok","Dokumenter",d.dok.length],["rapporter","Rapporter",d.rapporter.length+(D(s).besig||[]).length],["materiel","Materiel",matPaa(s.nr).length],["rekv","Rekvisitioner",d.rekv.length],["opgaver","Opgaver",d.opgaver.filter(o=>!o[3]).length],["historik","Historik",D(s).log.length]];
   let body="";
   const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`:"";
-  if(t==="mails")body=mailForm(s)+(tbl(["Emne","Til / fra","Dato"],d.mails.map((m,i)=>{const x=m[3],on=ui.mailOpen===i;return `<tr class="${x?"go":""}" ${x?`data-mailopen="${i}"`:""}><td>${x?`<button class="link" type="button">${esc(m[0])}</button>`:`<button class="link" data-later>${esc(m[0])}</button>`}${x&&x.bilag&&x.bilag.length?`<small class="sm-blk">${x.bilag.length} bilag</small>`:""}</td><td>${esc(m[1])}${x&&x.status?`<small class="sm-blk ${x.status==="Sendt"?"":"low"}">${esc(x.status)}</small>`:""}</td><td class="nowrap">${m[2]}${x&&x.af?`<small class="sm-blk">af ${esc(x.af)}</small>`:""}</td></tr>${on&&x?`<tr class="mailvis"><td colspan="3"><dl><dt>Til</dt><dd>${esc(x.til.join(", "))}</dd>${x.cc&&x.cc.length?`<dt>Cc</dt><dd>${esc(x.cc.join(", "))}</dd>`:""}${x.bilag&&x.bilag.length?`<dt>Bilag</dt><dd>${x.bilag.map(esc).join(", ")}</dd>`:""}</dl><pre>${esc(x.tekst)}</pre></td></tr>`:""}`}))||`<p class="empty">Ingen sagsmails endnu.</p>`);
+  if(t==="mails")body=`<p class="dokst" id="mailst"></p>`+mailForm(s)+(tbl(["Emne","Til / fra","Dato"],d.mails.map((m,i)=>{const x=m[3],on=ui.mailOpen===i;if(x&&x.ind)return `<tr><td><button class="link" data-dokopen="${esc(x.pdf||"")}">${esc(m[0])}</button><small class="sm-blk">PDF${x.bilag&&x.bilag.length?" · mailen havde "+x.bilag.length+" bilag":""}</small></td><td>${esc(m[1])}<small class="sm-blk">Modtaget · lagt på af ${esc(x.af||"–")}</small></td><td class="nowrap">${esc(m[2])}<small class="sm-blk"><button class="link" data-mailslet="${i}">${ui.mailDel===i?"Bekræft sletning":"Slet"}</button></small></td></tr>`;return `<tr class="${x?"go":""}" ${x?`data-mailopen="${i}"`:""}><td>${x?`<button class="link" type="button">${esc(m[0])}</button>`:`<button class="link" data-later>${esc(m[0])}</button>`}${x&&x.bilag&&x.bilag.length?`<small class="sm-blk">${x.bilag.length} bilag</small>`:""}</td><td>${esc(m[1])}${x&&x.status?`<small class="sm-blk ${x.status==="Sendt"?"":"low"}">${esc(x.status)}</small>`:""}</td><td class="nowrap">${m[2]}${x&&x.af?`<small class="sm-blk">af ${esc(x.af)}</small>`:""}</td></tr>${on&&x?`<tr class="mailvis"><td colspan="3"><dl><dt>Til</dt><dd>${esc(x.til.join(", "))}</dd>${x.cc&&x.cc.length?`<dt>Cc</dt><dd>${esc(x.cc.join(", "))}</dd>`:""}${x.bilag&&x.bilag.length?`<dt>Bilag</dt><dd>${x.bilag.map(esc).join(", ")}</dd>`:""}</dl><pre>${esc(x.tekst)}</pre></td></tr>`:""}`}))||`<p class="empty">Ingen sagsmails endnu.</p>`);
   if(t==="dok")body=`<p class="dokst" id="dokst"></p>`+dokVentHTML()+(tbl(["Fil","Type","Uploadet af","Dato",""],d.dok.map((f,i)=>ui.dokRet===i?`<tr><td colspan="5"><form class="dokret" data-dokret="${i}"><input value="${esc(f[0])}" aria-label="Nyt navn"><button class="btn pri sm" type="submit">Gem</button><button class="link" type="button" data-dokretx>Annullér</button></form></td></tr>`:`<tr><td><button class="link" data-dokopen="${esc(f[4]||"")}">${esc(f[0])}</button></td><td>${f[1]}</td><td>${esc(f[6]||f[2]||"–")}</td><td class="nowrap">${f[3]}</td><td class="r nowrap"><button class="link" data-dokretgo="${i}">Omdøb</button> <button class="link" data-dokdel="${i}">${ui.dokDel===i?"Bekræft sletning":"Slet"}</button></td></tr>`))||`<p class="empty">Ingen dokumenter endnu. Upload fx skadeanmeldelse, tilbud, tegninger eller analyserapporter. Billeder lægges under Billeder.</p>`);
   if(t==="rapporter")body=tbl(AO_AKTIV?["Rapport","Ordre","Lavet af","Dato","Status"]:["Rapport","Lavet af","Dato","Status"],[...(D(s).besig||[]).map(r=>`<tr class="go" data-route="rap-${s.nr}~${r.id}"><td>Besigtigelsesrapport</td>${AO_AKTIV?"<td>–</td>":""}<td>${esc(r.af)}</td><td>${dk(r.dato)}</td><td>${st(r.status==="Sendt"?"ok":"aktiv",r.status)}</td></tr>`),...d.rapporter.map(r=>`<tr><td>${r[0]}</td>${AO_AKTIV?`<td class="num">${r[1]}</td>`:""}<td>${r[2]}</td><td>${r[3]}</td><td>${st(r[5],r[4])}</td></tr>`)])||`<p class="empty">Ingen rapporter endnu. ${AO_AKTIV?"De laves af sanitøren på arbejdsordren.":"Opret en rapport med knappen øverst på sagen."}</p>`;
   if(t==="materiel")body=matSagHTML(s);
@@ -1490,7 +1490,7 @@ function diverseBox(s){
     const ord=d.opgaver.map((o,i)=>[o,i]).sort((a,b)=>(a[0][3]-b[0][3])||String(erIso(a[0][2])?a[0][2]:"9").localeCompare(erIso(b[0][2])?b[0][2]:"9"));
     body=(ui.nyOpg?`<form class="kform opgform" id="opgform"><label class="k2">Opgave<input id="opg-t" required placeholder="Hvad skal gøres"></label><label>Hvem<input id="opg-h" list="opg-hl" value="${esc(ME)}"><datalist id="opg-hl">${navne.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label><label>Frist<input id="opg-f" type="date"></label><button class="btn pri sm" type="submit">Tilføj opgave</button></form>`:"")+
     (d.opgaver.length?`<ul class="todo">${ord.map(([o,i])=>{const over=!o[3]&&erIso(o[2])&&o[2]<TODAY,idag=!o[3]&&o[2]===TODAY;return `<li><label style="display:flex;gap:8px;align-items:baseline"><input type="checkbox" data-opg="${i}" ${o[3]?"checked":""}><span class="${o[3]?"chk-done":""}">${esc(o[0])}${over?'<b class="opg-over">Overskredet</b>':idag?'<b class="opg-over">I dag</b>':""}<small>${esc(o[1]||"Ingen valgt")} · ${o[2]?"frist "+fristTxt(o[2]):"ingen frist"}${o[4]?` · oprettet ${dk(o[4])}${o[5]?" af "+esc(o[5]):""}`:""}${o[3]&&o[6]?` · udført ${dk(o[6])}${o[7]?" af "+esc(o[7]):""}`:""}</small></span></label><button class="link" data-opgdel="${i}">${ui.opgDel===i?"Bekræft sletning":"Slet"}</button></li>`}).join("")}</ul>`:`<p class="empty">Ingen opgaver.</p>`);}
-  return `<section class="box" id="b-diverse"><div class="box-h"><h2>Diverse</h2>${t==="mails"?`<button class="link" data-act="nymail">${ui.nyMail?"Luk":"Ny mail"}</button>`:t==="dok"?`<label class="link">Upload dokument<input type="file" id="dok-up" multiple accept="${DOK_ACCEPT}" hidden></label>`:t==="rekv"?`<button class="link" data-act="nyrekv">${ui.nyRekv?"Luk":"Ny rekvisition"}</button>`:t==="opgaver"?`<button class="link" data-act="nyopg">${ui.nyOpg?"Luk":"Ny opgave"}</button>`:t==="materiel"?`<button class="link" data-act="nyudl">${ui.nyUdl?"Luk":"Lån materiel ud til sagen"}</button>`:""}</div>
+  return `<section class="box" id="b-diverse"><div class="box-h"><h2>Diverse</h2>${t==="mails"?`<span class="hd-acts"><label class="link" title="Gem en mail fra din indbakke (.eml, .msg eller PDF) på sagen">Tilføj mail fra indbakke<input type="file" id="mailin-up" multiple accept="${MAILIND_ACCEPT}" hidden></label><span class="dot">·</span><button class="link" data-act="nymail">${ui.nyMail?"Luk":"Ny mail"}</button></span>`:t==="dok"?`<label class="link">Upload dokument<input type="file" id="dok-up" multiple accept="${DOK_ACCEPT}" hidden></label>`:t==="rekv"?`<button class="link" data-act="nyrekv">${ui.nyRekv?"Luk":"Ny rekvisition"}</button>`:t==="opgaver"?`<button class="link" data-act="nyopg">${ui.nyOpg?"Luk":"Ny opgave"}</button>`:t==="materiel"?`<button class="link" data-act="nyudl">${ui.nyUdl?"Luk":"Lån materiel ud til sagen"}</button>`:""}</div>
     <div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${t===k}" data-dtab="${k}" class="${t===k?"on":""}">${l}<small>(${n})</small></button>`).join("")}</div>${body}</section>`;
 }
 function posterBox(s){
@@ -1617,7 +1617,7 @@ document.addEventListener("click",e=>{const m=$("menu");if(!m.classList.contains
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 $("mignavn").textContent=ME;$("av").textContent=ME.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 window.addEventListener("hashchange",()=>{const r=route();menu(false);
-  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.nyMail=false;ui.mailOpen=null;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
+  if(r.startsWith("sag-")&&!lastRoute.startsWith("billeder-")&&!lastRoute.startsWith("rekv-")){ui.dokVent=null;const gd=ui.goDtab;ui.goDtab=null;setTimeout(()=>{if(gd){ui.dtab=gd;rerender();const b=$("b-diverse");if(b)b.scrollIntoView({block:"start"})}},0);ui.nyOpg=false;ui.nyRekv=false;ui.nyMail=false;ui.mailOpen=null;ui.mailDel=null;ui.dokRet=null;ui.dokDel=null;ui.opgDel=null;ui.rekvDel=null;ui.kat="Alle";ui.nyAft=false;ui.edit=null;ui.log=false;ui.nyK=false;ui.dtab="mails";ui.ptab="Materiale";ui.scrOpen=null;ui.blk={};ui.nyU=false;ui.nyEk=false;ui.fugtEdit=false;ui.rumEdit=null;ui.rumDel=null;ui.nyScr=false;ui.scrDel=null;ui.afslut=false;ui.nyN=false;ui.nAfl=null;ui.friOpen={};ui.nyUdl=false;ui.udlNr="";ui.retur=null}
   if(r==="materiel"&&lastRoute!=="materiel"){ui.nyUdl=false;ui.retur=null}
   if(r.startsWith("billeder-")&&!ui._rumSet){ui.rum="Alle";ui.bkat="Alle"} ui._rumSet=false;
   render();
@@ -2471,6 +2471,85 @@ async function lavPdf(tilDok){
   }catch(e){vis("PDF'en kunne ikke laves. Prøv igen.");console.warn(e)}
 }
 
+/* ---------- Sagsmails: mail fra indbakken (.eml, .msg eller PDF) gemmes som PDF p\u00e5 sagen ---------- */
+const MAILIND_ACCEPT=".eml,.msg,.pdf";
+function dekodTekst(bytes,cs){cs=String(cs||"utf-8").toLowerCase().replace(/^"|"$/g,"");try{return new TextDecoder(cs==="us-ascii"?"windows-1252":cs).decode(bytes)}catch(e){return new TextDecoder("windows-1252").decode(bytes)}}
+function binStr(s){const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b}
+function qpDekod(s,hdr){if(hdr)s=s.replace(/_/g," ");s=s.replace(/=\r?\n/g,"");return binStr(s.replace(/=([0-9A-F]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))))}
+function b64Dekod(s){try{return binStr(atob(s.replace(/[^A-Za-z0-9+/=]/g,"")))}catch(e){return new Uint8Array(0)}}
+function hdrDekod(v){return String(v||"").replace(/\?=\s+=\?/g,"?==?").replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi,(m,cs,enc,t)=>dekodTekst(enc.toLowerCase()==="b"?b64Dekod(t):qpDekod(t,true),cs.split("*")[0]))}
+function htmlTilTekst(h){const d=new DOMParser().parseFromString(String(h).replace(/<(br|\/p|\/div|\/tr|\/li|\/h\d)\b[^>]*>/gi,m=>m+"\n"),"text/html");d.querySelectorAll("style,script,head").forEach(e=>e.remove());return (d.body?d.body.textContent:"").replace(/\u00a0/g," ").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
+function emlDel(raw){const i=raw.search(/\r?\n\r?\n/);const hraw=i<0?raw:raw.slice(0,i),body=i<0?"":raw.slice(i).replace(/^\r?\n\r?\n/,"");
+  const h={};hraw.replace(/\r?\n[ \t]+/g," ").split(/\r?\n/).forEach(l=>{const k=l.indexOf(":");if(k>0){const n=l.slice(0,k).trim().toLowerCase();if(!(n in h))h[n]=l.slice(k+1).trim()}});return {h,body}}
+function hdrParam(v,p){const m=String(v||"").match(new RegExp(p+'\\*?=\\s*"?([^";]+)"?',"i"));if(!m)return "";let x=m[1];if(/''/.test(x)){const [cs,,val]=x.split("'");try{return dekodTekst(binStr(decodeURIComponent(val).split("").map(c=>c).join("")),cs)}catch(e){return val}}return hdrDekod(x)}
+function emlLaes(raw){const res={tekst:"",html:"",bilag:[]};
+  const gaa=(del)=>{const {h,body}=emlDel(del);const ct=h["content-type"]||"text/plain",typ=ct.split(";")[0].trim().toLowerCase(),cte=(h["content-transfer-encoding"]||"").toLowerCase(),disp=h["content-disposition"]||"";
+    if(typ.startsWith("multipart/")){const b=hdrParam(ct,"boundary");if(!b)return;body.split("--"+b).slice(1).forEach(p=>{if(!p.startsWith("--"))gaa(p.replace(/^\r?\n/,""))});return}
+    const fn=hdrParam(disp,"filename")||hdrParam(ct,"name");
+    if(/attachment/i.test(disp)||(fn&&!typ.startsWith("text/"))){if(fn)res.bilag.push(fn);return}
+    const bytes=cte==="base64"?b64Dekod(body):cte==="quoted-printable"?qpDekod(body):binStr(body);
+    const t=dekodTekst(bytes,hdrParam(ct,"charset")||"utf-8");
+    if(typ==="text/plain"&&!res.tekst)res.tekst=t;else if(typ==="text/html"&&!res.html)res.html=t;
+    else if(typ==="message/rfc822"){const u=emlLaes(t);res.bilag.push("Videresendt mail: "+(u.emne||""))}};
+  const {h}=emlDel(raw);gaa(raw);
+  return {fra:hdrDekod(h.from),til:hdrDekod(h.to),cc:hdrDekod(h.cc),emne:hdrDekod(h.subject),dato:h.date?new Date(h.date):null,tekst:res.tekst.trim()||htmlTilTekst(res.html),bilag:res.bilag}}
+/* Outlook .msg: Microsoft "Compound File" med MAPI-egenskaber som str\u00f8mme */
+function msgLaes(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);
+  if(dv.getUint32(0,true)!==0xE011CFD0)throw new Error("ikke msg");
+  const ss=1<<dv.getUint16(30,true),mss=1<<dv.getUint16(32,true),nFat=dv.getUint32(44,true),dirS=dv.getUint32(48,true),cut=dv.getUint32(56,true),mfS=dv.getUint32(60,true),dfS=dv.getUint32(68,true);
+  const off=s=>(s+1)*ss,ENDE=0xFFFFFFFE;const difat=[];for(let i=0;i<109;i++){const v=dv.getUint32(76+i*4,true);if(v<0xFFFFFFFA)difat.push(v)}
+  let d=dfS,g=0;while(d<0xFFFFFFFA&&g++<1000){for(let i=0;i<ss/4-1;i++){const v=dv.getUint32(off(d)+i*4,true);if(v<0xFFFFFFFA)difat.push(v)}d=dv.getUint32(off(d)+ss-4,true)}
+  const fat=[];difat.slice(0,nFat).forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(dv.getUint32(off(s)+i*4,true))});
+  const kaede=(s,F)=>{const l=[];let g=0;while(s<0xFFFFFFFA&&s!==ENDE&&g++<200000){l.push(s);s=F[s]}return l};
+  const laes=s=>{const k=kaede(s,fat),o=new Uint8Array(k.length*ss);k.forEach((x,i)=>o.set(u8.subarray(off(x),off(x)+ss),i*ss));return o};
+  const dir=laes(dirS),dd=new DataView(dir.buffer),E=[];
+  for(let p=0;p+128<=dir.length;p+=128){const nl=dd.getUint16(p+64,true);E.push({navn:nl>2?new TextDecoder("utf-16le").decode(dir.subarray(p,p+nl-2)):"",type:dir[p+66],v:dd.getUint32(p+68,true),h:dd.getUint32(p+72,true),barn:dd.getUint32(p+76,true),start:dd.getUint32(p+116,true),str:dd.getUint32(p+120,true)})}
+  const mini=E[0]?laes(E[0].start):new Uint8Array(0),mfat=[];if(mfS<0xFFFFFFFA){const m=laes(mfS),mv=new DataView(m.buffer);for(let i=0;i<m.length/4;i++)mfat.push(mv.getUint32(i*4,true))}
+  const strom=e=>{if(e.str<cut){const k=kaede(e.start,mfat),o=new Uint8Array(k.length*mss);k.forEach((x,i)=>o.set(mini.subarray(x*mss,x*mss+mss),i*mss));return o.subarray(0,e.str)}return laes(e.start).subarray(0,e.str)};
+  const born=i=>{const l=[],st=[E[i].barn];let g=0;while(st.length&&g++<100000){const x=st.pop();if(x>=E.length||x===0xFFFFFFFF)continue;l.push(E[x]);st.push(E[x].v,E[x].h)}return l};
+  const top=born(0),find=(l,id)=>{const u=l.find(e=>e.navn.toUpperCase()==="__SUBSTG1.0_"+id+"001F"),a=l.find(e=>e.navn.toUpperCase()==="__SUBSTG1.0_"+id+"001E");
+    if(u)return new TextDecoder("utf-16le").decode(strom(u)).replace(/\0+$/,"");if(a)return dekodTekst(strom(a),"windows-1252").replace(/\0+$/,"");return ""};
+  let dato=null;const pe=top.find(e=>e.navn==="__properties_version1.0");if(pe){const p=strom(pe),pv=new DataView(p.buffer,p.byteOffset,p.length);
+    for(let o=32;o+16<=p.length;o+=16){const tag=pv.getUint32(o,true),id=tag>>>16;if((tag&0xFFFF)===0x40&&(id===0x0E06||id===0x0039)){const ms=(pv.getUint32(o+12,true)*4294967296+pv.getUint32(o+8,true))/1e4-11644473600000;if(ms>0){dato=new Date(ms);if(id===0x0E06)break}}}}
+  let tekst=find(top,"1000");if(!tekst){const hb=top.find(e=>e.navn.toUpperCase()==="__SUBSTG1.0_10130102");if(hb)tekst=htmlTilTekst(dekodTekst(strom(hb),"utf-8"))}
+  const fraN=find(top,"0C1A"),fraM=find(top,"5D01")||find(top,"0C1F");
+  const bilag=E.map((e,i)=>e.type===1&&/^__attach_version1\.0_/i.test(e.navn)?(find(born(i),"3707")||find(born(i),"3704")):null).filter(Boolean);
+  return {fra:fraN&&fraM&&!fraN.includes(fraM)&&/@/.test(fraM)?fraN+" <"+fraM+">":fraN||fraM,til:find(top,"0E04"),cc:find(top,"0E03"),emne:find(top,"0037"),dato,tekst:(tekst||"").replace(/\r\n/g,"\n").trim(),bilag}}
+/* Mailen s\u00e6ttes op som en enkel A4-PDF (samme skrift og rolige linjer som rapporterne) */
+async function mailTilPdf(m){const {PDFDocument,StandardFonts,rgb}=await hentPdfLib();const pdf=await PDFDocument.create(),f=await pdf.embedFont(StandardFonts.Helvetica),fb=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const ren=s=>String(s||"").replace(/\t/g,"    ").replace(/\r/g,"").replace(/[\u2028\u2029]/g,"\n").replace(/[^\n\x20-\x7e\u00a0-\u00ff\u20ac\u2018\u2019\u201a\u201c\u201d\u201e\u2013\u2014\u2022\u2026\u2122\u0160\u0161]/g,c=>({"\u200b":"","\ufeff":""}[c]??"?"));
+  const W=595.28,H=841.89,M=56,BR=W-2*M;let pg=pdf.addPage([W,H]),y=H-M;
+  const ny=()=>{pg=pdf.addPage([W,H]);y=H-M};
+  const bryd=(t,font,sz,w)=>{const ud=[];ren(t).split("\n").forEach(l=>{if(!l.trim()){ud.push("");return}let cur="";l.split(/(\s+)/).forEach(ord=>{let pr=cur+ord;if(font.widthOfTextAtSize(pr,sz)<=w){cur=pr;return}if(cur.trim())ud.push(cur.trimEnd());cur=ord.trimStart();while(font.widthOfTextAtSize(cur,sz)>w){let k=cur.length;while(k>1&&font.widthOfTextAtSize(cur.slice(0,k),sz)>w)k--;ud.push(cur.slice(0,k));cur=cur.slice(k)}});ud.push(cur.trimEnd())});return ud};
+  const skriv=(t,font,sz,x,w,farve,lh)=>{bryd(t,font,sz,w).forEach(l=>{if(y<M+lh)ny();if(l)pg.drawText(l,{x,y:y-sz,size:sz,font,color:farve||rgb(.1,.13,.16)});y-=lh})};
+  skriv(m.emne||"(uden emne)",fb,15,M,BR,null,20);y-=6;
+  const rk=(n,v)=>{if(!v)return;const st=y;pg.drawText(n,{x:M,y:y-10,size:10,font:fb,color:rgb(.36,.42,.46)});skriv(v,f,10,M+70,BR-70,null,14);if(y===st)y-=14};
+  rk("Fra",m.fra);rk("Til",m.til);rk("Cc",m.cc);rk("Dato",m.dato&&!isNaN(m.dato)?m.dato.toLocaleString("da-DK",{dateStyle:"long",timeStyle:"short"}):"");rk("Bilag",(m.bilag||[]).join(", "));
+  y-=8;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.6,color:rgb(.8,.83,.86)});y-=16;
+  skriv(m.tekst||"(ingen tekst)",f,10.5,M,BR,null,14.5);
+  const sider=pdf.getPages();sider.forEach((p,i)=>p.drawText(ren((m.sag?"Sag "+m.sag+" \u00b7 ":"")+"Side "+(i+1)+" af "+sider.length),{x:M,y:28,size:8,font:f,color:rgb(.55,.6,.64)}));
+  pdf.setTitle(ren(m.emne||"Mail"));return pdf.save()}
+async function tilfoejIndbakke(filer){const s=curSag(),d=D(s),h=s.parent?find(s.parent):s,st=$("mailst"),vis=x=>{const e=$("mailst");if(e)e.textContent=x};const fejl=[],ok=[];
+  for(const f of filer){const e=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
+    if(!["eml","msg","pdf"].includes(e)){fejl.push(f.name+" (brug .eml, .msg eller PDF)");continue}
+    if(f.size>20*1024*1024){fejl.push(f.name+" (over 20 MB)");continue}
+    vis("L\u00e6ser "+f.name+" \u2026");
+    try{let m,bytes;const buf=await f.arrayBuffer();
+      if(e==="pdf"){m={emne:f.name.replace(/\.pdf$/i,""),fra:"",til:"",dato:null,bilag:[]};bytes=new Uint8Array(buf)}
+      else{m=e==="msg"?msgLaes(buf):emlLaes(new TextDecoder("latin1").decode(buf));m.sag=h.nr;bytes=await mailTilPdf(m)}
+      const navn=("Mail "+(m.dato&&!isNaN(m.dato)?m.dato.toISOString().slice(0,10)+" ":"")+(m.emne||"uden emne")).replace(/[\\/:*?"<>|\r\n]+/g," ").slice(0,120).trim()+".pdf";
+      let id;if(SERVER){await gem();if(!gemt[s.nr]||gemt[s.nr].v<1){fejl.push(f.name+" (sagen er ikke gemt endnu)");continue}
+        const r=await api("POST","/api/sager/"+encodeURIComponent(s.nr)+"/dokumenter?navn="+encodeURIComponent(navn),new Blob([bytes],{type:"application/octet-stream"}));if(!r.ok)throw new Error(String(r.status));id=(await r.json()).id}
+      else id=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+      const fraKort=(m.fra||"").replace(/\s*<[^>]*>/,"").replace(/"/g,"").trim()||m.fra;
+      const p2=n=>String(n).padStart(2,"0"),dato=m.dato&&!isNaN(m.dato)?p2(m.dato.getDate())+"-"+p2(m.dato.getMonth()+1)+"-"+m.dato.getFullYear()+" "+m.dato.toTimeString().slice(0,5):NOW;
+      d.diverse.mails.unshift([m.emne||"(uden emne)",fraKort?"Fra "+fraKort:"Mail fra indbakken",dato,{ind:true,pdf:id,fra:m.fra,til:m.til?[m.til]:[],cc:[],bilag:m.bilag||[],af:ME,tilfoejet:dk(TODAY),status:"Modtaget"}]);
+      ok.push(m.emne||f.name)}catch(x){console.warn(x);fejl.push(f.name+" (kunne ikke l\u00e6ses)")}}
+  if(ok.length){d.log.unshift({tid:NOW,af:ME,txt:(ok.length>1?ok.length+" mails":"Mail")+" lagt p\u00e5 sagen fra indbakken: "+ok.join(", ")});d.ny=false}
+  ui.mailOpen=null;const y=scrollY;rerender();scrollTo(0,y);vis(fejl.length?"Ikke gemt: "+fejl.join(", "):ok.length?(ok.length>1?ok.length+" mails er lagt p\u00e5 sagen.":"Mailen er lagt p\u00e5 sagen som PDF."):"")}
+document.addEventListener("dragover",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&ui.dtab==="mails"&&e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();b.classList.add("drop")}});
+document.addEventListener("dragleave",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&!b.contains(e.relatedTarget))b.classList.remove("drop")});
+document.addEventListener("drop",e=>{const b=e.target.closest&&e.target.closest("#b-diverse");if(b&&ui.dtab==="mails"&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();b.classList.remove("drop");tilfoejIndbakke([...e.dataTransfer.files])}});
 /* ---------- Sagsmails ---------- */
 async function sendSagsmail(){
   const s=curSag(),d=D(s),st=$("ml-st"),vis=x=>{if(st)st.textContent=x};
@@ -2492,6 +2571,8 @@ async function sendSagsmail(){
 }
 /* ---------- Diverse: dokumenter, opgaver, rekvisitioner ---------- */
 document.addEventListener("click",e=>{const t=e.target;
+  const msl=t.closest("[data-mailslet]");if(msl){const i=+msl.dataset.mailslet,d=D(curSag()),m=d.diverse.mails[i];if(ui.mailDel!==i){ui.mailDel=i;const y=scrollY;rerender();scrollTo(0,y);return}
+    ui.mailDel=null;if(m&&m[3]&&m[3].ind){if(SERVER&&m[3].pdf&&!String(m[3].pdf).startsWith("blob:"))api("DELETE","/api/dokumenter/"+encodeURIComponent(m[3].pdf)).catch(()=>{});d.diverse.mails.splice(i,1);d.log.unshift({tid:NOW,af:ME,txt:"Mail slettet fra sagen: "+m[0]});d.ny=false}const y=scrollY;rerender();scrollTo(0,y);return}
   const mo=t.closest("[data-mailopen]");if(mo){const i=+mo.dataset.mailopen;ui.mailOpen=ui.mailOpen===i?null:i;const y=scrollY;rerender();scrollTo(0,y);return}
   const mt=t.closest("[data-mailtil]");if(mt){const el=$("ml-til"),v=el.value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);if(!v.includes(mt.dataset.mailtil))v.push(mt.dataset.mailtil);el.value=v.join(", ");return}
   const og=t.closest("[data-opgsag]");if(og){ui.goDtab="opgaver";go("sag-"+og.dataset.opgsag);return}
@@ -2511,6 +2592,7 @@ document.addEventListener("click",e=>{const t=e.target;
 },true);
 document.addEventListener("input",e=>{if(e.target.id!=="hist-q")return;const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll("#hist-l li").forEach(li=>{const v=!q||li.textContent.toLowerCase().includes(q);li.hidden=!v;if(v)n++});const z=$("hist-0");if(z)z.hidden=n>0});
 document.addEventListener("change",async e=>{const t=e.target;
+  if(t.id==="mailin-up"&&t.files.length){const fl=[...t.files];t.value="";tilfoejIndbakke(fl);return}
   if(t.id==="dok-up"&&t.files.length){const fl=[...t.files];t.value="";ui.dokVent=(ui.dokVent||[]).concat(fl.map(f=>({f,navn:f.name.replace(/\.[a-z0-9]+$/i,"")})));const y=scrollY;rerender();scrollTo(0,y);const i=document.querySelector("[data-dokvn]");if(i){i.focus();i.select()}return}
   if(t.id==="mi-up"&&t.files.length){const fl=[...t.files];t.value="";const vis=x=>{const el=$("mi-upst");if(el)el.textContent=x};const ny=await uploadDok(fl,"Miljø",vis);
     if(ny.length){const s=curSag(),kv=kildeValg(s),sel=$("mi-kd");if(sel){sel.innerHTML='<option value="">Ingen valgt</option>'+kv.map((k,i)=>`<option value="${i}">${esc(k.t)}</option>`).join("");const ix=kv.findIndex(k=>k.ref==="dok:"+ny[ny.length-1][4]);if(ix>=0)sel.value=String(ix)}
