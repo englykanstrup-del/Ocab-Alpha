@@ -124,6 +124,18 @@ h1{font-family:var(--head);font-weight:600;font-size:26px;margin:0;letter-spacin
 .todo small{display:block;color:var(--muted);font-size:13px}
 
 .tw{overflow-x:auto}
+/* Sagslister: tekst må ombrydes, så tabellen passer til skærmen */
+table.sl th,table.sl td{padding-left:10px;padding-right:10px}
+table.sl th:first-child,table.sl td:first-child{padding-left:16px}
+table.sl th:last-child,table.sl td:last-child{padding-right:16px}
+table.sl td{white-space:normal}
+table.sl th{padding-left:8px;padding-right:8px;white-space:normal}
+table.sl td{padding-left:8px;padding-right:8px}
+table.sl td.num,table.sl td.r{white-space:nowrap}
+table.sl .st{align-items:baseline}
+table.sl .tag{display:block;margin:2px 0 0}
+table.sl .sort{white-space:normal;text-align:left}
+table.sl td:first-child{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:8px 16px;border-bottom:1px solid var(--line2);white-space:nowrap}
 th.r,td.r{text-align:right}
@@ -1065,7 +1077,7 @@ function vOversigt(){
   <div class="head"><h1>Sagsoversigt</h1><p>${SERVER?(d=>d.charAt(0).toUpperCase()+d.slice(1))(new Date().toLocaleDateString("da-DK",{weekday:"long",day:"numeric",month:"long"})):"Lørdag 14. november"} · dine egne sager</p></div>
   <section class="strip" aria-label="Nøgletal">
     <div><b>${m.length}</b><small>mine sager i alt</small></div>
-    <div><b>${m.filter(s=>s.status==="ny").length}</b><small>nye sager</small></div>
+    <div><b>${m.filter(nySag).length}</b><small>nye sager</small></div>
     <div><b>${ul}</b><small>ulæste opdateringer</small></div>
     <div><b>${pct(db,salg)} %</b><small>dækningsgrad, alle sager</small></div>
   </section>
@@ -1077,8 +1089,8 @@ function vOversigt(){
         ${ul?`<button class="more" data-act="laesalle">Markér alle som læst</button>`:""}
       </section>
       <section class="box"><div class="box-h"><h2>Nye sager</h2><span class="sub">Kommet ind de sidste 2 døgn</span></div>
-        <div class="tw nye"><table><thead><tr><th>Sag</th><th>Debitor</th><th>Adresse</th><th>Skade</th><th>Kom ind</th><th>Status</th></tr></thead><tbody>
-        ${m.filter(s=>s.status==="ny").map(s=>`<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}</td><td>${esc(s.kunde)}</td><td>${esc(s.adr)}</td><td>${esc(s.skade)}</td><td>${s.ind||s.oprettet}</td><td>${st("ny","Ikke fordelt")}</td></tr>`).join("")}
+        <div class="tw nye"><table class="sl"><thead><tr><th>Sag</th><th>Debitor</th><th>Adresse</th><th>Skade</th><th>Kom ind</th><th>Status</th></tr></thead><tbody>
+        ${m.filter(nySag).map(s=>`<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}</td><td>${esc(s.kunde)}</td><td>${esc(s.adr)}</td><td>${esc(s.skade)}</td><td>${s.ind||s.oprettet}</td><td>${st("ny","Ikke fordelt")}</td></tr>`).join("")}
         </tbody></table></div></section>
     </div>
     <div class="col">
@@ -1264,10 +1276,12 @@ function th(key,label,r){
   return `<th class="${r?"r":""}"><button class="sort ${on?"on":""}" data-sort="${key}" aria-label="Sortér efter ${label}">${label}<span>${on?(ui.dir>0?"▲":"▼"):"⇅"}</span></button></th>`;
 }
 function sorter(l){const f=SORTS[ui.sort]||SORTS.nr;return l.slice().sort((a,b)=>{const x=f(a),y=f(b);return (x>y?1:x<y?-1:0)*ui.dir})}
+/* Ny sag = status Ny og kommet ind de sidste 2 døgn */
+function nySag(s){if(s.status!=="ny")return false;if(s.indMin!=null)return s.indMin<2880;if(s.ind==="Lige nu")return true;const g=new Date(TODAY+"T12:00:00");g.setDate(g.getDate()-1);return s.oprettet===IDAG()||s.oprettet===kort(g.toISOString().slice(0,10))}
 function tabel(list,kort){
   if(!list.length)return `<p class="empty">Ingen sager passer på dine filtre.</p>`;
   list=sorter(list);
-  return `<div class="tw"><table><thead><tr>${th("nr","Sag")}${th("kunde","Debitor")}${th("navn","Skadelidte og adresse")}${th("skade","Skade")}${kort?"":th("us","Undersager",1)+th("ejer","Sagsejer")+(AO_AKTIV?th("ao","Ordrer",1):"")}${kort?"":th("miljo","Miljø")+th("mat","Udlånt",1)}${th("status","Status")}${th("salg","Salg",1)}${th("dg","Dækning",1)}${kort?th("opd","Sidst opdateret"):th("opd","Oprettet")}</tr></thead><tbody>
+  return `<div class="tw"><table class="sl"><thead><tr>${th("nr","Sag")}${th("kunde","Debitor")}${th("navn","Skadelidte og adresse")}${th("skade","Skade")}${kort?"":th("us","Undersager",1)+th("ejer","Sagsejer")+(AO_AKTIV?th("ao","Ordrer",1):"")}${kort?"":th("miljo","Miljø")+th("mat","Udlånt",1)}${th("status","Status")}${th("salg","Salg",1)}${th("dg","Dækning",1)}${kort?th("opd","Sidst opdateret"):th("opd","Oprettet")}</tr></thead><tbody>
   ${list.map(s=>{const d=s.salg?pct(s.salg-s.udg,s.salg):null;return `<tr class="go" data-sag="${s.nr}"><td class="num">${s.nr}${s.akut==="Ja"?'<span class="tag">AKUT</span>':""}</td><td>${esc(s.kunde)}<br><small>${esc(s.skadesnr)}</small></td><td>${esc(s.navn)}<br><small>${esc(s.adr)}${s.parent?" · undersag til "+s.parent:""}</small></td><td>${esc(s.skade)}<br><small>${esc(s.aarsag)}</small></td>${kort?"":`<td class="r num">${under(s).length||"–"}</td><td>${esc(s.ejer)}</td>${AO_AKTIV?`<td class="r num">${s.ao||"–"}</td>`:""}`}${kort?"":(()=>{const m=sagMiljo(s),n=sagMat(s);return `<td>${m==="ja"?'<span class="mi-ja">Ja</span>':m==="rent"?'<span class="mi-rent">Ja – Rent</span>':'<span class="mi-nej">–</span>'}</td><td class="r num" title="${n?n+" stk. materiel udlånt":"Intet materiel udlånt"}">${n||"–"}</td>`})()}<td>${st(s.status,ST[s.status])}</td><td class="r num">${s.salg?kr(s.salg):"–"}</td><td class="r num ${d!==null&&d<25?"low":""}">${d===null?"–":d+" %"}</td><td class="${kort&&s.stale?"stale":""}">${kort?s.opd:s.oprettet}</td></tr>`}).join("")}
   </tbody></table></div>`;
 }
